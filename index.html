@@ -531,14 +531,15 @@ addEventListener('beforeunload',()=>{if(mq&&mq.ok)send({t:'leave'})});
 const cv=$('c');
 const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.75));
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.shadowMap.enabled=true;renderer.physicallyCorrectLights=false;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();
 const cam=new THREE.PerspectiveCamera(55,1,.1,300);
 function resize(){renderer.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
 
+const SM=function(o){return new THREE.MeshStandardMaterial(Object.assign({roughness:.7,metalness:.04,envMapIntensity:.55},o))};
 const _m={};
-const mat=(c,o)=>{if(o)return new THREE.MeshLambertMaterial(Object.assign({color:c},o));return _m[c]||(_m[c]=new THREE.MeshLambertMaterial({color:c}))};
+const mat=(c,o)=>{if(o)return new SM(Object.assign({color:c},o));return _m[c]||(_m[c]=new SM({color:c}))};
 function box(w,h,d,c,x,y,z,p,sh){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),typeof c==='string'?mat(c):c);m.position.set(x||0,y||0,z||0);m.castShadow=sh!==false;m.receiveShadow=true;(p||scene).add(m);return m}
 function cyl(rt,rb,h,c,x,y,z,p,seg){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg||16),typeof c==='string'?mat(c):c);m.position.set(x||0,y||0,z||0);m.castShadow=true;m.receiveShadow=true;(p||scene).add(m);return m}
 function sph(r,c,x,y,z,p,sy){const m=new THREE.Mesh(new THREE.SphereGeometry(r,14,10),typeof c==='string'?mat(c):c);m.position.set(x||0,y||0,z||0);if(sy)m.scale.y=sy;m.castShadow=true;(p||scene).add(m);return m}
@@ -553,15 +554,15 @@ function textSprite(txt,bg,fg,w,h,fs){
 /* 天空與光線 */
 scene.background=ctex(8,256,(g,W,H)=>{const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#7db8e8');gr.addColorStop(.7,'#cfe6f2');gr.addColorStop(1,'#f6e9c8');g.fillStyle=gr;g.fillRect(0,0,W,H)});
 scene.fog=new THREE.Fog('#cfe6f2',70,150);
-scene.add(new THREE.HemisphereLight('#ffffff','#8a7c68',.78));
+scene.add(new THREE.HemisphereLight('#fff6e8','#7a6e60',.5));
 const sun=new THREE.DirectionalLight('#fff4dc',.85);sun.position.set(-10,22,12);sun.castShadow=true;
-sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-24,right:24,top:20,bottom:-20,near:1,far:60});sun.shadow.camera.updateProjectionMatrix();scene.add(sun);
+sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0005;sun.shadow.normalBias=.03;Object.assign(sun.shadow.camera,{left:-24,right:24,top:20,bottom:-20,near:1,far:60});sun.shadow.camera.updateProjectionMatrix();scene.add(sun);
 [[-5,2.7,-2],[3,2.7,-2],[-1,2.7,3]].forEach(p=>{const l=new THREE.PointLight('#ffe2b0',.35,13);l.position.set(...p);scene.add(l)});
 
 /* 地面 */
 const tileTex=ctex(128,128,(g,W,H)=>{g.fillStyle='#5c241d';g.fillRect(0,0,W,H);g.fillStyle='#b0402f';g.fillRect(3,3,W-6,H-6);for(let i=0;i<260;i++){g.fillStyle=Math.random()<.5?'#bb4a38':'#a53a2a';g.fillRect(Math.random()*W,Math.random()*H,3,3)}},[14.7,10]);
-const floor=new THREE.Mesh(new THREE.PlaneGeometry(17.6,12),new THREE.MeshLambertMaterial({map:tileTex}));floor.rotation.x=-Math.PI/2;floor.position.set(-1.5,.01,.5);floor.receiveShadow=true;scene.add(floor);
-function plane(w,d,c,x,z,y,tex){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),tex?new THREE.MeshLambertMaterial({map:tex}):mat(c));m.rotation.x=-Math.PI/2;m.position.set(x,y||0,z);m.receiveShadow=true;scene.add(m);return m}
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(17.6,12),new SM({map:tileTex}));floor.rotation.x=-Math.PI/2;floor.position.set(-1.5,.01,.5);floor.receiveShadow=true;scene.add(floor);
+function plane(w,d,c,x,z,y,tex){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),tex?new SM({map:tex}):mat(c));m.rotation.x=-Math.PI/2;m.position.set(x,y||0,z);m.receiveShadow=true;scene.add(m);return m}
 plane(300,300,'#5f9440',0,0,-.03);
 const asph=ctex(128,128,(g,W,H)=>{g.fillStyle='#3a3a40';g.fillRect(0,0,W,H);for(let i=0;i<500;i++){g.fillStyle=Math.random()<.5?'#45454b':'#303036';g.fillRect(Math.random()*W,Math.random()*H,2,2)}},[40,3]);
 plane(160,4.8,0,-6,-9.3,-.01,asph);               // 得來速車道
@@ -578,7 +579,7 @@ const lm=new THREE.Mesh(new THREE.PlaneGeometry(4.2,1.05),new THREE.MeshBasicMat
 /* ===== 建築 ===== */
 const WALLH=3.2;
 const wtile=ctex(64,64,(g,W,H)=>{g.fillStyle='#f6f4ee';g.fillRect(0,0,W,H);g.strokeStyle='#d4d0c4';g.lineWidth=3;g.strokeRect(0,0,W,H)});
-function tilePlane(w,h,x,y,z,ry){const t=wtile.clone();t.needsUpdate=true;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(w/.6,h/.6);const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshLambertMaterial({map:t}));m.position.set(x,y,z);m.rotation.y=ry;m.receiveShadow=true;scene.add(m)}
+function tilePlane(w,h,x,y,z,ry){const t=wtile.clone();t.needsUpdate=true;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(w/.6,h/.6);const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new SM({map:t}));m.position.set(x,y,z);m.rotation.y=ry;m.receiveShadow=true;scene.add(m)}
 function wallBox(x0,x1,y0,y1,z0,z1,c){return box(x1-x0,y1-y0,z1-z0,c||'#efe3c6',(x0+x1)/2,(y0+y1)/2,(z0+z1)/2)}
 // 北牆（得來速側，有窗口）
 wallBox(-10.7,-2.2,0,WALLH,-5.95,-5.5);wallBox(.2,7.7,0,WALLH,-5.95,-5.5);
@@ -693,18 +694,26 @@ for(let i=-3;i<=3;i++){const b=sph(.45,'#4f8a3c',-9.2+i*2.6,.4,-6.4,scene,.8);}
 const CAR_COL=['#c62828','#1565c0','#fdd835','#eeeeee','#2e7d32','#424242','#ef6c00'];
 const CAR_V=[{L:4.3,h:.7,cl:.5,ch:.55},{L:4.6,h:.9,cl:.72,ch:.75},{L:5.0,h:.95,cl:.85,ch:.9}];
 function makeCar(k,v){
-  const o=CAR_V[v],g=new THREE.Group(),col=CAR_COL[k%7],wheels=[];
-  box(o.L,o.h,1.9,col,0,.35+o.h/2,0,g);
-  box(o.L*o.cl,o.ch,1.7,col,v===2?-o.L*.12:.1,.35+o.h+o.ch/2,0,g);
-  const gl=mat('#233',{transparent:true,opacity:.55});
-  box(o.L*o.cl+.02,o.ch*.7,1.72,gl,v===2?-o.L*.12:.1,.35+o.h+o.ch*.5,0,g,false);
-  box(.1,.12,1.6,'#222',-o.L/2-.02,.55,0,g);
-  [-.65,.65].forEach(z=>{box(.06,.16,.3,'#fff6c0',-o.L/2-.02,.8,z,g,false);box(.06,.16,.3,'#b71c1c',o.L/2+.02,.8,z,g,false)});
-  [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(a=>{const w=cyl(.36,.36,.26,'#1b1b1b',a[0]*o.L*.32,.36,a[1]*.9,g,14);w.rotation.x=Math.PI/2;wheels.push(w)});
-  // 駕駛（朝建築側 z+）
-  const dx=v===2?-o.L*.22:-.1,dy=.35+o.h+.2;
-  sph(.16,'#f1c9a0',dx,dy+.2,.45,g);box(.34,.4,.3,['#456','#654','#546','#465'][k%4],dx,dy-.12,.45,g);
-  if(k%2===0){sph(.15,'#e8bd94',dx,dy+.18,-.45,g);box(.32,.36,.28,'#a55',dx,dy-.12,-.45,g)}
+  const o=CAR_V[v],g=new THREE.Group(),col=CAR_COL[k%7],wheels=[],L=o.L,h=o.h,H=.38;
+  const paint=new THREE.MeshStandardMaterial({color:col,roughness:.28,metalness:.55,envMapIntensity:1.1});
+  const glassM=new THREE.MeshStandardMaterial({color:'#0d1319',roughness:.05,metalness:.8,transparent:true,opacity:.62,depthWrite:false,envMapIntensity:1.2});
+  const sh=new THREE.Shape();sh.moveTo(-L/2,H+.12);sh.lineTo(-L/2,H+h*.55);sh.quadraticCurveTo(-L/2+.05,H+h,-L/2+.6,H+h);sh.lineTo(L/2-.5,H+h);sh.quadraticCurveTo(L/2,H+h,L/2,H+h*.55);sh.lineTo(L/2,H+.12);sh.closePath();
+  const bg=new THREE.ExtrudeGeometry(sh,{depth:1.5,bevelEnabled:true,bevelSize:.1,bevelThickness:.1,bevelSegments:3,curveSegments:8});bg.translate(0,0,-.75);
+  const body=new THREE.Mesh(bg,paint);body.castShadow=true;g.add(body);
+  const cl=L*o.cl,ch=o.ch,cx=v===2?-L*.12:.1,y0=H+h-.02;
+  const cs=new THREE.Shape();cs.moveTo(-cl/2,0);cs.lineTo(-cl/2+ch*.9,ch);cs.lineTo(cl/2-ch*.7,ch);cs.lineTo(cl/2,0);cs.closePath();
+  const cg=new THREE.ExtrudeGeometry(cs,{depth:1.4,bevelEnabled:false});cg.translate(0,0,-.7);
+  const cab=new THREE.Mesh(cg,glassM);cab.position.set(cx,y0,0);g.add(cab);
+  const xa=-cl/2+ch*.9,xb=cl/2-ch*.7;box(xb-xa+.08,.06,1.5,paint,cx+(xa+xb)/2,y0+ch+.01,0,g);
+  [-.7,.7].forEach(z=>{box(.07,ch,.06,paint,cx+cl/2-ch*.38,y0+ch/2,z,g,false);box(.07,ch,.06,paint,cx-cl/2+ch*.45,y0+ch/2,z,g,false)});
+  box(.14,.2,1.7,'#17181b',-L/2-.02,.52,0,g);box(.14,.2,1.7,'#17181b',L/2+.02,.52,0,g);box(L*.9,.14,1.5,'#0c0c0e',0,.42,0,g);
+  [-.6,.6].forEach(z=>{const hl=box(.05,.14,.34,new THREE.MeshBasicMaterial({color:'#fff6d0'}),-L/2-.08,H+.34,z,g,false);box(.05,.12,.34,new THREE.MeshBasicMaterial({color:'#e02020'}),L/2+.08,H+.34,z,g,false)});
+  box(.03,.12,.34,'#f4f4f4',L/2+.11,.6,0,g,false);
+  [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(a=>{const w=cyl(.36,.36,.26,'#161616',a[0]*o.L*.32,.36,a[1]*.85,g,18);w.rotation.x=Math.PI/2;
+    const r=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.28,12),new THREE.MeshStandardMaterial({color:'#c9ced2',metalness:.95,roughness:.25}));w.add(r);wheels.push(w)});
+  const dx=v===2?-o.L*.22:-.1,dy=H+h+.2;
+  sph(.15,'#e2b48f',dx,dy+.22,.4,g);box(.34,.4,.3,['#456','#654','#546','#465'][k%4],dx,dy-.1,.4,g);
+  if(k%2===0){sph(.14,'#d9a67f',dx,dy+.2,-.4,g);box(.32,.36,.28,'#a55',dx,dy-.1,-.4,g)}
   g.userData.wheels=wheels;g.userData.x=34;
   return g;
 }
@@ -726,31 +735,37 @@ function updateCars(dt){
 
 /* ===== 餐點模型 ===== */
 function itemMesh(t){
-  const g=new THREE.Group(),L=(c,o)=>mat(c,Object.assign({},o||{}));
-  const add=(m,y)=>{m.position.y=y;m.castShadow=false;g.add(m);return m};
+  const g=new THREE.Group(),M=(c,o)=>mat(c,o||{});
+  const add=(geo,m,y,x,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x||0,y,z||0);g.add(o);return o};
   if(t==='burger'){
-    add(new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.07,16),L('#d9a05b',{})),.035);
-    add(new THREE.Mesh(new THREE.CylinderGeometry(.205,.205,.05,16),L('#5a2d12',{})),.095);
-    add(new THREE.Mesh(new THREE.CylinderGeometry(.225,.225,.025,16),L('#5fae4a',{})),.132);
-    add(new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.02,4),L('#ffc72c',{})),.155).rotation.y=Math.PI/4;
-    const top=new THREE.Mesh(new THREE.SphereGeometry(.2,14,8,0,Math.PI*2,0,Math.PI/2),L('#d9a05b',{}));top.scale.y=.85;add(top,.165);
+    const wrap=add(new THREE.CylinderGeometry(.25,.23,.05,20),M('#ffc72c',{roughness:.9}),.025);
+    add(new THREE.CylinderGeometry(.205,.2,.06,20),M('#d99a52',{roughness:.6}),.08);
+    add(new THREE.CylinderGeometry(.2,.2,.05,20),M('#4a2410',{roughness:.95}),.135);
+    const cz=add(new THREE.BoxGeometry(.4,.012,.4),M('#ffb81c',{roughness:.5}),.168);cz.rotation.y=.8;
+    const lt=add(new THREE.TorusGeometry(.19,.022,6,18),M('#5fae4a',{roughness:.7}),.185);lt.rotation.x=Math.PI/2;
+    add(new THREE.CylinderGeometry(.17,.17,.02,18),M('#d63a2b',{roughness:.5}),.2);
+    const top=add(new THREE.SphereGeometry(.21,18,10,0,Math.PI*2,0,Math.PI/2),M('#c9843c',{roughness:.45}),.215);top.scale.y=.9;
+    for(let i=0;i<14;i++){const a=i*2.4,r=.04+(i%5)*.032,sd=add(new THREE.SphereGeometry(.014,5,4),M('#fff1c9'),.215+Math.sqrt(Math.max(0,.04-r*r*.9))*.8+.1*(1-r*3),Math.cos(a)*r,Math.sin(a)*r);sd.scale.set(1,.5,1.6);}
   }else if(t==='fries'){
-    add(new THREE.Mesh(new THREE.BoxGeometry(.24,.2,.1),L('#d62d20',{})),.1);
-    for(let i=0;i<7;i++){const f=new THREE.Mesh(new THREE.BoxGeometry(.03,.16,.03),L('#ffc72c',{}));f.position.set(-.09+i*.03,.27,rnd(-.02,.02));f.rotation.z=rnd(-.2,.2);f.castShadow=false;g.add(f)}
+    add(new THREE.CylinderGeometry(.14,.1,.2,4,1,true),new SM({color:'#d62d20',side:THREE.DoubleSide,roughness:.7}),.1).rotation.y=Math.PI/4;
+    add(new THREE.BoxGeometry(.13,.07,.01),M('#ffc72c'),.14,0,.115).rotation.x=-.12;
+    for(let i=0;i<26;i++){const f=add(new THREE.BoxGeometry(.028,.15+Math.random()*.1,.028),M(['#f2b51f','#e8a817','#f6c43a'][i%3],{roughness:.6}),.24,(Math.random()-.5)*.17,(Math.random()-.5)*.17);f.rotation.set((Math.random()-.5)*.35,Math.random()*3,(Math.random()-.5)*.35)}
   }else if(t==='drink'){
-    add(new THREE.Mesh(new THREE.CylinderGeometry(.1,.075,.3,14),L('#f4f4f4',{})),.15);
-    add(new THREE.Mesh(new THREE.CylinderGeometry(.103,.082,.12,14),L('#2b7de9',{})),.15);
-    add(new THREE.Mesh(new THREE.CylinderGeometry(.108,.108,.03,14),L('#dddddd',{})),.315);
-    const s=add(new THREE.Mesh(new THREE.BoxGeometry(.02,.2,.02),L('#d62d20',{})),.42);s.position.x=.03;s.rotation.z=-.15;
+    const ct=ctex(128,128,(c,W,H)=>{c.fillStyle='#fff';c.fillRect(0,0,W,H);c.fillStyle='#d62d20';c.fillRect(0,28,W,72);c.fillStyle='#ffc72c';c.font='900 64px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('M',W/2,66)});
+    add(new THREE.CylinderGeometry(.105,.078,.32,20),M('#ffffff',{map:ct,roughness:.35}),.16);
+    add(new THREE.CylinderGeometry(.112,.112,.025,20),M('#f2f2f2',{roughness:.3}),.332);
+    add(new THREE.SphereGeometry(.085,14,6,0,Math.PI*2,0,Math.PI/2),M('#e9e9e9',{transparent:true,opacity:.8,roughness:.1}),.34);
+    const st=add(new THREE.CylinderGeometry(.01,.01,.26,6),M('#d62d20'),.46,.025);st.rotation.z=-.12;
   }else if(t==='icecream'){
-    const c=add(new THREE.Mesh(new THREE.ConeGeometry(.1,.26,12),L('#d9a05b',{})),.13);c.rotation.x=Math.PI;
-    add(new THREE.Mesh(new THREE.SphereGeometry(.12,12,10),L('#f6a5c5',{})),.31);
-    add(new THREE.Mesh(new THREE.SphereGeometry(.07,10,8),L('#fff0f5',{})),.43);
+    const c=add(new THREE.ConeGeometry(.095,.27,16),M('#d6a35c',{roughness:.8}),.135);c.rotation.x=Math.PI;
+    for(let i=0;i<4;i++){const r=.115-i*.022;const s=add(new THREE.TorusGeometry(r,.04,8,18),M('#fff7f0',{roughness:.3}),.29+i*.06);s.rotation.x=Math.PI/2}
+    add(new THREE.SphereGeometry(.03,8,6),M('#fff7f0',{roughness:.3}),.52);
   }else if(t==='soup'){
-    add(new THREE.Mesh(new THREE.SphereGeometry(.17,14,8,0,Math.PI*2,Math.PI/2,Math.PI/2),L('#f4f4f4',{side:THREE.DoubleSide})),.17);
-    add(new THREE.Mesh(new THREE.CylinderGeometry(.15,.15,.01,14),L('#f0b323',{})),.145);
-    for(let i=0;i<5;i++){const k=new THREE.Mesh(new THREE.BoxGeometry(.03,.02,.03),L('#fff2a8',{}));k.position.set(rnd(-.09,.09),.16,rnd(-.09,.09));g.add(k)}
+    add(new THREE.SphereGeometry(.17,20,10,0,Math.PI*2,Math.PI/2,Math.PI/2),new SM({color:'#f6f6f2',side:THREE.DoubleSide,roughness:.3}),.17);
+    add(new THREE.CylinderGeometry(.155,.155,.01,20),M('#f2b82a',{roughness:.25}),.15);
+    for(let i=0;i<8;i++)add(new THREE.BoxGeometry(.025,.015,.025),M('#fff2a8'),.158,(Math.random()-.5)*.2,(Math.random()-.5)*.2);
   }
+  g.traverse(o=>{if(o.isMesh)o.castShadow=false});
   return g;
 }
 function cloneMats(g){const ms=[];g.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.userData.c0=o.material.color.getHex();ms.push(o)}});g.userData.ms=ms;return g}
@@ -829,15 +844,17 @@ ring.rotation.x=-Math.PI/2;ring.position.y=.04;ring.visible=false;scene.add(ring
 /* ===== 玩家角色 ===== */
 const avatars={};
 function makeAvatar(col){
-  const g=new THREE.Group(),skin='#f1c9a0';
-  const leg=x=>{const p=new THREE.Group();p.position.set(x,.72,0);box(.2,.72,.22,'#25252b',0,-.36,0,p);g.add(p);return p};
-  const legL=leg(-.14),legR=leg(.14);
-  box(.64,.72,.38,'#d62d20',0,1.08,0,g);box(.64,.1,.39,'#ffc72c',0,.78,0,g,false);box(.2,.12,.02,'#fff',.14,1.3,.2,g,false);
-  const arm=x=>{const p=new THREE.Group();p.position.set(x,1.38,0);box(.15,.6,.15,'#d62d20',0,-.3,0,p);sph(.085,skin,0,-.64,0,p);g.add(p);return p};
-  const armL=arm(-.4),armR=arm(.4);
-  sph(.22,skin,0,1.74,0,g);
-  cyl(.235,.235,.12,'#d62d20',0,1.9,0,g,16);box(.3,.03,.2,'#d62d20',0,1.86,.2,g);
-  sph(.03,'#222',-.08,1.76,.2,g);sph(.03,'#222',.08,1.76,.2,g);
+  const g=new THREE.Group(),skin='#e2b48f',shirt='#c8281c',dk='#26262c';
+  const leg=x=>{const p=new THREE.Group();p.position.set(x,.84,0);cyl(.09,.07,.8,dk,0,-.42,0,p,12);box(.15,.09,.28,'#141414',0,-.84,.05,p);g.add(p);return p};
+  const legL=leg(-.12),legR=leg(.12);
+  cyl(.24,.2,.62,shirt,0,1.2,0,g,18);cyl(.215,.215,.1,dk,0,.9,0,g,18);
+  box(.3,.36,.03,dk,0,1.08,.2,g,false);box(.1,.05,.01,'#fff',.1,1.36,.225,g,false);
+  const arm=x=>{const p=new THREE.Group();p.position.set(x,1.46,0);sph(.1,shirt,0,0,0,p);cyl(.08,.07,.3,shirt,0,-.18,0,p,10);cyl(.055,.05,.32,skin,0,-.48,0,p,10);sph(.06,skin,0,-.66,0,p);g.add(p);return p};
+  const armL=arm(-.34),armR=arm(.34);
+  cyl(.07,.08,.1,skin,0,1.55,0,g,10);sph(.17,skin,0,1.73,0,g,1.1);
+  sph(.022,'#222',-.065,1.75,.15,g);sph(.022,'#222',.065,1.75,.15,g);box(.04,.03,.03,'#d49a78',0,1.7,.17,g,false);
+  const cap=new THREE.Mesh(new THREE.SphereGeometry(.185,16,8,0,Math.PI*2,0,Math.PI/2),mat(shirt));cap.position.y=1.76;cap.castShadow=true;g.add(cap);
+  box(.26,.02,.17,shirt,0,1.78,.2,g,false);
   const rg=new THREE.Mesh(new THREE.RingGeometry(.42,.54,22),new THREE.MeshBasicMaterial({color:col,side:THREE.DoubleSide}));rg.rotation.x=-Math.PI/2;rg.position.y=.03;g.add(rg);
   const hands=new THREE.Group();hands.position.set(0,1.0,.55);g.add(hands);
   g.userData={legL,legR,armL,armR,hands,hk:'',walk:0,lx:0,lz:0};
@@ -902,7 +919,7 @@ for(let x=-8;x<=5;x+=3.2)for(let z=-3;z<=5.5;z+=2.8){const l=new THREE.Mesh(new 
 box(18.4,.32,.3,RED,-1.5,WALLH-.16,-.3,scene,false);box(18.4,.06,.32,YEL,-1.5,WALLH-.34,-.3,scene,false);
 box(18.4,.32,.16,RED,-1.5,WALLH-.16,6.5,scene,false);box(18.4,.06,.18,YEL,-1.5,WALLH-.34,6.5,scene,false);
 // 金拱門
-function arches(s){const g=new THREE.Group(),m=new THREE.MeshLambertMaterial({color:YEL,emissive:'#7a5200'});
+function arches(s){const g=new THREE.Group(),m=new SM({color:YEL,emissive:'#7a5200'});
   [-1,1].forEach(d=>{const t=new THREE.Mesh(new THREE.TorusGeometry(.5,.13,10,28,Math.PI),m);t.position.x=d*.47;t.scale.y=1.5;t.castShadow=true;g.add(t)});g.scale.setScalar(s);return g}
 const a1=arches(1.15);a1.position.set(-10.15,1.1,4.1);a1.rotation.y=Math.PI/2;scene.add(a1);
 box(.08,2.5,3.2,RED,-10.24,1.5,4.1,scene,false);
@@ -910,11 +927,14 @@ const a2=arches(1.9);a2.position.set(-1.5,WALLH+.55,-5.85);scene.add(a2);
 box(2.6,.35,.5,RED,-1.5,WALLH+.4,-5.85,scene,false);
 // 椅子 / 桌子 / 吊燈
 function chair(x,z,tx,tz,c){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=Math.atan2(tx-x,tz-z);scene.add(g);
-  box(.42,.06,.42,c,0,.46,0,g);box(.42,.42,.05,c,0,.72,-.2,g);cyl(.03,.03,.44,'#444',0,.22,0,g,8)}
-function table(x,z,n,cols){cyl(.05,.05,.7,'#555',x,.35,z,scene,8);cyl(.52,.52,.06,'#f4f1ea',x,.72,z,scene,28);cyl(.3,.3,.04,'#444',x,.02,z,scene,16);
-  cyl(.5,.5,.015,RED,x,.76,z,scene,28);
+  box(.44,.07,.44,c,0,.46,0,g);box(.44,.36,.05,c,0,.74,-.21,g);box(.05,.2,.05,'#8c9296',-.17,.58,-.21,g,false);box(.05,.2,.05,'#8c9296',.17,.58,-.21,g,false);
+  [[-.19,-.19],[.19,-.19],[-.19,.19],[.19,.19]].forEach(l=>cyl(.018,.018,.44,'#c9ced2',l[0],.22,l[1],g,8))}
+function table(x,z,n,cols){cyl(.045,.06,.7,'#c9ced2',x,.35,z,scene,12);cyl(.32,.34,.03,'#2d2d2d',x,.015,z,scene,20);
+  cyl(.54,.54,.04,'#e9e2d3',x,.72,z,scene,32);cyl(.55,.55,.02,'#8b5a35',x,.7,z,scene,32);
+  box(.5,.015,.36,RED,x-.05,.745,z+.08,scene,false);box(.2,.06,.2,'#e8c33a',x-.05,.78,z+.08,scene,false);cyl(.045,.04,.14,'#fff',x+.12,.82,z+.12,scene,12);
+  box(.1,.1,.06,'#bbb',x+.3,.78,z-.25,scene,false);
   for(let i=0;i<n;i++){const a=i/n*Math.PI*2+.5;chair(x+Math.sin(a)*.95,z+Math.cos(a)*.95,x,z,cols[i%2])}
-  cyl(.01,.01,.7,'#222',x,2.85,z,scene,4);cyl(.12,.36,.26,RED,x,2.45,z,scene,20);
+  cyl(.008,.008,.7,'#222',x,2.85,z,scene,4);cyl(.1,.34,.26,RED,x,2.45,z,scene,24);
   const b=new THREE.Mesh(new THREE.SphereGeometry(.11,10,8),new THREE.MeshBasicMaterial({color:'#fff2b0'}));b.position.set(x,2.36,z);scene.add(b);
   BLK.push({x0:x-1.1,x1:x+1.1,z0:z-1.1,z1:z+1.1})}
 table(-6.5,4.0,4,[RED,YEL]);table(-1.5,4.0,4,[YEL,RED]);table(3.2,3.6,4,[RED,YEL]);
@@ -937,6 +957,30 @@ panel(3.8,.9,-10.22,2.75,1.0,Math.PI/2,menuTex('前櫃檯',[['套餐','$99'],['�
 // 南側：落地窗框
 for(let x=-10.3;x<=7.3;x+=3.52)box(.1,2.3,.1,'#d8d8d8',x,1.15+.9,6.5,scene,false);
 
+
+/* ===== 寫實化：環境反射、不鏽鋼、天花板磚、草皮、室內燈光 ===== */
+(function(){
+  const pm=new THREE.PMREMGenerator(renderer),es=new THREE.Scene();
+  es.add(new THREE.Mesh(new THREE.BoxGeometry(24,10,24),new THREE.MeshBasicMaterial({color:'#8f8a80',side:THREE.BackSide})));
+  [[-6,4.9,-3],[4,4.9,-3],[-6,4.9,4],[4,4.9,4],[-1,4.9,0]].forEach(p=>{const m=new THREE.Mesh(new THREE.BoxGeometry(4,.1,1.6),new THREE.MeshBasicMaterial({color:new THREE.Color(5,5,4.6)}));m.position.set(...p);es.add(m)});
+  [[-11.9,2,0],[11.9,2,0]].forEach(p=>{const m=new THREE.Mesh(new THREE.BoxGeometry(.1,3,8),new THREE.MeshBasicMaterial({color:new THREE.Color(2.2,2.3,2.5)}));m.position.set(...p);es.add(m)});
+  scene.environment=pm.fromScene(es,.04).texture;pm.dispose();
+  ['#b9bfc4','#d6dadd','#c9ced2','#9aa0a6','#8a8f94','#c9ced2'].forEach(c=>{const m=_m[c];if(m){m.metalness=.92;m.roughness=.3;m.envMapIntensity=1.2}});
+  // 天花板磚
+  const ct=ctex(128,128,(g,W,H)=>{g.fillStyle='#f1ede4';g.fillRect(0,0,W,H);for(let i=0;i<500;i++){g.fillStyle=Math.random()<.5?'#e6e1d6':'#faf7f0';g.fillRect(Math.random()*W,Math.random()*H,2,2)}g.strokeStyle='#b9b4a8';g.lineWidth=4;g.strokeRect(0,0,W,H)},[30,20]);
+  ceil.material=new SM({map:ct,roughness:.95,envMapIntensity:.3});
+  // 草皮
+  const gt=ctex(128,128,(g,W,H)=>{g.fillStyle='#5a8c3e';g.fillRect(0,0,W,H);for(let i=0;i<1800;i++){g.fillStyle=['#4f8236','#68a047','#477a30'][i%3];g.fillRect(Math.random()*W,Math.random()*H,2,3)}},[80,80]);
+  const gm=scene.children.find(o=>o.geometry&&o.geometry.parameters&&o.geometry.parameters.width===300);if(gm)gm.material=new SM({map:gt,roughness:1,envMapIntensity:.2});
+  // 地板反光
+  floor.material.roughness=.38;floor.material.envMapIntensity=.7;
+  const df=scene.children.find(o=>o.geometry&&o.geometry.parameters&&o.geometry.parameters.width===17.6&&o.geometry.parameters.height===6.8);if(df){df.material.roughness=.42;df.material.envMapIntensity=.8}
+  // 玻璃
+  if(typeof glass!=='undefined'){glass.roughness=.05;glass.metalness=.1;glass.envMapIntensity=1.5}
+  // 光線
+  sun.intensity=.7;
+  [[-6,2.8,3.2],[-.5,2.8,3.2],[5,2.8,3.2],[-5,2.8,-2.2],[3,2.8,-2.2]].forEach(p=>{const l=new THREE.PointLight('#ffe9c4',.45,9,2);l.position.set(...p);scene.add(l)});
+})();
 /* ===== 真 3D 鏡頭（拖曳旋轉 / 滾輪·雙指縮放）與點地板移動 ===== */
 const CV={yaw:0,pitch:.72,dist:9.5};
 let PATH=null,PACT=false,stuck=0;
