@@ -118,7 +118,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b0f0a;color:#fff;fon
   <div id="toast"></div>
   <div id="joy"><i></i></div>
   <button class="ab" id="bE">E</button><button class="ab" id="bF">F</button>
-  <button id="mute">音效 開</button>
+  <div id="tip" style="position:absolute;right:10px;bottom:86px;font-size:11px;color:#fff9;text-align:right;line-height:1.5;text-shadow:0 1px 2px #000">點地板移動・點設備自動操作<br>拖曳旋轉視角・滾輪/雙指縮放</div><button id="mute">音效 開</button>
 </div>
 
 <div id="end" class="scr"><div class="wrap">
@@ -533,7 +533,7 @@ const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.75));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();
-const cam=new THREE.PerspectiveCamera(46,1,.1,300);
+const cam=new THREE.PerspectiveCamera(55,1,.1,300);
 function resize(){renderer.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
 
@@ -885,24 +885,130 @@ function updateAvatars(dt){
 
 /* ===== 本機移動、鏡頭與主迴圈 ===== */
 function tryMove(dx,dz){const nx=pl.x+dx,nz=pl.z+dz;if(!hit(nx,nz)){pl.x=nx;pl.z=nz}}
+/* ===== 麥當勞餐廳化（內裝、天花板、金拱門、桌椅） ===== */
+const RED='#d62d20',YEL='#ffc72c';
+const wallSets={W:[],E:[],N:[]};
+scene.children.slice().forEach(o=>{if(!o.isMesh)return;const b=new THREE.Box3().setFromObject(o),c=b.getCenter(new THREE.Vector3()),s=b.getSize(new THREE.Vector3());
+  if(c.x<-10.1&&c.x>-10.9&&s.z>1&&s.x<.6)wallSets.W.push(o);
+  else if(c.x>7.1&&c.x<7.9&&s.z>1&&s.x<.6)wallSets.E.push(o);
+  else if(c.z<-5.3&&c.z>-6.1&&s.z<.7&&c.y<WALLH+.8)wallSets.N.push(o)});
+// 木紋餐區地板
+const wood=ctex(256,256,(g,W,H)=>{for(let i=0;i<8;i++){g.fillStyle=['#8b5a35','#9a6740','#7f5030','#a2714a'][i%4];g.fillRect(0,i*32,W,32);g.fillStyle='#0004';g.fillRect(0,i*32,W,2);for(let j=0;j<6;j++){g.fillStyle='#0001';g.fillRect(Math.random()*W,i*32+4+Math.random()*22,40+Math.random()*70,1.5)}}},[8,3]);
+plane(17.6,6.8,0,-1.5,3.1,.02,wood);plane(17.6,.14,YEL,-1.5,-.3,.025);
+// 天花板與燈
+const ceil=new THREE.Mesh(new THREE.PlaneGeometry(18.4,12),mat('#f3eee3'));ceil.rotation.x=Math.PI/2;ceil.position.set(-1.5,WALLH-.02,.5);ceil.receiveShadow=true;scene.add(ceil);
+const lightM=new THREE.MeshBasicMaterial({color:'#fffbe6'});
+for(let x=-8;x<=5;x+=3.2)for(let z=-3;z<=5.5;z+=2.8){const l=new THREE.Mesh(new THREE.BoxGeometry(1.3,.04,.5),lightM);l.position.set(x,WALLH-.05,z);scene.add(l)}
+box(18.4,.32,.3,RED,-1.5,WALLH-.16,-.3,scene,false);box(18.4,.06,.32,YEL,-1.5,WALLH-.34,-.3,scene,false);
+box(18.4,.32,.16,RED,-1.5,WALLH-.16,6.5,scene,false);box(18.4,.06,.18,YEL,-1.5,WALLH-.34,6.5,scene,false);
+// 金拱門
+function arches(s){const g=new THREE.Group(),m=new THREE.MeshLambertMaterial({color:YEL,emissive:'#7a5200'});
+  [-1,1].forEach(d=>{const t=new THREE.Mesh(new THREE.TorusGeometry(.5,.13,10,28,Math.PI),m);t.position.x=d*.47;t.scale.y=1.5;t.castShadow=true;g.add(t)});g.scale.setScalar(s);return g}
+const a1=arches(1.15);a1.position.set(-10.15,1.1,4.1);a1.rotation.y=Math.PI/2;scene.add(a1);
+box(.08,2.5,3.2,RED,-10.24,1.5,4.1,scene,false);
+const a2=arches(1.9);a2.position.set(-1.5,WALLH+.55,-5.85);scene.add(a2);
+box(2.6,.35,.5,RED,-1.5,WALLH+.4,-5.85,scene,false);
+// 椅子 / 桌子 / 吊燈
+function chair(x,z,tx,tz,c){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=Math.atan2(tx-x,tz-z);scene.add(g);
+  box(.42,.06,.42,c,0,.46,0,g);box(.42,.42,.05,c,0,.72,-.2,g);cyl(.03,.03,.44,'#444',0,.22,0,g,8)}
+function table(x,z,n,cols){cyl(.05,.05,.7,'#555',x,.35,z,scene,8);cyl(.52,.52,.06,'#f4f1ea',x,.72,z,scene,28);cyl(.3,.3,.04,'#444',x,.02,z,scene,16);
+  cyl(.5,.5,.015,RED,x,.76,z,scene,28);
+  for(let i=0;i<n;i++){const a=i/n*Math.PI*2+.5;chair(x+Math.sin(a)*.95,z+Math.cos(a)*.95,x,z,cols[i%2])}
+  cyl(.01,.01,.7,'#222',x,2.85,z,scene,4);cyl(.12,.36,.26,RED,x,2.45,z,scene,20);
+  const b=new THREE.Mesh(new THREE.SphereGeometry(.11,10,8),new THREE.MeshBasicMaterial({color:'#fff2b0'}));b.position.set(x,2.36,z);scene.add(b);
+  BLK.push({x0:x-1.1,x1:x+1.1,z0:z-1.1,z1:z+1.1})}
+table(-6.5,4.0,4,[RED,YEL]);table(-1.5,4.0,4,[YEL,RED]);table(3.2,3.6,4,[RED,YEL]);
+// 靠牆卡座
+function booth(x,z){box(.5,.5,2.4,RED,x+.35,.25,z);box(.14,.7,2.4,'#a81f15',x+.62,.8,z);
+  box(.7,.06,1.7,'#f4f1ea',x-.45,.72,z);cyl(.05,.05,.7,'#555',x-.45,.35,z,scene,8);box(.5,.5,2.4,RED,x-1.25,.25,z);box(.14,.7,2.4,'#a81f15',x-1.52,.8,z);
+  BLK.push({x0:x-1.7,x1:x+.9,z0:z-1.3,z1:z+1.3})}
+booth(6.6,4.2);
+// 自助點餐機
+const kt=ctex(128,128,(g,W,H)=>{g.fillStyle='#111';g.fillRect(0,0,W,H);g.fillStyle=RED;g.fillRect(6,6,W-12,34);g.fillStyle=YEL;g.font='900 22px "Noto Sans TC",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('自助點餐',W/2,24);g.fillStyle='#fff';g.fillRect(14,52,100,24);g.fillRect(14,84,100,24)});
+[-8.2,-7.2].forEach(x=>{box(.55,1.55,.32,'#2b2d33',x,.78,.25);box(.55,.08,.34,RED,x,1.58,.25);panel(.46,.46,x,1.2,.42,0,kt);BLK.push({x0:x-.3,x1:x+.3,z0:-.1,z1:.55})});
+// 牆面裝飾與歡迎看板
+const wel=ctex(512,128,(g,W,H)=>{g.fillStyle=RED;g.fillRect(0,0,W,H);g.fillStyle=YEL;g.fillRect(0,H-14,W,14);g.fillStyle='#fff';g.font='900 56px "Noto Sans TC",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('歡迎光臨 ♥ 好味一起來',W/2,56)});
+panel(3.6,.9,7.27,2.3,3.0,-Math.PI/2,wel);
+[[7.25,1.9,1.3],[7.25,1.9,5.6]].forEach(p=>{box(.05,.8,.6,'#3a2a1c',p[0]-.01,p[1],p[2]);box(.02,.7,.5,YEL,p[0]-.04,p[1],p[2],scene,false)});
+// 植栽
+[[-9.6,.0,5.9],[6.7,0,6.0]].forEach(p=>{cyl(.28,.22,.5,'#7a4a34',p[0],.25,p[2]);sph(.5,'#3f8a3a',p[0],.95,p[2],scene,1.2)});
+// 前櫃檯上方菜單燈箱
+panel(3.8,.9,-10.22,2.75,1.0,Math.PI/2,menuTex('前櫃檯',[['套餐','$99'],['單點','$60']]));
+// 南側：落地窗框
+for(let x=-10.3;x<=7.3;x+=3.52)box(.1,2.3,.1,'#d8d8d8',x,1.15+.9,6.5,scene,false);
+
+/* ===== 真 3D 鏡頭（拖曳旋轉 / 滾輪·雙指縮放）與點地板移動 ===== */
+const CV={yaw:0,pitch:.72,dist:9.5};
+let PATH=null,PACT=false,stuck=0;
+const camT=new THREE.Vector3(-1,0,-1);
+const mk=new THREE.Mesh(new THREE.RingGeometry(.22,.34,24),new THREE.MeshBasicMaterial({color:YEL,transparent:true,opacity:.95,depthTest:false}));mk.rotation.x=-Math.PI/2;mk.renderOrder=8;mk.visible=false;scene.add(mk);
+const GS=.3,X0=-9.9,Z0=-3.8,NX=57,NZ=34;
+const gfree=(i,j)=>i>=0&&j>=0&&i<NX&&j<NZ&&!hit(X0+i*GS,Z0+j*GS);
+const gi=x=>Math.max(0,Math.min(NX-1,Math.round((x-X0)/GS))),gj=z=>Math.max(0,Math.min(NZ-1,Math.round((z-Z0)/GS)));
+function nearFree(i,j){if(gfree(i,j))return[i,j];let b=null,bd=1e9;for(let a=0;a<NX;a++)for(let c=0;c<NZ;c++)if(gfree(a,c)){const d=(a-i)**2+(c-j)**2;if(d<bd){bd=d;b=[a,c]}}return b}
+function los(ax,az,bx,bz){const n=Math.ceil(Math.hypot(bx-ax,bz-az)/.12);for(let k=1;k<n;k++){const t=k/n;if(hit(ax+(bx-ax)*t,az+(bz-az)*t))return false}return true}
+function findPath(tx,tz){
+  const s=nearFree(gi(pl.x),gj(pl.z)),t=nearFree(gi(tx),gj(tz));if(!s||!t)return null;
+  const id=(i,j)=>i*NZ+j,g=new Map(),from=new Map(),open=[[s[0],s[1]]],cl=new Set(),h=(i,j)=>Math.hypot(i-t[0],j-t[1]);
+  g.set(id(s[0],s[1]),0);const f=new Map([[id(s[0],s[1]),h(s[0],s[1])]]);let ok=false;
+  while(open.length){let bi=0;for(let k=1;k<open.length;k++)if(f.get(id(...open[k]))<f.get(id(...open[bi])))bi=k;
+    const [ci,cj]=open.splice(bi,1)[0],cid=id(ci,cj);if(ci===t[0]&&cj===t[1]){ok=true;break}cl.add(cid);
+    for(let di=-1;di<=1;di++)for(let dj=-1;dj<=1;dj++){if(!di&&!dj)continue;const ni=ci+di,nj=cj+dj,nid=id(ni,nj);
+      if(!gfree(ni,nj)||cl.has(nid)||(di&&dj&&(!gfree(ci+di,cj)||!gfree(ci,cj+dj))))continue;
+      const ng=g.get(cid)+Math.hypot(di,dj);if(!g.has(nid)||ng<g.get(nid)){g.set(nid,ng);from.set(nid,cid);f.set(nid,ng+h(ni,nj));if(!open.some(o=>o[0]===ni&&o[1]===nj))open.push([ni,nj])}}}
+  if(!ok)return null;
+  let pts=[],c=id(t[0],t[1]);while(c!==undefined){pts.unshift({x:X0+Math.floor(c/NZ)*GS,z:Z0+(c%NZ)*GS});c=from.get(c)}
+  const fx=hit(tx,tz)?pts[pts.length-1].x:tx,fz=hit(tx,tz)?pts[pts.length-1].z:tz;pts[pts.length-1]={x:fx,z:fz};
+  const out=[];let cx=pl.x,cz=pl.z,k=0;
+  while(k<pts.length){let far=k;for(let m=pts.length-1;m>=k;m--)if(los(cx,cz,pts[m].x,pts[m].z)){far=m;break}out.push(pts[far]);cx=pts[far].x;cz=pts[far].z;k=far+1}
+  return out;
+}
+function clickFloor(cx,cy){
+  const ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2(cx/innerWidth*2-1,-(cy/innerHeight)*2+1),cam);
+  const p=new THREE.Vector3();if(!ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),0),p))return;
+  let act=false;
+  if(p.z<-3.7){let b='grill',bd=99;['grill','fryer','drink','ice','soup','window'].forEach(k=>{const d=Math.abs(STN[k].x-p.x);if(d<bd){bd=d;b=k}});if(bd<1.6){p.x=STN[b].x;p.z=-3.3;act=true}}
+  else if(Math.abs(p.x+1)<2.2&&p.z>-2.1&&p.z<-.4){p.x=-1;p.z=-.1;act=true}
+  const path=findPath(p.x,p.z);if(!path)return;
+  PATH=path;PACT=act;stuck=0;const e=path[path.length-1];mk.position.set(e.x,.06,e.z);mk.visible=true;SFX.pick&&SFX.pick();
+}
+(function(){
+  const P=new Map();let moved=0,pd0=0;
+  cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY});if(P.size===1)moved=0;if(P.size===2){const [a,b]=[...P.values()];pd0=Math.hypot(a.x-b.x,a.y-b.y);moved=99}});
+  cv.addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;
+    if(P.size===1){moved+=Math.abs(dx)+Math.abs(dy);if(moved>8){CV.yaw-=dx*.006;CV.pitch=Math.max(.12,Math.min(1.3,CV.pitch+dy*.004))}}
+    p.x=e.clientX;p.y=e.clientY;
+    if(P.size===2){const [a,b]=[...P.values()],d=Math.hypot(a.x-b.x,a.y-b.y);CV.dist=Math.max(4.5,Math.min(18,CV.dist*pd0/Math.max(d,1)));pd0=d}});
+  const up=e=>{const was=P.has(e.pointerId);P.delete(e.pointerId);if(was&&P.size===0&&moved<=8&&mode==='play'&&S&&S.ph==='play')clickFloor(e.clientX,e.clientY)};
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',e=>P.delete(e.pointerId));
+  cv.addEventListener('wheel',e=>{e.preventDefault();CV.dist=Math.max(4.5,Math.min(18,CV.dist*(1+e.deltaY*.001)))},{passive:false});
+})();
 function moveLocal(dt){
   let ix=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),iz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
-  ix+=joy.x;iz+=joy.y;const l=Math.hypot(ix,iz);
-  if(l>1){ix/=l;iz/=l}
-  if(l>.1){const sp=5.4*dt;tryMove(ix*sp,0);tryMove(0,iz*sp);pl.a=Math.atan2(ix,iz)}
+  ix+=joy.x;iz+=joy.y;const l=Math.hypot(ix,iz);if(l>1){ix/=l;iz/=l}
+  let mx=0,mz=0,sp=5.4*dt;
+  if(l>.1){const c=Math.cos(CV.yaw),s=Math.sin(CV.yaw);mx=(ix*c+iz*s)*sp;mz=(-ix*s+iz*c)*sp;PATH=null;PACT=false}
+  else if(PATH&&PATH.length){const w=PATH[0],dx=w.x-pl.x,dz=w.z-pl.z,d=Math.hypot(dx,dz);
+    if(d<.1){PATH.shift();if(!PATH.length){PATH=null;if(PACT){PACT=false;setTimeout(()=>doAct('E'),0)}}}
+    else{const st=Math.min(sp,d);mx=dx/d*st;mz=dz/d*st}}
+  if(mx||mz){const ox=pl.x,oz=pl.z;tryMove(mx,0);tryMove(0,mz);pl.a=Math.atan2(mx,mz);
+    if(PATH&&Math.hypot(pl.x-ox,pl.z-oz)<Math.hypot(mx,mz)*.3&&++stuck>10){PATH=null;PACT=false}}
+  if(!PATH)mk.visible=false;
   let best=null,bd=1.7;
   for(const k in STN){const d=Math.hypot(STN[k].x-pl.x,STN[k].z-pl.z);if(d<bd){bd=d;best=k}}
   near=best;
 }
-const camT=new THREE.Vector3(-1,0,-1),camP=new THREE.Vector3(-1,11,8);
 function camUpdate(dt){
-  const asp=innerWidth/innerHeight,k=asp<1.3?Math.min(1.9,1.3/asp):1;
-  const tx=Math.max(-8,Math.min(5.5,pl.x)),tz=Math.max(-3.2,Math.min(4,pl.z));
-  const f=1-Math.exp(-dt*6);
-  camT.x+=(tx-camT.x)*f;camT.z+=(tz-camT.z)*f;
-  camP.set(camT.x,11.5*k,camT.z+8.6*k);
-  cam.position.copy(camP);cam.lookAt(camT.x,.4,camT.z-.8);
+  const asp=innerWidth/innerHeight,k=asp<1.3?Math.min(1.6,1.3/asp):1,f=1-Math.exp(-dt*7);
+  camT.x+=(pl.x-camT.x)*f;camT.z+=(pl.z-camT.z)*f;
+  const d=CV.dist*k,cp=Math.cos(CV.pitch);
+  cam.position.set(camT.x+Math.sin(CV.yaw)*cp*d,1.1+Math.sin(CV.pitch)*d,camT.z+Math.cos(CV.yaw)*cp*d);
+  cam.lookAt(camT.x,1.0,camT.z);
+  const cx=cam.position.x,cz=cam.position.z;
+  wallSets.W.forEach(o=>o.visible=cx>-10.8);wallSets.E.forEach(o=>o.visible=cx<7.8);wallSets.N.forEach(o=>o.visible=cz>-5.9);
+  if(mk.visible){const s=1+Math.sin(performance.now()/160)*.15;mk.scale.set(s,s,s)}
 }
+
 let lt=performance.now();
 function frame(ts){
   const dt=Math.min(.05,(ts-lt)/1000||.016);lt=ts;
