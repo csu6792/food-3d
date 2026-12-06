@@ -117,7 +117,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b0f0a;color:#fff;fon
   </div>
   <div class="msg" id="mmsg"></div>
   <div class="card how"><h3>上班須知</h3>
-    <b>窗口</b>：把餐點交給車上的客人。<b>漢堡薯條</b>：烤爐與油炸鍋。<b>飲料甜點</b>：飲料機、冰淇淋機、玉米湯鍋。<b>機動</b>：哪裡缺人去哪裡。<br>
+    <b>窗口</b>：把餐點交給車上的客人。<b>漢堡薯條</b>：烤爐與油炸鍋（薯條、雞塊要先從<b>冷凍庫</b>拿，放進油鍋，炸好嗶嗶響就取出放到<b>濾油網</b>，再用<b>薯條盒／雞塊袋</b>裝起來，沒取出會焦掉）。<b>飲料甜點</b>：飲料機、冰淇淋機、玉米湯鍋。<b>機動</b>：哪裡缺人去哪裡。<br>
     <b>移動</b>：WASD / 方向鍵（手機用左下搖桿）。<b>E</b>：操作 / 放入 / 取出。<b>F</b>：在傳遞檯補拿餐點，其他地方則丟掉手上的東西。<br>
     手上最多拿 3 樣。廚房做好的餐點可以放到中間的傳遞檯，讓窗口同事拿取。烤太久會燒焦！<br>
     1 到 4 人連線，不滿人時其他位置自己跑。前櫃檯目前休息。<br><b>辦公室</b>：從廚房西牆的門走進辦公室，用電腦<b>開始營業／關閉營業</b>並<b>採購食材</b>。沒有倒數計時，營業到你關店為止；每道餐點都會消耗庫存，缺料就做不出來。
@@ -163,16 +163,27 @@ const $=id=>document.getElementById(id);
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const now=()=>Date.now();
 const WS_URL='wss://mqttgo.io:8084/mqtt';
-const ITEMS={burger:{n:'漢堡',c:'#8d5524',p:60},fries:{n:'薯條',c:'#d99a00',p:40},drink:{n:'飲料',c:'#2b7de9',p:30},icecream:{n:'冰淇淋',c:'#e0558f',p:25},soup:{n:'玉米湯',c:'#e07b00',p:35}};
+const ITEMS={burger:{n:'漢堡',c:'#8d5524',p:60},fries:{n:'薯條',c:'#d99a00',p:40},nugget:{n:'雞塊',c:'#c77a1e',p:50},drink:{n:'飲料',c:'#2b7de9',p:30},icecream:{n:'冰淇淋',c:'#e0558f',p:25},soup:{n:'玉米湯',c:'#e07b00',p:35}};
 const IKEYS=Object.keys(ITEMS);
-const ING={bun:{n:'麵包',p:3},patty:{n:'牛肉排',p:12},potato:{n:'馬鈴薯',p:6},syrup:{n:'飲料糖漿',p:4},icemix:{n:'冰淇淋粉',p:5},corn:{n:'玉米湯料',p:8}};
-const REC={burger:{bun:1,patty:1},fries:{potato:1},drink:{syrup:1},icecream:{icemix:1},soup:{corn:1}};
+// 手上還沒完成的半成品（冷凍→炸好→裝盒）
+const HI=Object.assign({},ITEMS,{
+  fz_f:{n:'冷凍薯條',c:'#5aa6d6'},fz_n:{n:'冷凍雞塊',c:'#5aa6d6'},
+  hot_f:{n:'炸好薯條',c:'#e0a000'},hot_n:{n:'炸好雞塊',c:'#b8691a'},
+  box_f:{n:'薯條盒',c:'#d62d20'},bag_n:{n:'雞塊袋',c:'#c9a050'}});
+const FZ={fz_f:'f',fz_n:'n'},HOT={hot_f:'f',hot_n:'n'};
+const ING={bun:{n:'麵包',p:3},patty:{n:'牛肉排',p:12},potato:{n:'冷凍薯條',p:8},nug:{n:'冷凍雞塊',p:10},syrup:{n:'飲料糖漿',p:4},icemix:{n:'冰淇淋粉',p:5},corn:{n:'玉米湯料',p:8}};
+const REC={burger:{bun:1,patty:1},drink:{syrup:1},icecream:{icemix:1},soup:{corn:1}};
 const STN={
   grill:{n:'烤爐',it:'burger',ns:4,cook:7,burn:15,x:2.7,z:-2.2,sx:2.7,sz:-1.1},
-  fryer:{n:'油炸鍋',it:'fries',ns:3,cook:6,burn:13,x:5.0,z:-2.2,sx:5.0,sz:-1.1},
+  fryer:{n:'油炸鍋',it:'fries',ns:3,cook:6,burn:14,x:5.0,z:-2.2,sx:5.0,sz:-1.1},
   drink:{n:'飲料機',it:'drink',ns:3,cook:3,burn:0,x:-8.6,z:-3.9,sx:-8.6,sz:-3.3,nth:1},
   ice:{n:'冰淇淋機',it:'icecream',ns:2,cook:4,burn:0,x:-6.8,z:-3.9,sx:-6.8,sz:-3.3,nth:1},
   soup:{n:'玉米湯鍋',it:'soup',ns:2,cook:5,burn:0,x:-4.8,z:-3.9,sx:-4.8,sz:-3.3,nth:1},
+  bagN:{n:'雞塊袋',x:3.2,z:-3.9,sx:3.2,sz:-3.3,nth:1},
+  boxF:{n:'薯條盒',x:3.95,z:-3.9,sx:3.95,sz:-3.3,nth:1},
+  drain:{n:'濾油網',x:4.7,z:-3.9,sx:4.7,sz:-3.3,nth:1},
+  frzF:{n:'冷凍薯條',x:5.45,z:-3.9,sx:5.45,sz:-3.3,nth:1},
+  frzN:{n:'冷凍雞塊',x:6.2,z:-3.9,sx:6.2,sz:-3.3,nth:1},
   window:{n:'得來速窗口',x:-1,z:-3.9,sx:-1,sz:-3.3,nth:1},
   shelf:{n:'傳遞檯',x:-1,z:-2.2,sx:-1,sz:-1.05},
   pc:{n:'辦公室電腦',x:-12.9,z:-2.95}   // 辦公室在廚房西側（門開在廚房西牆）
@@ -187,7 +198,8 @@ function stState(k,t){const s=STN[k];if(t<0)return 0;if(t<s.cook)return 1;if(s.b
 /* ===== 音效 ===== */
 let AC=null,muted=false;
 function snd(f,d=.1,type='square',v=.05,slide=0){if(muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(40,f+slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(t+d)}catch(e){}}
-const SFX={ok:()=>{snd(660,.1);setTimeout(()=>snd(990,.16),90)},bad:()=>snd(150,.25,'sawtooth',.06),pick:()=>snd(520,.07,'triangle'),start:()=>snd(400,.06,'triangle'),done:()=>{snd(880,.1,'sine',.07);setTimeout(()=>snd(1320,.14,'sine',.07),100)},burn:()=>snd(120,.35,'sawtooth',.06),car:()=>snd(300,.3,'triangle',.05,200),drop:()=>snd(300,.06,'triangle')};
+const SFX={ok:()=>{snd(660,.1);setTimeout(()=>snd(990,.16),90)},bad:()=>snd(150,.25,'sawtooth',.06),pick:()=>snd(520,.07,'triangle'),start:()=>snd(400,.06,'triangle'),done:()=>{snd(880,.1,'sine',.07);setTimeout(()=>snd(1320,.14,'sine',.07),100)},burn:()=>snd(120,.35,'sawtooth',.06),car:()=>snd(300,.3,'triangle',.05,200),drop:()=>snd(300,.06,'triangle'),beep:()=>{snd(2000,.08,'square',.06);setTimeout(()=>snd(2000,.08,'square',.06),130)}};
+function sizz(){if(muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const n=Math.floor(AC.sampleRate*.2),b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);const o=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();f.type='highpass';f.frequency.value=3200;g.gain.value=.035;o.buffer=b;o.connect(f);f.connect(g);g.connect(AC.destination);o.start()}catch(e){}}
 
 /* ===== MQTT 3.1.1 over WebSocket ===== */
 const enc=new TextEncoder(),dec=new TextDecoder();
@@ -380,13 +392,13 @@ $('bAgain').onclick=()=>{if(!isHost)return;newGame();enterPlay();bcSnap()};
 
 /* ===== 房主：遊戲邏輯 ===== */
 function newGame(){
-  G={ph:'play',t:0,dur:300,M:0,D:0,L:0,cars:[],cid:0,spawn:2.5,endAcc:0,snapAcc:0,open:false,openT:0,cash:500,spent:0,stock:{bun:20,patty:20,potato:20,syrup:20,icemix:15,corn:15},
-     st:{},sh:{burger:0,fries:0,drink:0,icecream:0,soup:0},hd:{}};
+  G={ph:'play',t:0,dur:300,M:0,D:0,L:0,cars:[],cid:0,spawn:2.5,endAcc:0,snapAcc:0,open:false,openT:0,cash:500,spent:0,stock:{bun:20,patty:20,potato:20,nug:20,syrup:20,icemix:15,corn:15},
+     st:{},sh:{burger:0,fries:0,nugget:0,drink:0,icecream:0,soup:0},hd:{},fk:[null,null,null],rk:[]};
   for(const k in STN)if(STN[k].ns)G.st[k]=Array(STN[k].ns).fill(-1);
   lob.p.forEach(p=>G.hd[p.i]=[]);
   S=null;
 }
-function wpick(){const r=Math.random();return r<.34?'burger':r<.58?'fries':r<.78?'drink':r<.89?'icecream':'soup'}
+function wpick(){const r=Math.random();return r<.30?'burger':r<.50?'fries':r<.62?'nugget':r<.79?'drink':r<.90?'icecream':'soup'}
 function mkOrder(){
   const n=Math.min(7,2+Math.floor(Math.random()*2)+Math.floor(G.openT/80)),need={};
   for(let i=0;i<n;i++){let k=wpick();if((need[k]||0)>=3)k='burger';need[k]=(need[k]||0)+1}
@@ -432,8 +444,8 @@ function needList(){
 }
 function shelfPut(pid,H){
   let cnt=Object.values(G.sh).reduce((a,b)=>a+b,0),mv=0;
-  while(H.length&&cnt<12){G.sh[H.shift()]++;cnt++;mv++}
-  ev(pid,mv?'放上傳遞檯':'傳遞檯滿了',mv?'info':'bad',mv?'drop':'bad');
+  for(let i=0;i<H.length&&cnt<12;){if(ITEMS[H[i]]){G.sh[H[i]]++;H.splice(i,1);cnt++;mv++}else i++}
+  ev(pid,mv?'放上傳遞檯':(cnt>=12?'傳遞檯滿了':'這個還沒做完，不能放傳遞檯'),mv?'info':'bad',mv?'drop':'bad');
 }
 function shelfTake(pid,H){
   let got=0;
@@ -455,6 +467,41 @@ function deliver(pid,H){
     G.M+=tot;G.cash+=tot;G.D++;c.s='leave';ev(null,'訂單完成 +$'+tot,'ok','ok');
   }else ev(pid,'已出餐，還缺幾樣','info','pick');
 }
+
+/* ===== 油炸流程：冷凍庫 → 油炸鍋 → 濾油網 → 薯條盒／雞塊袋 ===== */
+function fryerAct(pid,H){
+  const a=G.st.fryer,fk=G.fk;
+  const di=a.findIndex(t=>stState('fryer',t)===2);
+  if(di>=0){
+    if(H.length>=3){ev(pid,'手滿了','bad','bad');return}
+    H.push(fk[di]==='n'?'hot_n':'hot_f');a[di]=-1;fk[di]=null;
+    ev(pid,'取出了！快放到濾油網','info','pick');return;
+  }
+  const fi=H.findIndex(t=>FZ[t]);
+  if(fi>=0){
+    const ei=a.indexOf(-1);
+    if(ei>=0){fk[ei]=FZ[H[fi]];H.splice(fi,1);a[ei]=0;ev(pid,null,null,'start');return}
+  }
+  const bi=a.findIndex(t=>stState('fryer',t)===3);
+  if(bi>=0){a[bi]=-1;fk[bi]=null;ev(pid,'清掉燒焦的餐點','info','burn');return}
+  if(fi>=0)ev(pid,'油鍋都在忙','info','bad');
+  else ev(pid,a.some(t=>t>=0)?'油炸中…':'先到冷凍庫拿冷凍薯條或雞塊','info','bad');
+}
+function drainAct(pid,H){
+  const rk=G.rk;
+  if(H.some(t=>HOT[t])){
+    let mv=0;
+    for(let i=0;i<H.length;){if(HOT[H[i]]&&rk.length<4){rk.push(HOT[H[i]]);H.splice(i,1);mv++}else i++}
+    ev(pid,mv?'放上濾油網，拿盒子／袋子來裝':'濾油網滿了',mv?'info':'bad',mv?'drop':'bad');return;
+  }
+  const bi=H.findIndex(t=>t==='box_f'||t==='bag_n');
+  if(bi>=0){
+    const kd=H[bi]==='box_f'?'f':'n',ri=rk.indexOf(kd);
+    if(ri<0){ev(pid,'濾油網上沒有'+(kd==='f'?'薯條':'雞塊'),'bad','bad');return}
+    rk.splice(ri,1);H[bi]=kd==='f'?'fries':'nugget';ev(pid,null,null,'done');return;
+  }
+  ev(pid,rk.length?'拿薯條盒或雞塊袋來裝':'濾油網是空的','info','bad');
+}
 function hostAct(pid,k,s){
   if(!G||G.ph!=='play')return;
   const H=G.hd[pid],st=STN[s];if(!H||!st||s==='pc')return;
@@ -463,6 +510,18 @@ function hostAct(pid,k,s){
     else if(H.length){H.length=0;ev(pid,'丟掉手上的東西','info','drop')}
   }else if(s==='shelf'){if(H.length)shelfPut(pid,H);else shelfTake(pid,H)}
   else if(s==='window')deliver(pid,H);
+  else if(s==='fryer')fryerAct(pid,H);
+  else if(s==='drain')drainAct(pid,H);
+  else if(s==='boxF'||s==='bagN'){
+    if(H.length>=3)ev(pid,'手滿了','bad','bad');
+    else{H.push(s==='boxF'?'box_f':'bag_n');ev(pid,null,null,'pick')}
+  }
+  else if(s==='frzF'||s==='frzN'){
+    const key=s==='frzF'?'potato':'nug';
+    if(H.length>=3)ev(pid,'手滿了','bad','bad');
+    else if((G.stock[key]||0)<1)ev(pid,'缺料：'+ING[key].n+'，請到辦公室採購','bad','bad');
+    else{G.stock[key]--;H.push(s==='frzF'?'fz_f':'fz_n');ev(pid,null,null,'pick')}
+  }
   else{
     const a=G.st[s];
     const di=a.findIndex(t=>stState(s,t)===2);
@@ -479,7 +538,7 @@ function snapObj(){
   return{t:'snap',ph:G.ph,T:+G.t.toFixed(1),dur:G.dur,op:G.open?1:0,C:G.cash,OT:Math.round(G.openT),stk:G.stock,M:G.M,D:G.D,L:G.L,np:lob.p.length,
     cars:G.cars.map(c=>({i:c.id,x:+c.x.toFixed(2),k:c.k,v:c.v,s:c.s,o:c.ord})),
     st:Object.fromEntries(Object.entries(G.st).map(([k,a])=>[k,a.map(t=>t<0?-1:+t.toFixed(1))])),
-    sh:G.sh,hd:G.hd};
+    sh:G.sh,hd:G.hd,fk:G.fk,rk:G.rk};
 }
 function bcSnap(){const o=snapObj();send(o);applySnap(JSON.parse(JSON.stringify(o)))}
 
@@ -806,6 +865,7 @@ const ICO={
   fries(g,x,y,s){g.save();g.translate(x,y);g.scale(s,s);for(let i=-3;i<=3;i++){g.fillStyle=i%2?'#f2b51f':'#f6c43a';g.fillRect(i*6-3,-26-Math.abs(i)*1.5,5,34)}g.fillStyle='#d62d20';g.beginPath();g.moveTo(-22,-6);g.lineTo(22,-6);g.lineTo(16,24);g.lineTo(-16,24);g.fill();g.fillStyle='#ffc72c';g.fillRect(-10,4,20,8);g.restore()},
   cup(g,x,y,s){g.save();g.translate(x,y);g.scale(s,s);g.fillStyle='#f4f4f4';g.beginPath();g.moveTo(-17,-18);g.lineTo(17,-18);g.lineTo(13,26);g.lineTo(-13,26);g.fill();g.fillStyle='#d62d20';g.fillRect(-15,-6,30,18);g.fillStyle='#e9e9e9';g.fillRect(-19,-22,38,6);g.strokeStyle='#d62d20';g.lineWidth=4;g.beginPath();g.moveTo(3,-22);g.lineTo(10,-38);g.stroke();g.restore()},
   cone(g,x,y,s){g.save();g.translate(x,y);g.scale(s,s);g.fillStyle='#d6a35c';g.beginPath();g.moveTo(-14,-2);g.lineTo(14,-2);g.lineTo(0,30);g.fill();g.fillStyle='#fff7f0';[[-14,0,15],[0,-10,13],[0,-20,10]].forEach((a,i)=>{g.beginPath();g.ellipse(a[0]*(i?0:1),a[1],a[2],7,0,0,7);g.fill()});g.restore()},
+  nug(g,x,y,s){g.save();g.translate(x,y);g.scale(s,s);g.fillStyle='#c98a2b';[[-12,-14,11],[10,-18,12],[0,-6,11]].forEach(a=>{g.beginPath();g.ellipse(a[0],a[1],a[2]+3,a[2],.4,0,7);g.fill()});g.fillStyle='#e0b25a';[[-14,-17,4],[8,-21,4],[-2,-9,4]].forEach(a=>{g.beginPath();g.arc(a[0],a[1],a[2],0,7);g.fill()});g.fillStyle='#d62d20';g.beginPath();g.moveTo(-22,-2);g.lineTo(22,-2);g.lineTo(17,24);g.lineTo(-17,24);g.fill();g.fillStyle='#ffc72c';g.fillRect(-10,8,20,8);g.restore()},
   soup(g,x,y,s){g.save();g.translate(x,y);g.scale(s,s);g.fillStyle='#f6f6f2';g.beginPath();g.ellipse(0,-2,26,8,0,0,7);g.fill();g.beginPath();g.moveTo(-26,-2);g.quadraticCurveTo(-22,26,0,26);g.quadraticCurveTo(22,26,26,-2);g.fill();g.fillStyle='#f2b82a';g.beginPath();g.ellipse(0,-2,22,5,0,0,7);g.fill();g.restore()}
 };
 /* 數位菜單看板（1024x256） */
@@ -839,8 +899,8 @@ function menuScreen(kind){
     }else{
       g.fillStyle=RED;g.fillRect(0,0,W,58);emblem(g,34,29,22);
       g.fillStyle='#fff';g.font='900 32px '+FONT;g.textAlign='left';g.textBaseline='middle';g.fillText(kind==='a'?'漢堡 套餐':'點心 飲料',70,31);
-      const rows=kind==='a'?[['經典漢堡','$60','burger'],['雙層牛肉堡','$85','burger'],['雙人套餐','$99','burger']]:[['黃金薯條','$40','fries'],['冰涼飲料','$30','cup'],['蛋捲冰淇淋','$25','cone'],['玉米濃湯','$35','soup']];
-      const st=kind==='a'?72:56;
+      const rows=kind==='a'?[['經典漢堡','$60','burger'],['雙層牛肉堡','$85','burger'],['雙人套餐','$99','burger']]:[['黃金薯條','$40','fries'],['麥克雞塊','$50','nug'],['冰涼飲料','$30','cup'],['蛋捲冰淇淋','$25','cone'],['玉米濃湯','$35','soup']];
+      const st=kind==='a'?72:46;
       rows.forEach((r,i)=>{const y=100+i*st;ICO[r[2]](g,50,y,.9);g.fillStyle='#fff';g.font='800 30px '+FONT;g.textAlign='left';g.fillText(r[0],100,y+2);g.fillStyle=YEL;g.font='900 32px '+FONT;g.textAlign='right';g.fillText(r[1],W-24,y+2)});
     }
   });
@@ -884,9 +944,9 @@ function makeCar(k,v){
 const LW=17.6,CX=-1.5;
 /* ===== 碰撞 ===== */
 const OZ=-5.85;   // 辦公室相對原設計座標的 z 位移（門開在廚房西牆 z=-1.7）
-const BLK=[{x0:-2.6,x1:.6,z0:-2.75,z1:-1.65},{x0:1.7,x1:6.05,z0:-2.75,z1:-1.65},{x0:6.1,x1:7.3,z0:-1.95,z1:-.4},{x0:-10.3,x1:-9.1,z0:-3.9,z1:-3.0},{x0:-10.3,x1:-9.1,z0:4.5,z1:5.5},{x0:6.5,x1:7.3,z0:-4.1,z1:-1.9}];
+const BLK=[{x0:-2.6,x1:.6,z0:-2.75,z1:-1.65},{x0:1.7,x1:6.05,z0:-2.75,z1:-1.65},{x0:-10.3,x1:-9.1,z0:-3.9,z1:-3.0},{x0:-10.3,x1:-9.1,z0:4.5,z1:5.5}];
 function hit(x,z){
-  const inA=x>=-9.95&&x<=6.95&&z>=-3.85&&z<=6.3,inB=x>=-11.1&&x<=-9.9&&z>=-2.07&&z<=-1.33,inC=x>=-14.8&&x<=-11.0&&z>=-3.35&&z<=0.35;
+  const inA=x>=-9.95&&x<=7.05&&z>=-3.85&&z<=6.3,inB=x>=-11.1&&x<=-9.9&&z>=-2.07&&z<=-1.33,inC=x>=-14.8&&x<=-11.0&&z>=-3.35&&z<=0.35;
   if(!(inA||inB||inC))return true;
   const r=.3;
   return BLK.some(b=>x>b.x0-r&&x<b.x1+r&&z>b.z0-r&&z<b.z1+r);
@@ -1121,12 +1181,39 @@ safe('island',()=>{
   for(let i=0;i<4;i++)cyl(.012,.012,.3,CHROME,cx-1.8+i*1.2,2.05,cz+.7,scene,6);
 });
 safe('prep',()=>{
-  // 北側檯面（原烤爐位置）改成備料區
+  // 北側檯面（由西往東）：雞塊袋 → 薯條盒 → 濾油網 → 冷凍薯條 → 冷凍雞塊
   box(.7,.32,.5,BLACK,2.4,1.15,-4.85);box(.6,.03,.4,STEEL,2.4,1.32,-4.85);
-  for(let i=0;i<3;i++)box(.34,.07,.34,'#ffc72c',3.7,1.03+i*.08,-4.8);
-  box(1.2,.04,.5,STEEL_D,5.4,1.0,-4.85);
-  [4.95,5.4,5.85].forEach((x,i)=>box(.4,.14,.34,['#f2f2f0','#e9e3cf','#f2f2f0'][i],x,1.09,-4.85));
-  for(let i=0;i<4;i++)box(.3,.38,.2,'#c9a36b',6.3,1.19+0*i,-4.9+0*i);
+  const cz=-4.45;
+  // 雞塊袋：紙袋疊
+  box(.3,.015,.38,STEEL_D,3.2,.998,cz);
+  for(let i=0;i<6;i++)box(.24,.02,.32,'#e8c27a',3.2,1.015+i*.021,cz);
+  box(.16,.012,.1,REDP,3.2,1.015+6*.021,cz+.08,scene,false);
+  // 薯條盒：三疊紅色紙盒
+  box(.46,.015,.38,STEEL_D,3.95,.998,cz);
+  [-.14,0,.14].forEach(dx=>{for(let i=0;i<4;i++){const c=cyl(.088,.064,.1,REDP,3.95+dx,1.06+i*.035,cz,scene,4);c.rotation.y=Math.PI/4}});
+  // 濾油網：不鏽鋼盤＋網架
+  box(1.04,.025,.64,STEEL,4.7,1.003,cz);
+  box(1.04,.05,.02,STEEL,4.7,1.03,cz+.31);box(1.04,.05,.02,STEEL,4.7,1.03,cz-.31);
+  box(.02,.05,.64,STEEL,4.7-.51,1.03,cz);box(.02,.05,.64,STEEL,4.7+.51,1.03,cz);
+  for(let k=0;k<9;k++)box(.01,.012,.6,CHROME,4.7-.46+k*.115,1.036,cz,scene,false);
+  for(let k=0;k<5;k++)box(1.0,.012,.01,CHROME,4.7,1.036,cz-.24+k*.12,scene,false);
+  // 冷凍庫（檯面下方門面）
+  const frzTex=kd=>ctex(256,320,(g,W,H)=>{
+    const gr=g.createLinearGradient(0,0,W,0);gr.addColorStop(0,'#dff1f8');gr.addColorStop(.5,'#f4fbfe');gr.addColorStop(1,'#cfe6f0');g.fillStyle=gr;g.fillRect(0,0,W,H);
+    g.strokeStyle='#8fb4c4';g.lineWidth=8;g.strokeRect(4,4,W-8,H-8);
+    g.fillStyle='#17181b';rrect(g,64,18,128,40,8);g.fill();g.fillStyle='#7df0ff';g.font='900 28px monospace';g.textAlign='center';g.textBaseline='middle';g.fillText('-18°C',W/2,39);
+    g.fillStyle='#1d6fb8';g.fillRect(24,76,W-48,6);
+    (kd==='f'?ICO.fries:ICO.nug)(g,W/2,170,2.1);
+    g.fillStyle='#1d6fb8';g.font='900 38px '+FONT;g.fillText(kd==='f'?'冷凍薯條':'冷凍雞塊',W/2,268);
+    g.fillStyle='#9aa3a9';g.fillRect(W-32,110,12,120);
+    dots(g,W,H,50,3,['#ffffffaa','#ffffff66']);
+  });
+  [['f',5.45],['n',6.2]].forEach(a=>{
+    vplane(.66,.78,new SM({map:frzTex(a[0]),roughness:.4,metalness:.1,envMapIntensity:.6}),a[1],.52,-4.088,0);
+  });
+  // 牆上站點名牌
+  const sign=(txt,bg,x)=>panel(.62,.2,x,1.72,-5.47,0,ctex(256,80,(g,W,H)=>{g.fillStyle=bg;rrect(g,3,3,W-6,H-6,16);g.fill();g.strokeStyle='#fff';g.lineWidth=5;g.stroke();g.fillStyle='#fff';g.font='900 40px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText(txt,W/2,H/2+2)}));
+  sign('雞塊袋','#c77a1e',3.2);sign('薯條盒','#d62d20',3.95);sign('濾油網','#4a5560',4.7);sign('冷凍薯條','#1d6fb8',5.45);sign('冷凍雞塊','#1d6fb8',6.2);
 });
 safe('grill',()=>{
   const g=new THREE.Group();g.position.set(2.7,.97,-2.3);scene.add(g);
@@ -1189,20 +1276,9 @@ safe('pass',()=>{
   const PG=new THREE.Group();PG.position.set(0,0,-1.0);scene.children.slice(n0).forEach(c=>PG.add(c));scene.add(PG);
 });
 safe('kitchen-misc',()=>{
-  // 東牆：冰箱
-  [-1.15].forEach(z=>{
-    box(1.1,2.3,1.5,STEEL,6.7,1.15,z);
-    const fm=new SM({map:rep(TX.cab,1,1),roughness:.35,metalness:.85});
-    vplane(1.46,2.1,fm,6.149,1.15,z,-Math.PI/2);
-    box(.04,.9,.05,CHROME,6.12,1.2,z-.55);box(.04,.9,.05,CHROME,6.12,1.2,z+.55);
-    box(.02,.12,.3,new THREE.MeshBasicMaterial({color:'#9be7ff'}),6.14,1.85,z,scene,false);
-    blob(5.8,z,1.4,1.8);
-  });
-  // 置物架
-  const rk=new THREE.Group();rk.position.set(6.95,0,-3.0);scene.add(rk);
-  [-1.05,1.05].forEach(dz=>[.0,.38].forEach(dx=>cyl(.015,.015,1.9,CHROME,dx-.19,.95,dz,rk,6)));
-  for(let k=0;k<4;k++){box(.4,.02,2.2,STEEL_D,0,.2+k*.55,0,rk,false);
-    for(let j=0;j<3;j++)box(.3,.22,.5,['#c9a36b','#d5c8a8','#b89560'][(j+k)%3],0,.32+k*.55,-.7+j*.7,rk)}
+  // 東牆：高處置物架（冰箱已移到北側檯面下方，讓中島可以繞一圈）
+  [1.65,2.05].forEach(y=>{box(.4,.04,1.5,STEEL_D,7.1,y,-1.2);
+    for(let j=0;j<3;j++)box(.3,.22,.38,['#c9a36b','#d5c8a8','#b89560'][j%3],7.1,y+.13,-1.75+j*.5)});
   // 西牆：洗手槽
   box(1.0,.12,.8,STEEL,-9.75,.9,-3.45);box(.5,.1,.5,'#5d6469',-9.8,.97,-3.45);cyl(.015,.015,.3,CHROME,-10.1,1.1,-3.45,scene,8);
   box(.08,.5,.3,WHITEP,-10.24,1.5,-2.85);
@@ -1215,7 +1291,7 @@ safe('kitchen-misc',()=>{
   panel(.4,.4,-10.28,1.55,-3.45,Math.PI/2,hw);
   const rt=lightbox(1.6,.8,7.26,2.5,-3.3,-Math.PI/2,menuBoard('今日營業',[['得來速','開放','burger'],['前櫃檯','休息','cup']]));
   // 菜單看板
-  lightbox(2.88,.72,-8.7,2.8,-5.47,0,menuBoard('招牌',[['經典漢堡','$60','burger'],['黃金薯條','$40','fries']]));
+  lightbox(2.88,.72,-8.7,2.8,-5.47,0,menuBoard('招牌',[['經典漢堡','$60','burger'],['黃金薯條','$40','fries'],['麥克雞塊','$50','nug']]));
   lightbox(2.88,.72,-5.4,2.8,-5.47,0,menuBoard('飲料甜點',[['冰涼飲料','$30','cup'],['蛋捲冰淇淋','$25','cone'],['玉米濃湯','$35','soup']]));
 });
 
@@ -1411,7 +1487,7 @@ safe('outdoor',()=>{
   box(.14,2.6,.14,'#555',-1.4,1.3,0,ob);box(.14,2.6,.14,'#555',1.4,1.3,0,ob);
   box(3.2,2.4,.2,'#222',0,2.0,0,ob);
   const om=ctex(1024,512,(g,W,H)=>{g.fillStyle='#141417';g.fillRect(0,0,W,H);g.fillStyle=RED;g.fillRect(0,0,W,90);emblem(g,60,45,34);g.fillStyle=YEL;g.font='900 56px '+FONT;g.textAlign='left';g.textBaseline='middle';g.fillText('得來速 點餐',120,48);
-    [['經典漢堡','$60','burger'],['黃金薯條','$40','fries'],['冰涼飲料','$30','cup'],['蛋捲冰淇淋','$25','cone']].forEach((r,i)=>{const y=150+i*90;ICO[r[2]](g,70,y,1.2);g.fillStyle='#fff';g.font='800 50px '+FONT;g.textAlign='left';g.fillText(r[0],140,y);g.fillStyle=YEL;g.textAlign='right';g.fillText(r[1],W-50,y)})});
+    [['經典漢堡','$60','burger'],['黃金薯條','$40','fries'],['麥克雞塊','$50','nug'],['冰涼飲料','$30','cup'],['蛋捲冰淇淋','$25','cone']].forEach((r,i)=>{const y=145+i*72;ICO[r[2]](g,70,y,1.2);g.fillStyle='#fff';g.font='800 50px '+FONT;g.textAlign='left';g.fillText(r[0],140,y);g.fillStyle=YEL;g.textAlign='right';g.fillText(r[1],W-50,y)})});
   panel(3.0,2.2,0,2.0,.12,0,om,ob);
   box(.5,.7,.35,'#444',0,.7,.5,ob);box(.2,.2,.05,'#111',0,.8,.7,ob);box(3.4,.2,.9,REDP,0,3.35,.1,ob);
   const pole=new THREE.Group();pole.position.set(13,0,-6.6);scene.add(pole);
@@ -1533,10 +1609,26 @@ function itemMesh(t){
     add(new THREE.CylinderGeometry(.17,.17,.02,18),M('#d63a2b',{roughness:.5}),.2);
     const top=add(new THREE.SphereGeometry(.21,18,10,0,Math.PI*2,0,Math.PI/2),M('#c9843c',{roughness:.45}),.215);top.scale.y=.9;
     for(let i=0;i<14;i++){const a=i*2.4,r=.04+(i%5)*.032,sd=add(new THREE.SphereGeometry(.014,5,4),M('#fff1c9'),.215+Math.sqrt(Math.max(0,.04-r*r*.9))*.8+.1*(1-r*3),Math.cos(a)*r,Math.sin(a)*r);sd.scale.set(1,.5,1.6);}
-  }else if(t==='fries'){
+  }else if(t==='fries'||t==='box_f'){
     add(new THREE.CylinderGeometry(.14,.1,.2,4,1,true),new SM({color:'#d62d20',side:THREE.DoubleSide,roughness:.7}),.1).rotation.y=Math.PI/4;
     add(new THREE.BoxGeometry(.13,.07,.01),M('#ffc72c'),.14,0,.115).rotation.x=-.12;
-    for(let i=0;i<26;i++){const f=add(new THREE.BoxGeometry(.028,.15+Math.random()*.1,.028),M(['#f2b51f','#e8a817','#f6c43a'][i%3],{roughness:.6}),.24,(Math.random()-.5)*.17,(Math.random()-.5)*.17);f.rotation.set((Math.random()-.5)*.35,Math.random()*3,(Math.random()-.5)*.35)}
+    if(t==='box_f')add(new THREE.BoxGeometry(.19,.01,.19),M('#8e1a12'),.15);
+    else for(let i=0;i<26;i++){const f=add(new THREE.BoxGeometry(.028,.15+Math.random()*.1,.028),M(['#f2b51f','#e8a817','#f6c43a'][i%3],{roughness:.6}),.24,(Math.random()-.5)*.17,(Math.random()-.5)*.17);f.rotation.set((Math.random()-.5)*.35,Math.random()*3,(Math.random()-.5)*.35)}
+  }else if(t==='fz_f'||t==='fz_n'){
+    add(new THREE.BoxGeometry(.2,.3,.07),M('#cfe6f3',{roughness:.35}),.15);
+    add(new THREE.BoxGeometry(.21,.045,.078),M('#4aa3d6',{roughness:.5}),.29);
+    add(new THREE.BoxGeometry(.13,.1,.078),M(t==='fz_f'?'#f2b51f':'#c98a2b'),.14);
+    for(let i=0;i<10;i++)add(new THREE.SphereGeometry(.012,5,4),M('#ffffff'),.04+Math.random()*.22,(Math.random()-.5)*.18,.036*(Math.random()>.5?1:-1));
+  }else if(t==='hot_f'||t==='hot_n'){
+    add(new THREE.BoxGeometry(.26,.025,.2),M('#b8bec4',{metalness:.8,roughness:.3}),.012);
+    if(t==='hot_f'){for(let i=0;i<18;i++){const f=add(new THREE.BoxGeometry(.026,.026,.12+Math.random()*.06),M(['#f2b51f','#e8a817','#f6c43a'][i%3],{roughness:.6}),.04+(i%3)*.024,(Math.random()-.5)*.14,(Math.random()-.5)*.08);f.rotation.set((Math.random()-.5)*.3,Math.random()*3.1,(Math.random()-.5)*.3)}}
+    else{for(let i=0;i<7;i++){const n=add(new THREE.SphereGeometry(.048,8,6),M(i%2?'#c98a2b':'#b87822',{roughness:.7}),.05+(i>3?.045:0),((i%4)-1.5)*.06,(i>3?0:(i%2?.04:-.04)));n.scale.set(1.25,.72,1.05);n.rotation.y=Math.random()*3}}
+  }else if(t==='bag_n'||t==='nugget'){
+    add(new THREE.BoxGeometry(.2,.26,.08),M('#e8c27a',{roughness:.8}),.13);
+    add(new THREE.BoxGeometry(.205,.03,.085),M('#d62d20',{roughness:.6}),.255);
+    add(new THREE.BoxGeometry(.12,.08,.006),M('#d62d20'),.12,0,.043);
+    add(new THREE.BoxGeometry(.08,.04,.007),M('#ffc72c'),.12,0,.047);
+    if(t==='nugget')for(let i=0;i<4;i++){const n=add(new THREE.SphereGeometry(.05,8,6),M(i%2?'#c98a2b':'#b87822',{roughness:.7}),.295+(i%2)*.025,(i-1.5)*.04,0);n.scale.set(1.15,.8,1)}
   }else if(t==='drink'){
     const ct=ctex(128,128,(c,W,H)=>{c.fillStyle='#fff';c.fillRect(0,0,W,H);c.fillStyle='#d62d20';c.fillRect(0,28,W,72);emblem(c,W/2,66,30)});
     add(new THREE.CylinderGeometry(.105,.078,.32,20),M('#ffffff',{map:ct,roughness:.35}),.16);
@@ -1600,6 +1692,15 @@ function updateStations(){
   const tt=performance.now()/1000;
   for(const k in stViz){
     const v=stViz[k],st=STN[k],sts=[],progs=[];
+    if(k==='fryer'){
+      for(let i=0;i<st.ns;i++){const t=slotT(k,i),s=stState(k,t);sts.push(s);progs.push(s===1?Math.min(1,t/st.cook):0)}
+      updateFryer(sts);drawStLabel(k,sts,progs);
+      if(mode==='play'&&Math.hypot(5-pl.x,-2.2-pl.z)<10){
+        if(sts.includes(1)&&tt-fryFx.z>.22){fryFx.z=tt;sizz()}
+        if(sts.includes(2)&&tt-fryFx.b>.8){fryFx.b=tt;SFX.beep()}
+      }
+      continue;
+    }
     for(let i=0;i<st.ns;i++){
       const t=slotT(k,i),s=stState(k,t),g=v.slots[i],base=SLOTPOS[k](i);
       sts.push(s);progs.push(s===1?Math.min(1,t/st.cook):0);
@@ -1614,16 +1715,92 @@ function updateStations(){
     }
     drawStLabel(k,sts,progs);
   }
+  // 濾油網
+  const rkk=S.rk||[];rackViz.forEach((r,i)=>{r.f.visible=rkk[i]==='f';r.n.visible=rkk[i]==='n'});
   // 傳遞檯
   IKEYS.forEach((k,ti)=>{shelfViz[k].forEach((g,i)=>g.visible=i<(S.sh[k]||0))});
 }
 const shelfViz={};
 IKEYS.forEach((k,ti)=>{
-  shelfViz[k]=[];
-  for(let i=0;i<4;i++){const g=itemMesh(k);g.position.set(-1+(ti-2)*.62,.96+i*(k==='fries'?.12:k==='drink'?.0:.14),-2.2+(k==='drink'?(i%2?.15:-.15):0)+(k==='drink'&&i>1?0:0));if(k==='drink'){g.position.x+=(i>1?.17:-.0)*0;g.position.y=.96+(i>1?0:0)}g.visible=false;scene.add(g);shelfViz[k].push(g)}
+  shelfViz[k]=[];const bx=-2.3+ti*.53,pair=(k==='drink'||k==='nugget');
+  for(let i=0;i<4;i++){
+    const g=itemMesh(k);
+    if(pair)g.position.set(bx+((i%2)-.5)*.22,.96,-2.2+(i>1?.24:-.04));
+    else g.position.set(bx,.96+i*(k==='fries'?.12:.14),-2.2);
+    g.visible=false;scene.add(g);shelfViz[k].push(g);
+  }
 });
-// 讓 4 杯飲料並排而不重疊
-shelfViz.drink.forEach((g,i)=>{g.position.set(-1+(3-2)*.62+((i%2)-.5)*.26,.96,-2.2+(i>1?.24:-.04))});
+
+/* ===== 油炸鍋：網籃、氣泡、滴油、冒煙動畫＋濾油網上的食物 ===== */
+const fryViz=[],fryFx={z:0,b:0},cPale=LC('#f0e6b8'),cGold=LC('#f2b51f'),cDark=LC('#2a1a0a'),nPale=LC('#e8d7a8'),nGold=LC('#c98a2b');
+const OIL_Y=1.53;
+(function(){
+  const lineM=new THREE.LineBasicMaterial({color:0xc9ced3});
+  const gm=mat('#c9ced3',{metalness:.9,roughness:.3});
+  const spTex=(txt,bg)=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.fillStyle=bg;g.beginPath();g.arc(32,32,28,0,7);g.fill();g.lineWidth=4;g.strokeStyle='#fff';g.stroke();g.fillStyle='#fff';g.font='900 38px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText(txt,32,35);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t};
+  fryViz.tDone=spTex('✔','#2e9e4a');fryViz.tBurn=spTex('!','#d62d20');
+  for(let i=0;i<3;i++){
+    const vx=5.0+(i-1)*.65,g=new THREE.Group();g.position.set(vx,1.77,-2.32);scene.add(g);
+    g.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(.46,.2,.56)),lineM));
+    for(let k=-2;k<=2;k++){const b=new THREE.Mesh(new THREE.BoxGeometry(.006,.006,.56),gm);b.position.set(k*.1,-.1,0);g.add(b)}
+    for(let k=-2;k<=2;k++){const b=new THREE.Mesh(new THREE.BoxGeometry(.46,.006,.006),gm);b.position.set(0,-.1,k*.11);g.add(b)}
+    const hd=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.36,8),gm);hd.rotation.x=Math.PI/2;hd.position.set(0,.07,.46);g.add(hd);
+    const gr=new THREE.Mesh(new THREE.CylinderGeometry(.024,.024,.12,10),mat('#17181b'));gr.rotation.x=Math.PI/2;gr.position.set(0,.07,.66);g.add(gr);
+    const fm=new THREE.MeshStandardMaterial({roughness:.6}),nm=new THREE.MeshStandardMaterial({roughness:.7});
+    const fr=new THREE.Group(),nu=new THREE.Group();
+    for(let k=0;k<26;k++){const f=new THREE.Mesh(new THREE.BoxGeometry(.03,.03,.15+R()*.08),fm);f.position.set((R()-.5)*.38,-.065+R()*.075,(R()-.5)*.46);f.rotation.set((R()-.5)*.4,R()*3.1,(R()-.5)*.4);fr.add(f)}
+    for(let k=0;k<9;k++){const n=new THREE.Mesh(new THREE.SphereGeometry(.052,8,6),nm);n.scale.set(1.25,.72,1.05);n.position.set((k%3-1)*.13+(R()-.5)*.03,-.07+(k>5?.05:0),((k/3|0)-1)*.15+(R()-.5)*.03);n.rotation.y=R()*3;nu.add(n)}
+    fr.visible=nu.visible=false;g.add(fr);g.add(nu);
+    const bub=[];for(let k=0;k<9;k++){const m=new THREE.Mesh(new THREE.SphereGeometry(1,6,4),new THREE.MeshBasicMaterial({color:0xfff2c4,transparent:true,opacity:.75,depthWrite:false}));m.visible=false;scene.add(m);bub.push({m,ph:R()*10})}
+    const smk=[];for(let k=0;k<4;k++){const m=new THREE.Mesh(new THREE.SphereGeometry(1,8,6),new THREE.MeshBasicMaterial({color:0x3a3a3a,transparent:true,opacity:.5,depthWrite:false}));m.visible=false;scene.add(m);smk.push({m,ph:k/4})}
+    const drp=[];for(let k=0;k<3;k++){const m=new THREE.Mesh(new THREE.SphereGeometry(.014,6,4),new THREE.MeshBasicMaterial({color:0xe0a820}));m.visible=false;scene.add(m);drp.push(m)}
+    const ic=new THREE.Sprite(new THREE.SpriteMaterial({map:fryViz.tDone,transparent:true,depthTest:false}));ic.scale.set(.34,.34,1);ic.position.set(vx,2.0,-2.3);ic.renderOrder=11;ic.visible=false;scene.add(ic);
+    fryViz.push({g,vx,fr,nu,fm,nm,bub,smk,drp,ic,imm:0,lift:0});
+  }
+})();
+const hf=a=>{const v=Math.sin(a)*43758.5453;return v-Math.floor(v)};
+function updateFryer(sts){
+  const tt=performance.now()/1000,dt=Math.min(.1,tt-(updateFryer.l||tt));updateFryer.l=tt;
+  const cook=STN.fryer.cook,burn=STN.fryer.burn,k6=Math.min(1,dt*6);
+  for(let i=0;i<3;i++){
+    const F=fryViz[i],s=sts[i],t=s>0?slotT('fryer',i):0,kind=(S.fk&&S.fk[i])||'f';
+    F.imm+=((s===1||s===3?1:0)-F.imm)*k6;F.lift+=((s===2?.12:0)-F.lift)*k6;
+    let y=1.77-F.imm*.2+F.lift,x=F.vx;
+    if(s===1){x+=Math.sin(tt*26+i)*.003;y+=Math.sin(tt*19+i*2)*.004}
+    if(s===2)y+=Math.sin(tt*10)*.006;
+    F.g.position.set(x,y,-2.32);
+    F.fr.visible=s>0&&kind==='f';F.nu.visible=s>0&&kind==='n';
+    if(s>0){
+      const c1=kind==='f'?cPale:nPale,c2=kind==='f'?cGold:nGold,tg=kind==='f'?F.fm:F.nm;
+      if(s===1)tg.color.copy(c1).lerp(c2,Math.min(1,t/cook));
+      else{const q=Math.min(1,Math.max(0,(t-cook)/(burn-cook)));tg.color.copy(c2).lerp(cDark,q*q)}
+    }
+    const bo=s===1&&F.imm>.6;
+    F.bub.forEach((b,k)=>{
+      if(!bo){b.m.visible=false;return}
+      const q=tt*1.4+b.ph,u=q-Math.floor(q),cy=Math.floor(q),r=Math.sin(u*Math.PI)*(.018+(k%3)*.008);
+      b.m.visible=r>.004;b.m.position.set(F.vx+(hf(cy*7.1+b.ph*13)-.5)*.5,OIL_Y+.004,-2.32+(hf(cy*3.7+b.ph*29)-.5)*.62);b.m.scale.set(r,r*.55,r);
+    });
+    F.smk.forEach(sm=>{
+      if(s!==3){sm.m.visible=false;return}
+      const q=tt*.5+sm.ph,u=q-Math.floor(q);sm.m.visible=true;
+      sm.m.position.set(F.vx+Math.sin(u*6+sm.ph*9)*.06,1.72+u*.55,-2.32);sm.m.scale.setScalar(.05+u*.12);sm.m.material.opacity=(1-u)*.55;
+    });
+    F.drp.forEach((d,k)=>{
+      if(s!==2){d.visible=false;return}
+      const q=tt*1.8+k/3,u=q-Math.floor(q);d.visible=true;
+      d.position.set(F.vx+(k-1)*.12,y-.1-u*(y-.1-OIL_Y),-2.32+(k-1)*.1);
+    });
+    F.ic.visible=s===2||s===3;
+    if(F.ic.visible){F.ic.material.map=s===2?fryViz.tDone:fryViz.tBurn;const pz=.34+.05*Math.sin(tt*12);F.ic.scale.set(pz,pz,1)}
+  }
+}
+const rackViz=[];
+for(let i=0;i<4;i++){
+  const f=itemMesh('hot_f'),n=itemMesh('hot_n');
+  [f,n].forEach(m=>{m.position.set(4.7+(i-1.5)*.24,1.05,-4.45);m.scale.setScalar(.85);m.visible=false;scene.add(m)});
+  rackViz.push({f,n});
+}
 
 /* 互動指示圈 */
 const ring=new THREE.Mesh(new THREE.RingGeometry(.5,.62,28),new THREE.MeshBasicMaterial({color:'#ffc72c',transparent:true,opacity:.9}));
@@ -1886,7 +2063,25 @@ function promptFor(s){
   if(s==='pc')return 'E 使用電腦（開關店・採購）';
   if(s==='shelf'){const tot=Object.values(S.sh).reduce((a,b)=>a+b,0);return H.length?'E 放上傳遞檯　F 補拿':tot?'E 從傳遞檯取餐':'傳遞檯是空的'}
   if(s==='window'){const c=S.cars.filter(c=>c.s!=='leave')[0];return c&&c.o&&Math.abs(c.x-SLOT[0])<.4?(H.length?'E 出餐給客人':'窗口有客人，先備餐'):'等待客人到窗口'}
+  if(s==='frzF'||s==='frzN'){const key=s==='frzF'?'potato':'nug';return H.length>=3?'手滿了':((S.stk&&S.stk[key])||0)<1?'缺貨！到辦公室採購':'E 拿'+ING[key].n+'（庫存 '+S.stk[key]+'）'}
+  if(s==='boxF')return H.length>=3?'手滿了':'E 拿薯條盒';
+  if(s==='bagN')return H.length>=3?'手滿了':'E 拿雞塊袋';
+  if(s==='drain'){
+    const rk=S.rk||[],nf=rk.filter(x=>x==='f').length,nn=rk.length-nf;
+    if(H.some(t=>HOT[t]))return 'E 放上濾油網';
+    if(H.includes('box_f'))return nf?'E 把薯條裝進盒子':'濾油網上沒有薯條';
+    if(H.includes('bag_n'))return nn?'E 把雞塊裝進袋子':'濾油網上沒有雞塊';
+    return rk.length?'拿薯條盒／雞塊袋來裝（網上：薯條 '+nf+'・雞塊 '+nn+'）':'濾油網是空的';
+  }
   const sts=S.st[s].map((t,i)=>stState(s,slotT(s,i)));
+  if(s==='fryer'){
+    if(sts.includes(2))return H.length>=3?'手滿了':'E 取出炸好的（快放到濾油網！）';
+    const hasFz=H.some(t=>FZ[t]);
+    if(hasFz&&sts.includes(0))return 'E 放入油鍋';
+    if(sts.includes(3))return 'E 清除燒焦的食物';
+    if(hasFz)return '油鍋都在忙';
+    return sts.includes(1)?'油炸中…':'先到冷凍庫拿冷凍薯條／雞塊';
+  }
   if(sts.includes(2))return H.length>=3?'手滿了':'E 取出'+ITEMS[st.it].n;
   if(sts.includes(3))return 'E 清除燒焦的'+ITEMS[st.it].n;
   if(sts.includes(0))return 'E 開始製作'+ITEMS[st.it].n;
@@ -1903,7 +2098,7 @@ function updateHud(){
   $('sM').textContent='$'+S.M;$('sD').textContent=S.D;$('sL').textContent=S.L;
   $('ppl').innerHTML=lob.p.map(p=>`<div style="border-left-color:${PCOL[p.c]}">${esc(p.n)}<small>${ROLES[p.r]}</small></div>`).join('');
   const H=(S.hd&&S.hd[me.id])||[];
-  $('hands').innerHTML='手上'+[0,1,2].map(i=>H[i]?`<div class="sl f" style="background:${ITEMS[H[i]].c}">${ITEMS[H[i]].n}</div>`:'<div class="sl"></div>').join('');
+  $('hands').innerHTML='手上'+[0,1,2].map(i=>H[i]?`<div class="sl f" style="background:${HI[H[i]].c}">${HI[H[i]].n}</div>`:'<div class="sl"></div>').join('');
   const live=S.cars.filter(c=>c.s!=='leave');let h='',wait=0;
   live.forEach((c,idx)=>{
     if(!c.o){if(!wait){wait=1;h+='<div class="tk wait">車輛接近中</div>'}return}
