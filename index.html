@@ -566,7 +566,7 @@ class MQ{
 const me={id:Math.random().toString(36).slice(2,8),name:'店員'};
 let mq=null,room='',isHost=false,hostId='',lob={p:[],ph:'lobby'},G=null,S=null,mode='menu',hostSeen=0;
 let probing=false,collided=false,joinTimer=null;
-const lastHB={},remote={};
+const lastHB={},remote={},gone={};   // gone：斷線者的顏色／職責（依暱稱記住，重連時還原）
 const send=o=>{o.f=me.id;if(mq&&mq.ok)mq.pub(JSON.stringify(o))};
 function showScr(id){['menu','lobby','end'].forEach(s=>$(s).classList.toggle('on',s===id));$('hud').classList.toggle('on',id==='hud')}
 function msg(el,t){$(el).textContent=t||''}
@@ -644,14 +644,26 @@ function onMsg(raw){
 function hJoin(o){
   let p=lob.p.find(x=>x.i===o.f);
   if(!p){
-    if(lob.p.length>=4||lob.ph!=='lobby'){send({t:'deny',to:o.f,m:lob.p.length>=4?'房間已滿（最多 4 人）':'這個房間已經開始營業'});return}
-    p={i:o.f,n:(o.n||'店員').slice(0,8),c:freeColor(),r:'flex'};lob.p.push(p);
+    const nm=(o.n||'店員').slice(0,8),playing=lob.ph!=='lobby';
+    if(playing&&G&&G.ph==='end'){send({t:'deny',to:o.f,m:'今日已結算，請等房主回到大廳'});return}
+    // 營業中重新連線：同暱稱、但舊連線已沒有心跳 → 接手原本的位置（舊的先踢掉）
+    if(playing){const old=lob.p.find(x=>x.i!==me.id&&x.n===nm&&now()-(lastHB[x.i]||0)>2500);if(old)dropPlayer(old.i)}
+    if(lob.p.length>=4){send({t:'deny',to:o.f,m:'房間已滿（最多 4 人）'});return}
+    p={i:o.f,n:nm,c:freeColor(),r:'flex'};
+    if(playing){
+      const g=gone[nm];
+      if(g){if(!lob.p.some(x=>x.c===g.c))p.c=g.c;if(ROLES[g.r])p.r=g.r;delete gone[nm]}
+      if(G&&G.hd)G.hd[o.f]=[];                         // 手上清空
+      ev(null,p.n+' 加入了餐廳','info','pick');
+    }
+    lob.p.push(p);
   }else p.n=(o.n||p.n).slice(0,8);
   lastHB[o.f]=now();bcastLob();
 }
 function hRole(o){const p=lob.p.find(x=>x.i===o.f);if(p&&ROLES[o.r]){p.r=o.r;bcastLob()}}
 function dropPlayer(id){
   const i=lob.p.findIndex(p=>p.i===id);if(i<0)return;
+  if(lob.ph!=='lobby')gone[lob.p[i].n]={c:lob.p[i].c,r:lob.p[i].r};
   lob.p.splice(i,1);if(G&&G.hd)delete G.hd[id];delete remote[id];bcastLob();
 }
 function bcastLob(){send({t:'lob',h:me.id,p:lob.p,ph:lob.ph});if(mode==='lobby')renderLobby()}
@@ -689,8 +701,13 @@ function doCmd(pid,a,k,n){
 function cLob(o){
   hostSeen=now();hostId=o.h;
   const was=lob.ph;lob={p:o.p,ph:o.ph};
-  if(mode==='joining'){clearTimeout(joinTimer);mode='lobby';showScr('lobby')}
-  if(!lob.p.some(p=>p.i===me.id)){if(mode==='lobby'||mode==='joining'){send({t:'join',n:me.name})}}
+  if(mode==='joining'){
+    clearTimeout(joinTimer);
+    if(o.ph==='play')msg('mmsg','進入餐廳中…');          // 營業中加入：等第一份狀態快照到了就會進場（applySnap → enterPlay）
+    else{mode='lobby';showScr('lobby')}
+  }
+  // 被房主判定斷線踢出後又恢復連線 → 自動重新加入
+  if(!lob.p.some(p=>p.i===me.id)){if(mode==='lobby'||mode==='joining'||mode==='play'){send({t:'join',n:me.name})}}
   if(o.ph==='lobby'&&(mode==='end'||mode==='play')){mode='lobby';showScr('lobby')}
   if(mode==='lobby')renderLobby();
 }
@@ -722,7 +739,7 @@ function setRole(r){
 }
 $('bLeave').onclick=()=>toMenu('');
 $('bBack').onclick=()=>{
-  if(isHost){G=null;lob.ph='lobby';mode='lobby';bcastLob();showScr('lobby');renderLobby()}
+  if(isHost){G=null;lob.ph='lobby';mode='lobby';for(const k in gone)delete gone[k];bcastLob();showScr('lobby');renderLobby()}
   else toMenu('');
 };
 $('bStart').onclick=()=>{if(!isHost)return;newGame();lob.ph='play';bcastLob();enterPlay();bcSnap()};
