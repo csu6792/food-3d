@@ -176,16 +176,16 @@ const ING={bun:{n:'麵包',p:3},patty:{n:'冷凍肉排',p:12},lettuce:{n:'生菜
 const REC={drink:{syrup:1},icecream:{icemix:1},soup:{corn:1}};
 const STN={
   // 自動煎肉機：抽屜式 8 格，冷凍肉排要時間煎熟；burn:0＝機器自動保溫不會烤焦（想要會焦就改成秒數，例如 30）
-  grill:{n:'自動煎肉機',it:'pt',ns:8,cook:10,burn:0,x:1.2,z:-2.2,sx:1.2,sz:-1.1},
+  grill:{n:'自動煎肉機',it:'pt',ns:8,cook:10,burn:0,x:1.2,z:-2.2,sx:1.2,sz:-3.3},
   boxB:{n:'漢堡盒',x:1.7,z:-3.9,sx:1.7,sz:-3.3,nth:1},
   bunS:{n:'麵包',x:2.3,z:-3.9,sx:2.3,sz:-3.3,nth:1},
   lett:{n:'生菜',x:2.9,z:-3.9,sx:2.9,sz:-3.3,nth:1},
   sauce:{n:'沙拉醬',x:3.5,z:-3.9,sx:3.5,sz:-3.3,nth:1},
   frzP:{n:'冷凍肉排',x:6.9,z:-3.9,sx:6.9,sz:-3.3,nth:1},
-  asm0:{n:'組裝檯 1',x:2.15,z:-2.2,sx:2.15,sz:-1.1},
-  asm1:{n:'組裝檯 2',x:2.85,z:-2.2,sx:2.85,sz:-1.1},
-  fryer:{n:'油炸鍋',it:'fries',ns:3,cook:6,burn:14,x:5.1,z:-2.2,sx:5.1,sz:-1.1},
-  drain:{n:'濾油網',x:3.725,z:-2.2,sx:3.725,sz:-1.1},
+  asm0:{n:'組裝檯 1',x:2.15,z:-2.2,sx:2.15,sz:-3.3},
+  asm1:{n:'組裝檯 2',x:2.85,z:-2.2,sx:2.85,sz:-3.3},
+  fryer:{n:'油炸鍋',it:'fries',ns:3,cook:6,burn:14,x:5.1,z:-2.2,sx:5.1,sz:-3.3},
+  drain:{n:'濾油網',x:3.725,z:-2.2,sx:3.725,sz:-3.3},
   drink:{n:'飲料機',it:'drink',ns:3,cook:3,burn:0,x:-8.6,z:-3.9,sx:-8.6,sz:-3.3,nth:1},
   ice:{n:'冰淇淋機',it:'icecream',ns:2,cook:4,burn:0,x:-6.8,z:-3.9,sx:-6.8,sz:-3.3,nth:1},
   soup:{n:'玉米湯鍋',it:'soup',ns:2,cook:5,burn:0,x:-4.8,z:-3.9,sx:-4.8,sz:-3.3,nth:1},
@@ -1226,8 +1226,6 @@ safe('counter',()=>{
   seg(-10.5,-2.0);seg(0,7.5);
   blob(CX,-3.9,18,.9);
   // POS、紙袋
-  box(.5,.04,.4,BLACK,-2.5,1.0,-5.0);const sc=box(.46,.3,.04,BLACK,-2.5,1.16,-5.12);sc.rotation.x=-.3;
-  box(.4,.22,.04,new THREE.MeshBasicMaterial({color:'#3b6fa8'}),-2.5,1.17,-5.095,scene,false).rotation.x=-.3;
   for(let i=0;i<3;i++)box(.3,.38,.2,'#c9a36b',.35+i*.28,1.19,-5.1);
 
   // ===== 凸出牆外的得來速窗口亭（走進去，從窗口把餐點遞給車上的客人）=====
@@ -1240,8 +1238,10 @@ safe('counter',()=>{
   box(1.7,.06,.14,ALU,-1,1.08,zf);box(1.7,.06,.14,ALU,-1,2.27,zf);
   box(.06,1.25,.14,ALU,-1.8,1.675,zf);box(.06,1.25,.14,ALU,-.2,1.675,zf);
   box(1.8,.05,.3,STEEL,-1,1.075,-6.75);                                         // 窗內檯面
+  box(.5,.04,.34,BLACK,-1.45,1.12,-6.72);const sc=box(.46,.3,.04,BLACK,-1.45,1.28,-6.84);sc.rotation.x=-.3;   // POS 機
+  box(.4,.22,.04,new THREE.MeshBasicMaterial({color:'#3b6fa8'}),-1.45,1.29,-6.815,scene,false).rotation.x=-.3;
   box(1.9,.05,.3,ALU,-1,1.075,-7.15);                                           // 窗外窗台
-  plane2(2.0,1.05,new SM({map:rep(TX.kit,1.7,.9),roughness:.45}),-1,-6.475,.02);
+  plane2(2.0,1.5,new SM({map:rep(TX.kit,1.7,1.3),roughness:.45}),-1,-6.25,.012);
   box(1.0,.02,.4,LED,-1,2.69,-6.4,scene,false);
   const bl=new THREE.PointLight(LC('#fff0d8'),.55,4,2);bl.position.set(-1,2.45,-6.3);scene.add(bl);
 });
@@ -1296,13 +1296,13 @@ safe('asmTable',()=>{
     g.strokeStyle='#ffc72c';g.lineWidth=6;g.setLineDash([22,14]);
     [36,292].forEach(x=>{rrect(g,x,44,184,168,16);g.stroke()});
     g.setLineDash([]);g.fillStyle='#ffc72c';g.font='900 30px '+FONT;g.textAlign='center';g.textBaseline='middle';
-    g.fillText('組裝 1',128,24);g.fillText('組裝 2',384,24);
+    g.fillText('組裝 2',128,24);g.fillText('組裝 1',384,24);
   });
-  plane2(1.4,.7,new SM({map:mt,roughness:.8,metalness:.05}),2.5,-2.2,.993);
+  plane2(1.4,.7,new SM({map:mt,roughness:.8,metalness:.05}),2.5,-2.2,.993).rotation.z=Math.PI;   // 文字朝北，站在冰箱這面看是正的
 });
 safe('fryer',()=>{
   // 油炸鍋嵌在中島檯面上：油面離檯面只有 3cm，站著往下看看得到鍋內
-  const g=new THREE.Group();g.position.set(5.1,.46,-2.3);scene.add(g);
+  const g=new THREE.Group();g.position.set(5.1,.46,-2.3);g.rotation.y=Math.PI;scene.add(g);
   box(1.9,.55,1.1,STEEL,0,.27,0,g);box(1.9,.1,.04,BLACK,0,.3,.56,g);
   for(let i=-1;i<=1;i++){
     const vx=i*.6;
@@ -1337,7 +1337,7 @@ safe('burgerLine',()=>{
 });
 safe('pattyMachine',()=>{
   // ===== 自動煎肉機：中島上、組裝檯旁邊（抽屜朝南，兩個抽屜各放 4 片）=====
-  const g=new THREE.Group();g.position.set(1.2,.99,-2.45);scene.add(g);
+  const g=new THREE.Group();g.position.set(1.2,.99,-2.0);g.rotation.y=Math.PI;scene.add(g);
   box(.98,.5,.58,STEEL,0,.25,0,g);
   box(1.0,.26,.6,STEEL_D,0,.63,0,g);
   box(1.02,.04,.62,BLACK,0,.78,0,g);
@@ -1649,7 +1649,7 @@ safe('outdoor',()=>{
   for(let i=0;i<9;i++){const h=rnd(5,12);box(rnd(7,11),h,rnd(6,9),bcol[(i+1)%4],-44+i*11,h/2,46+rnd(0,6));}
   [-14,3,22].forEach(x=>{cyl(.07,.09,5.5,'#555',x,2.75,-6.9);box(1.0,.12,.3,'#444',x+.35,5.5,-6.9)});
   [-12,-3,6].forEach(x=>{cyl(.07,.09,6,'#555',x,3,13);box(1.2,.12,.3,'#444',x+.4,6,13)});
-  for(let i=-3;i<=3;i++)sph(.45,'#4f8a3c',-9.2+i*2.6,.4,-6.4,scene,.8);
+  for(let i=-3;i<=2;i++)sph(.45,'#4f8a3c',-9.2+i*2.6,.4,-6.4,scene,.8);   // i=3 會剛好落在窗口亭位置
   for(let i=-4;i<=4;i++)sph(.55,'#4f8a3c',-9.2+i*2.2,.35,8.9,scene,.7);
 });
 /* 停車場上的車 */
@@ -1820,7 +1820,7 @@ function cloneMats(g){const ms=[];g.traverse(o=>{if(o.isMesh){o.material=o.mater
 /* ===== 站點視覺 ===== */
 const SLOTPOS={
   // 煎肉機：左右兩個抽屜，各 4 片（2×2）
-  grill:i=>{const d=i<4?-1:1,j=i%4;return[1.2+d*.235+(j%2?.1:-.1),1.165,-2.45+(j<2?.37:.53)]},
+  grill:i=>{const d=i<4?-1:1,j=i%4;return[1.2-(d*.235+(j%2?.1:-.1)),1.165,-2.0-(j<2?.37:.53)]},
   fryer:i=>[5.0+(i-1)*.65,1.58,-2.3],
   drink:i=>[-8.6+(i-1)*.3,1.08,-4.35],
   ice:i=>[-6.8+(i?.25:-.25),1.0,-4.3],
@@ -1936,7 +1936,7 @@ const BSY=[.067,.11,.14,.165,.175];   // 各層高度（麵包、肉、生菜、
   for(let i=0;i<2;i++){
     const x=STN['asm'+i].x,g=new THREE.Group();g.position.set(x,.993,-2.2);scene.add(g);
     const add=(geo,m,y,px,pz,p)=>{const o=new THREE.Mesh(geo,m);o.position.set(px||0,y,pz||0);(p||g).add(o);return o};
-    const open=new THREE.Group();g.add(open);
+    const open=new THREE.Group();open.rotation.y=Math.PI;g.add(open);
     add(new THREE.BoxGeometry(.38,.04,.34),M('#f2c230',{roughness:.6}),.02,0,0,open);
     add(new THREE.BoxGeometry(.386,.026,.12),M('#d62d20',{roughness:.6}),.02,0,0,open);
     const lid=new THREE.Group();lid.position.set(0,.04,-.17);lid.rotation.x=-2.05;open.add(lid);
@@ -1988,8 +1988,8 @@ const OIL_Y=1.02;
     g.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(.46,.2,.56)),lineM));
     for(let k=-2;k<=2;k++){const b=new THREE.Mesh(new THREE.BoxGeometry(.006,.006,.56),gm);b.position.set(k*.1,-.1,0);g.add(b)}
     for(let k=-2;k<=2;k++){const b=new THREE.Mesh(new THREE.BoxGeometry(.46,.006,.006),gm);b.position.set(0,-.1,k*.11);g.add(b)}
-    const hd=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.36,8),gm);hd.rotation.x=Math.PI/2;hd.position.set(0,.07,.46);g.add(hd);
-    const gr=new THREE.Mesh(new THREE.CylinderGeometry(.024,.024,.12,10),mat('#17181b'));gr.rotation.x=Math.PI/2;gr.position.set(0,.07,.66);g.add(gr);
+    const hd=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.36,8),gm);hd.rotation.x=Math.PI/2;hd.position.set(0,.07,-.46);g.add(hd);
+    const gr=new THREE.Mesh(new THREE.CylinderGeometry(.024,.024,.12,10),mat('#17181b'));gr.rotation.x=Math.PI/2;gr.position.set(0,.07,-.66);g.add(gr);
     const fm=new THREE.MeshStandardMaterial({roughness:.6}),nm=new THREE.MeshStandardMaterial({roughness:.7});
     const fr=new THREE.Group(),nu=new THREE.Group();
     for(let k=0;k<26;k++){const f=new THREE.Mesh(new THREE.BoxGeometry(.03,.03,.15+R()*.08),fm);f.position.set((R()-.5)*.38,-.065+R()*.075,(R()-.5)*.46);f.rotation.set((R()-.5)*.4,R()*3.1,(R()-.5)*.4);fr.add(f)}
@@ -2113,7 +2113,7 @@ function updateAvatars(dt){
 const LK={yaw:0,pitch:-.04};
 const EYE=1.62;let bobT=0;
 const PATHSTATE={};
-let PATH=null,PACT=false,stuck=0;
+let PATH=null,PACT=false,stuck=0,PTGT=null;
 const mk=new THREE.Mesh(new THREE.RingGeometry(.22,.34,24),new THREE.MeshBasicMaterial({color:YEL,transparent:true,opacity:.95,depthTest:false}));mk.rotation.x=-Math.PI/2;mk.renderOrder=8;mk.visible=false;scene.add(mk);
 /* 手臂 */
 const fp=new THREE.Group();fpScene.add(fp);
@@ -2200,12 +2200,12 @@ function findPath(tx,tz){
 function clickFloor(cx,cy){
   const ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2(cx/innerWidth*2-1,-(cy/innerHeight)*2+1),cam);
   const p=new THREE.Vector3();if(!ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),0),p))return;
-  let act=false;
+  let act=false;PTGT=null;
   if(pl.x<-10.6){p.x=-12.9;p.z=-2.4;act=true}
   else{let b=null,bd=1.8;for(const k in STN){const t=STN[k];if(k==='pc')continue;
       const d=t.nth?(p.z<-3.7?Math.abs(t.x-p.x)+.3:99):Math.hypot(t.x-p.x,t.z-p.z);
       if(d<(t.nth?1.9:bd)&&(!b||d<bd)){bd=d;b=k}}
-    if(b){p.x=STN[b].sx;p.z=STN[b].sz;act=true}}
+    if(b){p.x=STN[b].sx;p.z=STN[b].sz;act=true;PTGT=b}}
   const path=findPath(p.x,p.z);if(!path)return;
   PATH=path;PACT=act;stuck=0;const e=path[path.length-1];mk.position.set(e.x,.06,e.z);mk.visible=true;SFX.pick&&SFX.pick();
 }
@@ -2249,7 +2249,7 @@ function moveLocal(dt){
   let mx=0,mz=0,sp=(keys.shift?7.2:4.8)*dt;
   if(l>.1){const c=Math.cos(LK.yaw),s=Math.sin(LK.yaw);mx=(ix*c+iz*s)*sp;mz=(-ix*s+iz*c)*sp;PATH=null;PACT=false}
   else if(PATH&&PATH.length){const w=PATH[0],dx=w.x-pl.x,dz=w.z-pl.z,d=Math.hypot(dx,dz);
-    if(d<.1){PATH.shift();if(!PATH.length){PATH=null;if(PACT){PACT=false;setTimeout(()=>doAct('E'),0)}}}
+    if(d<.1){PATH.shift();if(!PATH.length){PATH=null;if(PACT){PACT=false;const tg=PTGT;setTimeout(()=>{if(tg)near=tg;doAct('E')},0)}}}
     else{const st=Math.min(sp,d);mx=dx/d*st;mz=dz/d*st;
       let ty=Math.atan2(-mx,-mz),dy=ty-LK.yaw;while(dy>Math.PI)dy-=2*Math.PI;while(dy<-Math.PI)dy+=2*Math.PI;LK.yaw+=dy*Math.min(1,dt*6);LK.pitch+=(-.12-LK.pitch)*Math.min(1,dt*3)}}
   const ox=pl.x,oz=pl.z;
