@@ -951,66 +951,9 @@ TX.terr=ctex(256,256,(g,W,H)=>{
   const cols=['#3b3b3f','#8a857c','#f1ede4','#b0a89b','#5b6270','#d88f6e'];
   for(let i=0;i<700;i++){g.fillStyle=cols[(R()*cols.length)|0];const x=R()*W,y=R()*H,r=1+R()*3.2;g.beginPath();g.ellipse(x,y,r,r*(.5+R()*.6),R()*3,0,7);g.fill()}
 });
-TX.sky=ctex(1024,512,(g,W,H)=>{
-  const gr=g.createLinearGradient(0,0,0,H);
-  gr.addColorStop(0,'#2b6cb8');gr.addColorStop(.24,'#5a9de0');gr.addColorStop(.43,'#a9d2f0');gr.addColorStop(.49,'#e8eff2');
-  gr.addColorStop(.51,'#d6dcd6');gr.addColorStop(.62,'#aeb6aa');gr.addColorStop(1,'#8f978b');
-  g.fillStyle=gr;g.fillRect(0,0,W,H);
-  // 柔和太陽與光暈
-  const sx=W*.38,sy=H*.23;
-  const sg=g.createRadialGradient(sx,sy,4,sx,sy,150);
-  sg.addColorStop(0,'rgba(255,252,235,.95)');sg.addColorStop(.16,'rgba(255,244,210,.55)');sg.addColorStop(.45,'rgba(255,236,190,.18)');sg.addColorStop(1,'rgba(255,236,190,0)');
-  g.fillStyle=sg;g.fillRect(0,0,W,H);
-  // 層次積雲（頂部亮、底部帶淡藍灰陰影）
-  for(let i=0;i<44;i++){
-    const x=R()*W,y=H*(.1+R()*.34),r=28+R()*64;
-    for(let k=0;k<6;k++){
-      const gx=x+(R()-.5)*r*1.9,gy=y+(R()-.5)*r*.28+6,rr=r*(.55+R()*.45);
-      const rg=g.createRadialGradient(gx,gy,0,gx,gy,rr);
-      rg.addColorStop(0,'rgba(175,192,212,.38)');rg.addColorStop(1,'rgba(175,192,212,0)');
-      g.fillStyle=rg;g.fillRect(gx-rr,gy-rr,rr*2,rr*2);
-    }
-    for(let k=0;k<7;k++){
-      const gx=x+(R()-.5)*r*1.8,gy=y+(R()-.5)*r*.26,rr=r*(.5+R()*.5);
-      const rg=g.createRadialGradient(gx,gy,0,gx,gy,rr);
-      rg.addColorStop(0,'rgba(255,255,255,.72)');rg.addColorStop(.6,'rgba(255,253,248,.28)');rg.addColorStop(1,'rgba(255,255,255,0)');
-      g.fillStyle=rg;g.fillRect(gx-rr,gy-rr,rr*2,rr*2);
-    }
-  }
-  // 遠方山巒輪廓
-  g.fillStyle='rgba(136,154,168,.42)';g.beginPath();g.moveTo(0,H*.5);
-  for(let x=0;x<=W;x+=16){const h=Math.sin(x*.009)*18+Math.sin(x*.023+1.4)*11+Math.cos(x*.004)*14;g.lineTo(x,H*.495-Math.max(0,h))}
-  g.lineTo(W,H*.51);g.lineTo(0,H*.51);g.closePath();g.fill();
-});
-TX.stucco=ctex(256,256,(g,W,H)=>{
-  g.fillStyle='#e5dccb';g.fillRect(0,0,W,H);
-  dots(g,W,H,4500,2,['#dad0be','#efe7d8','#cfc4b1','#f5efe2']);
-  g.strokeStyle='rgba(90,82,70,.16)';g.lineWidth=2;
-  g.beginPath();g.moveTo(0,H/2);g.lineTo(W,H/2);g.moveTo(W/2,0);g.lineTo(W/2,H);g.stroke();
-});
-TX.stuccoB=ctex(256,256,(g,W,H)=>{
-  g.fillStyle='#808080';g.fillRect(0,0,W,H);
-  dots(g,W,H,4500,2,['#686868','#989898','#747474']);
-  g.fillStyle='#3a3a3a';g.fillRect(0,H/2-1,W,2);g.fillRect(W/2-1,0,2,H);
-},null,true);
-TX.cladding=ctex(256,256,(g,W,H)=>{
-  g.fillStyle='#34383e';g.fillRect(0,0,W,H);
-  for(let i=0;i<8;i++){
-    const x=i*32;
-    const gr=g.createLinearGradient(x,0,x+32,0);
-    gr.addColorStop(0,'#23262b');gr.addColorStop(.15,'#454a52');gr.addColorStop(.5,'#393e45');gr.addColorStop(.85,'#2d3137');gr.addColorStop(1,'#1c1e22');
-    g.fillStyle=gr;g.fillRect(x,0,32,H);
-  }
-  dots(g,W,H,1200,1,['#ffffff08','#00000010']);
-});
-TX.paver=ctex(256,256,(g,W,H)=>{
-  g.fillStyle='#a8a196';g.fillRect(0,0,W,H);
-  for(let r=0;r<8;r++)for(let c=0;c<4;c++){
-    const x=c*64+(r%2?32:0),y=r*32,v=(R()-.5)*18;
-    g.fillStyle='rgb('+(188+v|0)+','+(181+v|0)+','+(170+v|0)+')';
-    g.fillRect(x+1.5,y+1.5,61,29);
-  }
-  dots(g,W,H,1800,1,['#ffffff12','#00000012']);
+TX.sky=ctex(512,256,(g,W,H)=>{
+  const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#3d82cf');gr.addColorStop(.3,'#79b4e8');gr.addColorStop(.47,'#cfe4f1');gr.addColorStop(.5,'#dfe9ec');gr.addColorStop(.52,'#cdd3cc');gr.addColorStop(1,'#a9ae9f');g.fillStyle=gr;g.fillRect(0,0,W,H);
+  for(let i=0;i<34;i++){const x=R()*W,y=H*(.12+R()*.3),r=18+R()*40;for(let k=0;k<5;k++){const gx=x+(R()-.5)*r*1.6,gy=y+(R()-.5)*r*.3,rr=r*(.5+R()*.5);const rg=g.createRadialGradient(gx,gy,0,gx,gy,rr);rg.addColorStop(0,'rgba(255,255,255,.55)');rg.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=rg;g.fillRect(gx-rr,gy-rr,rr*2,rr*2)}}
 });
 const blobTex=ctex(64,64,(g,W,H)=>{const r=g.createRadialGradient(32,32,1,32,32,32);r.addColorStop(0,'rgba(0,0,0,.6)');r.addColorStop(.55,'rgba(0,0,0,.28)');r.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=r;g.fillRect(0,0,W,H)},null,true);
 const blobMat=new THREE.MeshBasicMaterial({map:blobTex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,toneMapped:false});blobMat.userData.merge=true;
@@ -1206,20 +1149,8 @@ safe('ground',()=>{
   plane2(30,1.9,new SM({map:rep(TX.conc,12,.8),roughness:.9}),-1.5,7.45,.004);
   box(30,.16,.22,'#bdb9b0',-1.5,.06,8.5);
   plane2(60,14,new SM({map:rep(TX.asp,24,6),roughness:.9,envMapIntensity:.25}),-1.5,15.6,-.004);
-  // 南側人行廣場磚紋＋停車場車位線與混凝土輪擋（Wheel Stops）
-  plane2(30,1.9,new SM({map:rep(TX.paver,15,1),roughness:.85}),-1.5,7.45,.006);
-  for(let i=-5;i<=5;i++){
-    const lx=-2.2+i*2.2;
-    plane2(.1,3.6,'#f2f2f2',lx,10.4,.002);
-    if(i<5)box(1.35,.1,.14,'#d8d4cc',lx+1.1,.05,9.1);
-  }
-  for(let i=-4;i<=4;i++){
-    const lx=-2.2+i*2.2;
-    plane2(.1,3.6,'#f2f2f2',lx,18.6,.002);
-    if(i<4)box(1.35,.1,.14,'#d8d4cc',lx+1.1,.05,19.9);
-  }
-  // 停車場斑馬線（大門正前方）
-  for(let k=-2;k<=2;k++)plane2(.45,2.2,'#f2f2f2',2.02+k*.85,13.6,.003);
+  for(let i=-5;i<=5;i++)plane2(.1,3.6,'#f2f2f2',-2.2+i*2.2,10.4,.002);
+  for(let i=-4;i<=4;i++)plane2(.1,3.6,'#f2f2f2',-2.2+i*2.2,18.6,.002);
   plane2(60,.16,'#ffd23a',-1.5,12.3,.002);
   plane2(80,7,new SM({map:rep(TX.asp,32,3),roughness:.9}),-1.5,27,-.006);
   // 室內地板
@@ -1233,108 +1164,29 @@ safe('ground',()=>{
   aoStrip(CX,-5.2,LW,.6,0);aoStrip(-10.0,.5,12,.6,Math.PI/2);aoStrip(7.0,.5,12,.6,-Math.PI/2);aoStrip(CX,6.2,LW,.6,Math.PI);
 });
 
-/* ===== 建築外殼（現代美式速食店建築設計：女兒牆、金屬浪板＋紅磚基座、木質格柵雨庇、落地玻璃幕牆） ===== */
+/* ===== 建築外殼 ===== */
 safe('walls',()=>{
   const wallN=(x0,x1,y0,y1)=>box(x1-x0,y1-y0,.45,WC,(x0+x1)/2,(y0+y1)/2,-5.725);
   wallN(-10.7,-2.0,0,WALLH);wallN(0,7.7,0,WALLH);wallN(-2.0,0,2.3,WALLH);   // 中間 2 公尺寬是通往窗口亭的出入口
-  box(.4,WALLH,2.15,WC,-10.5,WALLH/2,-3.225);box(.4,WALLH,.2,WC,-10.5,WALLH/2,-5.4);box(.4,1.1,1.0,WC,-10.5,2.65,-4.8);box(.4,WALLH,.85,WC,-10.5,WALLH/2,-6.375);box(.4,WALLH,8.15,WC,-10.5,WALLH/2,2.825);box(.4,1.1,.9,WC,-10.5,2.65,-1.7);   // 西牆
+  box(.4,WALLH,2.15,WC,-10.5,WALLH/2,-3.225);box(.4,WALLH,.2,WC,-10.5,WALLH/2,-5.4);box(.4,1.1,1.0,WC,-10.5,2.65,-4.8);box(.4,WALLH,.85,WC,-10.5,WALLH/2,-6.375);box(.4,WALLH,8.15,WC,-10.5,WALLH/2,2.825);box(.4,1.1,.9,WC,-10.5,2.65,-1.7);   // 西牆（廚房側開門通往辦公室）
   box(.4,WALLH,12.4,WC,7.5,WALLH/2,.7);            // 東牆
   box(18.4,.3,.4,WC,CX,3.05,6.7);box(18.4,.12,.4,WC,CX,.06,6.7);   // 南牆上下緣（中間是玻璃）
-
-  // 主屋頂與女兒牆（Parapet）建築造型
-  const ROOFM=new SM({color:'#5a5f66',roughness:.82,metalness:.2});
-  const CLADM=new SM({map:rep(TX.cladding,12,2),roughness:.42,metalness:.65,envMapIntensity:.9});
-  const STUCM=new SM({map:rep(TX.stucco,14,3),bumpMap:rep(TX.stuccoB,14,3),bumpScale:.4,roughness:.88,envMapIntensity:.25});
-  const PARAPET=new SM({color:'#2c3036',roughness:.45,metalness:.75,envMapIntensity:1.0});
-  box(19.2,.28,13.2,ROOFM,CX,3.34,.6);
-
-  // 女兒牆：主建築四周加高建築立面（y 3.2 ~ 4.35），西側高塔式招牌牆（y 3.2 ~ 5.05）
-  box(19.0,1.05,.38,CLADM,CX,3.92,-5.82);
-  box(19.0,1.05,.38,CLADM,CX,3.92,6.72);
-  box(.38,1.05,12.9,CLADM,7.54,3.92,.45);
-  box(.38,1.05,12.9,CLADM,-10.54,3.92,.45);
-  // 女兒牆金屬壓頂蓋板（Coping）
-  box(19.16,.09,.48,PARAPET,CX,4.48,-5.82);
-  box(19.16,.09,.48,PARAPET,CX,4.48,6.72);
-  box(.48,.09,13.06,PARAPET,7.54,4.48,.45);
-  box(.48,.09,13.06,PARAPET,-10.54,4.48,.45);
-
-  // 建築西側入口／得來速主視覺高塔（Architectural Tower，高 5.2m）
-  box(3.4,1.95,.46,REDP,-8.8,4.22,6.74);
-  box(3.52,.1,.56,PARAPET,-8.8,5.23,6.74);
-  box(3.4,.08,.5,YELP,-8.8,3.26,6.76,scene,false);
-  const towerLogo=ctex(512,256,(g,W,H)=>{
-    g.fillStyle=RED;g.fillRect(0,0,W,H);
-    emblem(g,122,128,88);
-    g.fillStyle=YEL;g.font='900 76px '+FONT;g.textAlign='left';g.textBaseline='middle';g.fillText('漢堡城',232,102);
-    g.fillStyle='#fff';g.font='800 30px '+FONT;g.fillText('BURGER TOWN',236,168);
-  });
-  panel(3.1,1.55,-8.8,4.24,6.98,0,towerLogo);
-  panel(3.1,1.55,-8.8,4.24,-6.03,Math.PI,towerLogo);
-  box(3.4,1.95,.46,REDP,-8.8,4.22,-5.8);
-  box(3.52,.1,.56,PARAPET,-8.8,5.23,-5.8);
-
-  // 外牆材質分層：下層紅磚腰牆（0 ~ 1.15m）＋石材壓頂線腳＋上層米白塗料＆深灰金屬立面
-  const bm=new SM({map:rep(TX.brick,18.4/.5,1.15/.5),roughness:.88,envMapIntensity:.22});
-  const stoneTrim=new SM({color:'#d6cfc2',roughness:.65});
-  // 北牆外側（分左右兩段，避開窗口亭）
-  vplane(8.7,1.15,bm,-6.35,.575,-5.951,Math.PI);vplane(7.7,1.15,bm,3.85,.575,-5.951,Math.PI);
-  box(8.7,.08,.08,stoneTrim,-6.35,1.17,-5.96);box(7.7,.08,.08,stoneTrim,3.85,1.17,-5.96);
-  vplane(8.7,2.0,STUCM,-6.35,2.2,-5.951,Math.PI);vplane(7.7,2.0,STUCM,3.85,2.2,-5.951,Math.PI);
-  vplane(2.0,.5,STUCM,-1,2.95,-5.951,Math.PI);
-
-  // 東牆外側（x=7.701）：磚牆腰帶＋塗料＋外牆壁燈與品牌圓牌
-  vplane(12.6,1.15,bm,7.701,.575,.6,Math.PI/2);
-  box(.08,.08,12.6,stoneTrim,7.71,1.17,.6);
-  vplane(12.6,2.05,STUCM,7.701,2.22,.6,Math.PI/2);
-  // 東牆建築壁柱（Pilasters）增加立面立體感
-  [-5.4,-1.4,2.6,6.5].forEach(pz=>{
-    box(.16,3.2,.42,STUCM,7.74,1.6,pz);
-    box(.2,.1,.48,stoneTrim,7.75,1.17,pz);
-    box(.14,.26,.16,BRONZE,7.84,2.45,pz);
-    box(.1,.04,.12,LED,7.84,2.31,pz,scene,false);
-  });
-  const sideBadge=ctex(256,256,(g,W,H)=>{g.clearRect(0,0,W,H);emblem(g,128,128,116)});
-  panel(1.3,1.3,7.72,2.3,1.0,Math.PI/2,sideBadge);
-
-  // 外牆品牌紅黃飾帶
-  box(19.0,.36,.46,REDP,CX,3.28,-5.82);box(19.0,.08,.48,YELP,CX,3.07,-5.82,scene,false);
-  box(19.0,.36,.46,REDP,CX,3.28,6.72);box(19.0,.08,.48,YELP,CX,3.07,6.72,scene,false);
-  box(.46,.36,12.9,REDP,7.54,3.28,.45);box(.48,.08,12.9,YELP,7.54,3.07,.45,scene,false);
-
-  // 得來速車道大型懸臂遮雨棚（Span across drive-thru lane）
-  const CANOPY_WOOD=new SM({map:rep(TX.wain,4,2),roughness:.55});
-  box(5.6,.22,4.4,PARAPET,-1,3.55,-8.45);
-  box(5.4,.06,4.2,CANOPY_WOOD,-1,3.42,-8.45,scene,false);
-  box(5.68,.16,.08,REDP,-1,3.62,-10.67);box(5.68,.05,.09,YELP,-1,3.52,-10.67,scene,false);
-  // 遮雨棚下方嵌入條燈
-  [-2.2,-1.0,0.2].forEach(lx=>box(.12,.02,3.6,LED,lx,3.38,-8.45,scene,false));
-  // 遮雨棚兩側 H 型鋼立柱＋防撞黃黑護墩（Bollards）
-  [-3.55,1.55].forEach(px=>{
-    box(.16,3.5,.16,BRONZE,px,1.75,-6.45);
-    box(.16,3.5,.16,BRONZE,px,1.75,-10.45);
-    box(.26,.12,.26,PARAPET,px,.06,-6.45);
-    box(.26,.12,.26,PARAPET,px,.06,-10.45);
-  });
-  // 車道防撞柱（黃色鋼管＋反光黑環）
-  [[-2.55,-6.95],[.55,-6.95],[-2.55,-11.75],[.55,-11.75]].forEach(b=>{
-    cyl(.085,.085,1.05,YELP,b[0],.525,b[1],scene,14);
-    cyl(.09,.09,.12,BLACK,b[0],.88,b[1],scene,14);
-    sph(.085,YELP,b[0],1.05,b[1],scene);
-  });
-  const dtSign=ctex(384,80,(g,W,H)=>{g.fillStyle='#146b28';rrect(g,2,2,W-4,H-4,10);g.fill();g.strokeStyle='#fff';g.lineWidth=4;g.strokeRect(6,6,W-12,H-12);g.fillStyle='#fff';g.font='900 36px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText('得來速取餐窗口  PICK-UP',W/2,H/2+2)});
-  panel(2.8,.58,-1,3.88,-10.69,0,dtSign);
-
-  // 屋頂空調機組（RTU HVAC）、排油煙風機與排氣管（從停車場與遠處看屋頂更真實）
-  [[1.5,1.2,2.2,1.6,1.05],[-4.2,2.0,1.9,1.4,.95]].forEach(u=>{
-    box(u[2],u[4],u[3],'#b8bec4',u[0],3.48+u[4]/2,u[1]);
-    box(u[2]+.06,.08,u[3]+.06,'#8d949c',u[0],3.48+u[4]+.04,u[1]);
-    for(let k=-2;k<=2;k++)box(.04,u[4]*.65,u[3]*.75,'#3a3e44',u[0]+k*(u[2]*.18),3.48+u[4]*.5,u[1],scene,false);
-  });
-  // 廚房排油煙機組（對應中島上方）
-  cyl(.48,.55,.85,'#9aa0a6',3.875,3.9,-2.2,scene,18);
-  cyl(.62,.62,.14,'#7a8086',3.875,4.35,-2.2,scene,18);
-
+  // 屋頂（讓陽光只能從窗戶進來）
+  box(19.6,.3,13.6,'#6b6f73',CX,3.35,.9);
+  // 北牆外側：磚牆
+  const bm=new SM({map:rep(TX.brick,18.4/.5,1.1/.5),roughness:.9,envMapIntensity:.2});
+  const bw=(w,h,m,y)=>{vplane(8.7,h,m,-6.35,y,-5.951,Math.PI);vplane(7.7,h,m,3.85,y,-5.951,Math.PI)};
+  bw(0,1.1,bm,.55);
+  const bm2=new SM({map:rep(TX.brick,18.4/.5,1.0/.5),roughness:.9,envMapIntensity:.2});
+  bw(0,1.0,bm2,2.1);
+  const pt2=paint('#d9cfbb');bw(0,.9,pt2,2.85);
+  vplane(2.0,.5,pt2,-1,2.95,-5.951,Math.PI);   // 窗口亭屋頂上方的牆面
+  // 外牆飾帶與遮雨棚
+  box(18.8,.5,.5,REDP,CX,WALLH+.18,-5.85);box(18.8,.1,.52,YELP,CX,WALLH-.1,-5.85,scene,false);
+  box(5.4,.14,2.2,REDP,-1,3.3,-7.0);box(5.4,.1,2.2,YELP,-1,3.2,-7.0,scene,false);
+  box(.1,3.3,.1,ALU,-3.6,1.65,-8.0);box(.1,3.3,.1,ALU,1.6,1.65,-8.0);
+  const dtSign=ctex(256,64,(g,W,H)=>{g.fillStyle='#1d7a2f';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.font='900 34px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText('得來速 窗口',W/2,H/2)});
+  panel(2.2,.55,-1,3.55,-8.12,0,dtSign);
   // 內牆：廚房白磚（北、西、東）
   const tN1=tileMat(8.1,1.03),tN2=tileMat(7.1,1.03);
   vplane(8.1,1.03,tN1,-6.25,1.485,-5.49,0);vplane(7.1,1.03,tN2,3.75,1.485,-5.49,0);
@@ -1349,12 +1201,12 @@ safe('walls',()=>{
   box(.03,.1,6.8,RUBBER,7.285,.05,3.1,scene,false);
 });
 
-/* ===== 南側落地窗、大門與入口雨庇 ===== */
+/* ===== 南側落地窗與大門 ===== */
 safe('storefront',()=>{
   const ZW=6.47;
-  for(let i=0;i<6;i++){const x=-10.3+i*3.52;box(.12,2.92,.16,BRONZE,x,1.5,ZW);}
-  box(LW,.09,.16,BRONZE,CX,2.9,ZW,scene,false);box(LW,.2,.18,BRONZE,CX,.2,ZW,scene,false);
-  box(LW,.055,.14,BRONZE,CX,2.2,ZW,scene,false);
+  for(let i=0;i<6;i++){const x=-10.3+i*3.52;box(.11,2.92,.14,BRONZE,x,1.5,ZW);}
+  box(LW,.08,.14,BRONZE,CX,2.9,ZW,scene,false);box(LW,.2,.16,BRONZE,CX,.2,ZW,scene,false);
+  box(LW,.05,.12,BRONZE,CX,2.2,ZW,scene,false);
   for(let i=0;i<5;i++){
     const cx=-8.54+i*3.52;
     if(i===3)continue;
@@ -1363,37 +1215,24 @@ safe('storefront',()=>{
     // 玻璃貼紙：紅黃橫條
     box(3.4,.05,.012,REDP,cx,1.2,ZW-.012,scene,false);box(3.4,.02,.012,YELP,cx,1.14,ZW-.012,scene,false);
   }
-  // 窗台（內外雙側石材窗台）
-  box(LW,.04,.34,'#cfc9bd',CX,.9,6.38,scene,false);
-  box(LW,.06,.34,'#b8b2a6',CX,.18,6.68);
+  // 窗台
+  box(LW,.04,.3,'#cfc9bd',CX,.9,6.36,scene,false);
   // 雙開玻璃門（第 4 格）
   const dx=2.02;
   for(let s=-1;s<=1;s+=2){
     const lx=dx+s*.46;
-    box(.07,2.2,.07,BRONZE,lx-.46*s+.0*s,1.1,ZW);
+    box(.07,2.2,.07,BRONZE,lx-.46*s+.0*s,1.1,ZW);   // 門框外立柱
     box(.07,2.1,.07,BRONZE,lx+(-s*.0),1.15,ZW-.02);
     const gl=box(.82,2.0,.02,GLASS,lx,1.2,ZW,scene,false);gl.castShadow=false;gl.receiveShadow=false;
     box(.82,.12,.05,BRONZE,lx,.2,ZW);box(.82,.07,.05,BRONZE,lx,2.18,ZW);
     box(.06,2.2,.05,BRONZE,lx-.41,1.1,ZW);box(.06,2.2,.05,BRONZE,lx+.41,1.1,ZW);
-    // 內外雙側不鏽鋼推把
+    // 推把
     cyl(.018,.018,.7,CHROME,lx-s*.3,1.0,ZW-.09,scene,10);
     box(.04,.04,.04,CHROME,lx-s*.3,1.32,ZW-.06,scene,false);box(.04,.04,.04,CHROME,lx-s*.3,.68,ZW-.06,scene,false);
-    cyl(.018,.018,.7,CHROME,lx-s*.3,1.0,ZW+.09,scene,10);
-    box(.04,.04,.04,CHROME,lx-s*.3,1.32,ZW+.06,scene,false);box(.04,.04,.04,CHROME,lx-s*.3,.68,ZW+.06,scene,false);
   }
   box(1.9,.5,.06,BRONZE,dx,2.5,ZW);
   const dg=box(1.8,.5,.02,GLASS,dx,2.55,ZW-.03,scene,false);dg.castShadow=false;
   box(1.9,.04,.3,'#cfc9bd',dx,.02,6.35,scene,false);
-  // 入口玻璃門外側鋼構雨庇（Entrance Canopy）與拉桿
-  const CANOPY_WOOD=new SM({map:rep(TX.wain,3,1.5),roughness:.55});
-  box(3.5,.14,1.55,BRONZE,dx,2.88,7.38);
-  box(3.38,.03,1.42,CANOPY_WOOD,dx,2.8,7.38,scene,false);
-  box(3.54,.08,.06,REDP,dx,2.92,8.16);box(3.54,.03,.07,YELP,dx,2.86,8.16,scene,false);
-  box(2.8,.02,.2,LED,dx,2.78,7.38,scene,false);
-  [-1.4,1.4].forEach(ox=>{
-    const rod=cyl(.016,.016,1.55,CHROME,dx+ox,3.38,7.35,scene,8);
-    rod.rotation.x=-.68;
-  });
   // 緊急出口燈
   const ex=ctex(128,64,(g,W,H)=>{g.fillStyle='#0b7a35';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.font='900 28px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText('出口 EXIT',W/2,H/2)});
   const eg=new THREE.Group();eg.position.set(dx,2.92,6.28);scene.add(eg);
@@ -1402,7 +1241,9 @@ safe('storefront',()=>{
   const em=ctex(256,128,(g,W,H)=>{g.fillStyle='#2b2b2e';g.fillRect(0,0,W,H);g.strokeStyle='#b32419';g.lineWidth=8;g.strokeRect(6,6,W-12,H-12);emblem(g,56,H/2,34);g.fillStyle='#fff';g.font='900 36px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText('歡迎光臨',W/2+40,H/2)});
   plane2(1.9,.95,new SM({map:em,roughness:.95}),dx,5.8,.018);
   blob(dx,5.8,2.3,1.4);
-});/* ===== 天花板、燈具與空調 ===== */
+});
+
+/* ===== 天花板、燈具與空調 ===== */
 safe('ceiling',()=>{
   const cm=new SM({map:rep(TX.ceil,LW/.6,12/.6),bumpMap:rep(TX.ceilB,LW/.6,12/.6),bumpScale:.6,roughness:.95,envMapIntensity:.25});
   const ceil=new THREE.Mesh(new THREE.PlaneGeometry(LW,12),cm);ceil.rotation.x=Math.PI/2;ceil.position.set(CX,WALLH-.02,.5);ceil.receiveShadow=true;ceil.castShadow=true;scene.add(ceil);reg(ceil);
@@ -1933,111 +1774,30 @@ safe('decor',()=>{
   box(.45,.7,.04,'#ffd23a',3,.38,1.0,scene,false).rotation.x=-.1;
 });
 
-/* ===== 戶外：得來速點餐區、限高門架、露天座位、多層次植栽與街區建築 ===== */
+/* ===== 戶外：點餐看板、招牌、植栽、遠景 ===== */
 safe('outdoor',()=>{
-  // 得來速限高門架（Clearance Bar 2.8m，位於點餐機東側入口）
-  const clr=new THREE.Group();clr.position.set(11.5,0,-9.3);scene.add(clr);
-  [-2.35,2.35].forEach(z=>{
-    cyl(.1,.11,3.3,BRONZE,0,1.65,z,clr,14);
-    box(.24,.14,.24,'#444',0,.07,z,clr);
-  });
-  box(.18,.18,4.9,BRONZE,0,3.25,0,clr);
-  box(.12,.34,3.4,YELP,0,2.85,0,clr);
-  [-1.3,1.3].forEach(z=>cyl(.012,.012,.25,CHROME,0,3.1,z,clr,6));
-  const clt=ctex(512,64,(g,W,H)=>{g.fillStyle=YEL;g.fillRect(0,0,W,H);g.fillStyle='#1b1b1d';g.font='900 32px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText('限高 2.8M  MAX HEIGHT',W/2,H/2+2)});
-  panel(3.3,.32,-.065,2.85,0,-Math.PI/2,clt,clr);
-  panel(3.3,.32,.065,2.85,0,Math.PI/2,clt,clr);
-
-  // 得來速雙面數位點餐看板＋防雨遮棚＋對講機柱
   const ob=new THREE.Group();ob.position.set(5.5,0,-12.4);scene.add(ob);
-  box(.14,2.6,.14,'#3a3e44',-1.4,1.3,0,ob);box(.14,2.6,.14,'#3a3e44',1.4,1.3,0,ob);
-  box(3.3,2.45,.22,'#1e2024',0,2.0,0,ob);
+  box(.14,2.6,.14,'#555',-1.4,1.3,0,ob);box(.14,2.6,.14,'#555',1.4,1.3,0,ob);
+  box(3.2,2.4,.2,'#222',0,2.0,0,ob);
   const om=ctex(1024,512,(g,W,H)=>{g.fillStyle='#141417';g.fillRect(0,0,W,H);g.fillStyle=RED;g.fillRect(0,0,W,90);emblem(g,60,45,34);g.fillStyle=YEL;g.font='900 56px '+FONT;g.textAlign='left';g.textBaseline='middle';g.fillText('得來速 點餐',120,48);
     [['經典漢堡','$60','burger'],['黃金薯條','$40','fries'],['麥克雞塊','$50','nug'],['冰涼飲料','$30','cup'],['蛋捲冰淇淋','$25','cone']].forEach((r,i)=>{const y=145+i*72;ICO[r[2]](g,70,y,1.2);g.fillStyle='#fff';g.font='800 50px '+FONT;g.textAlign='left';g.fillText(r[0],140,y);g.fillStyle=YEL;g.textAlign='right';g.fillText(r[1],W-50,y)})});
-  panel(3.05,2.22,0,2.0,.115,0,om,ob);
-  // 對講機與訂單確認螢幕
-  box(.42,1.15,.32,'#2c3036',-2.2,.58,.45,ob);
-  const ocs=ctex(128,128,(g,W,H)=>{g.fillStyle='#0d253f';g.fillRect(0,0,W,H);g.fillStyle=YEL;g.font='900 22px '+FONT;g.textAlign='center';g.fillText('歡迎光臨',W/2,34);g.fillStyle='#fff';g.font='800 18px '+FONT;g.fillText('請對麥克風點餐',W/2,74)});
-  panel(.3,.3,-2.2,.88,.615,0,ocs,ob);
-  box(.18,.14,.04,'#111',-2.2,.56,.615,ob);
-  box(3.6,.18,1.1,REDP,0,3.35,.2,ob);box(3.62,.05,1.12,YELP,0,3.24,.2,ob,false);
-
-  // 路邊高聳品牌主招牌（Pylon Sign）
+  panel(3.0,2.2,0,2.0,.12,0,om,ob);
+  box(.5,.7,.35,'#444',0,.7,.5,ob);box(.2,.2,.05,'#111',0,.8,.7,ob);box(3.4,.2,.9,REDP,0,3.35,.1,ob);
   const pole=new THREE.Group();pole.position.set(13,0,-6.6);scene.add(pole);
-  box(.55,8.2,.45,'#3a3e44',0,4.1,0,pole);
-  box(.75,.45,.65,'#6b6f73',0,.225,0,pole);
+  cyl(.2,.25,8,'#8a8f94',0,4,0,pole);
   const tow=ctex(256,512,(g,W,H)=>{g.fillStyle=RED;g.fillRect(0,0,W,H);g.fillStyle=YEL;rrect(g,18,18,W-36,H-36,36);g.fill();emblem(g,W/2,130,84);g.fillStyle=RED;g.font='900 74px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText('漢堡',W/2,290);g.fillText('城',W/2,370);g.fillStyle='#2a1a12';g.font='800 42px '+FONT;g.fillText('得來速',W/2,450)});
-  panel(2.6,4.2,0,8.4,.16,0,tow,pole);panel(2.6,4.2,0,8.4,-.16,Math.PI,tow,pole);box(2.74,4.34,.3,'#c8281c',0,8.4,0,pole);
-
-  // 南側人行道戶外露天傘座區（Patio Seating）＋戶外垃圾桶
-  const PATIO_T=new SM({color:'#d8d3c8',roughness:.35,metalness:.1});
-  [-4.2,-1.2,5.2].forEach((px,idx)=>{
-    const pz=7.45;
-    cyl(.44,.44,.04,PATIO_T,px,.74,pz,scene,22);
-    cyl(.04,.04,.72,BRONZE,px,.37,pz,scene,12);
-    cyl(.24,.26,.03,BRONZE,px,.015,pz,scene,18);
-    // 兩張戶外金屬椅
-    [-.62,.62].forEach(dx=>{
-      const cx=px+dx;
-      cyl(.2,.2,.03,BRONZE,cx,.44,pz,scene,16);
-      cyl(.025,.025,.43,BRONZE,cx,.22,pz,scene,8);
-      const bk=box(.34,.22,.025,BRONZE,cx+Math.sign(dx)*.18,.68,pz);bk.rotation.z=-Math.sign(dx)*.12;
-      blob(cx,pz,.55,.55);
-    });
-    // 紅黃相間遮陽傘（前兩桌撐開）
-    if(idx<2){
-      cyl(.022,.022,2.25,ALU,px,1.14,pz,scene,10);
-      const um=new THREE.Mesh(new THREE.ConeGeometry(1.18,.48,12),idx===0?REDP:YELP);
-      um.position.set(px,2.26,pz);um.castShadow=true;scene.add(um);reg(um);
-    }
-    blob(px,pz,1.2,1.2);
-  });
-  // 戶外垃圾桶（大門左側）
-  box(.54,.92,.54,'#34383e',.35,.46,7.15);box(.58,.08,.58,REDP,.35,.95,7.15);
-  box(.36,.16,.04,'#111',.35,.76,7.42,scene,false);
-
-  // 多層次自然闊葉樹與針葉樹
-  function tree(x,z,s,broad){
-    const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s);scene.add(g);
-    cyl(.16,.24,1.7,'#63432a',0,.85,0,g,8);
-    if(broad){
-      const c=['#3b7a32','#498c3e','#569b49','#336d2b'];
-      [[0,2.35,0,1.25],[-.65,2.05,.35,.95],[.68,2.1,-.3,.98],[0,2.95,.15,.92],[-.3,2.55,-.55,.85]].forEach((p,i)=>{
-        sph(p[3],c[i%4],p[0],p[1],p[2],g,.82);
-      });
-    }else{
-      const c=['#3f7d34','#4d8f3f','#38702e'];
-      for(let i=0;i<3;i++){const m=new THREE.Mesh(new THREE.ConeGeometry(1.5-i*.3,2.0,10),mat(c[i]));m.position.y=2.3+i;m.castShadow=true;g.add(m);reg(m)}
-    }
-  }
-  for(let i=0;i<16;i++)tree(-34+i*5.5+rnd(-1,1),-17-rnd(0,6),rnd(.95,1.5),i%2===0);
-  for(let i=0;i<10;i++)tree(-36+i*8+rnd(-1,1),32+rnd(0,6),rnd(1,1.5),i%2===1);
+  panel(2.6,4.2,0,8.4,.15,0,tow,pole);panel(2.6,4.2,0,8.4,-.15,Math.PI,tow,pole);box(2.7,4.3,.28,'#c8281c',0,8.4,0,pole);
+  function tree(x,z,s){const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s);scene.add(g);cyl(.18,.25,1.6,'#6b4a2f',0,.8,0,g,8);const c=['#3f7d34','#4d8f3f','#38702e'];for(let i=0;i<3;i++){const m=new THREE.Mesh(new THREE.ConeGeometry(1.5-i*.3,2.0,10),mat(c[i]));m.position.y=2.3+i;m.castShadow=true;g.add(m);reg(m)}}
+  for(let i=0;i<16;i++)tree(-34+i*5.5+rnd(-1,1),-17-rnd(0,6),rnd(.9,1.5));
+  for(let i=0;i<10;i++)tree(-36+i*8+rnd(-1,1),32+rnd(0,6),rnd(1,1.5));
   for(let x=-34;x<30;x+=1.6)box(.12,1.0,.12,'#f4f4f4',x,.5,-14.2,scene,false);
   box(66,.1,.06,'#f4f4f4',-2,.85,-14.2,scene,false);box(66,.1,.06,'#f4f4f4',-2,.5,-14.2,scene,false);
-
-  // 遠處街區建築（具立面窗格、屋頂女兒牆與一樓雨庇）
-  const winTex=ctex(256,256,(g,W,H)=>{
-    g.fillStyle='#c4b8a6';g.fillRect(0,0,W,H);
-    for(let r=0;r<4;r++)for(let c=0;c<4;c++){
-      g.fillStyle='#3b4c5e';g.fillRect(14+c*60,14+r*60,36,42);
-      g.fillStyle='#89a6bf';g.fillRect(17+c*60,17+r*60,14,36);
-      g.fillStyle='#e8e2d5';g.fillRect(12+c*60,55+r*60,40,4);
-    }
-  },[2,2]);
-  const bMat=new SM({map:winTex,roughness:.8,envMapIntensity:.3});
-  for(let i=0;i<9;i++){
-    const h=rnd(5,12),w=rnd(6.5,10.5),d=rnd(6.5,9.5),bx=-44+i*11,bz=-38-rnd(0,6);
-    box(w,h,d,bMat,bx,h/2,bz);
-    box(w+.25,.35,d+.25,'#8b867e',bx,h+.15,bz);
-  }
-  for(let i=0;i<9;i++){
-    const h=rnd(6,13),w=rnd(7,11),d=rnd(6.5,9.5),bx=-44+i*11,bz=46+rnd(0,6);
-    box(w,h,d,bMat,bx,h/2,bz);
-    box(w+.25,.35,d+.25,'#8b867e',bx,h+.15,bz);
-  }
+  const bcol=['#c9b79c','#b8c4cc','#d5c1a6','#a9b5a1'];
+  for(let i=0;i<9;i++){const h=rnd(4,11);box(rnd(6,10),h,rnd(6,9),bcol[i%4],-44+i*11,h/2,-38-rnd(0,6));}
+  for(let i=0;i<9;i++){const h=rnd(5,12);box(rnd(7,11),h,rnd(6,9),bcol[(i+1)%4],-44+i*11,h/2,46+rnd(0,6));}
   [-14,3,22].forEach(x=>{cyl(.07,.09,5.5,'#555',x,2.75,-6.9);box(1.0,.12,.3,'#444',x+.35,5.5,-6.9)});
   [-12,-3,6].forEach(x=>{cyl(.07,.09,6,'#555',x,3,13);box(1.2,.12,.3,'#444',x+.4,6,13)});
-  for(let i=-3;i<=2;i++){const bx=-9.2+i*2.6;if(bx>-15.9&&bx<-10.2)continue;sph(.45,'#4f8a3c',bx,.4,-6.4,scene,.8)}
+  for(let i=-3;i<=2;i++){const bx=-9.2+i*2.6;if(bx>-15.9&&bx<-10.2)continue;sph(.45,'#4f8a3c',bx,.4,-6.4,scene,.8)}   // 新休息室／廁所範圍內不放灌木   // i=3 會剛好落在窗口亭位置
   for(let i=-4;i<=4;i++)sph(.55,'#4f8a3c',-9.2+i*2.2,.35,8.9,scene,.7);
 });
 /* 停車場上的車 */
@@ -2048,22 +1808,14 @@ safe('parked',()=>{
 safe('office',()=>{
   const OW=paint('#dde2e6',[3,3]);
   const n0=scene.children.length;
-  // 外殼：北、南、西牆（東牆就是餐廳西牆）＋外部紅磚腰牆與女兒牆
-  const OBM=new SM({map:rep(TX.brick,4.8/.5,1.15/.5),roughness:.88});
-  const OSTU=new SM({map:rep(TX.stucco,4,2),roughness:.88});
-  const OPAR=new SM({color:'#2c3036',roughness:.45,metalness:.75});
+  // 外殼：北、南、西牆（東牆就是餐廳西牆）
   box(4.8,WALLH,.4,OW,-13.1,WALLH/2,2.0);
   box(4.8,WALLH,.4,OW,-13.1,WALLH/2,6.7);
   box(.4,WALLH,1.8,OW,-15.3,WALLH/2,2.7);box(.4,WALLH,1.5,OW,-15.3,WALLH/2,6.15);
   box(.4,1.0,1.8,OW,-15.3,.5,4.5);box(.4,.9,1.8,OW,-15.3,2.75,4.5);
-  // 外立面紅磚基座與塗料
-  vplane(4.8,1.15,OBM,-13.1,.575,6.902,0);vplane(4.8,2.05,OSTU,-13.1,2.175,6.902,0);
-  vplane(4.9,1.15,OBM,-15.502,.575,4.35,-Math.PI/2);
-  vplane(1.8,2.05,OSTU,-15.502,2.175,2.7,-Math.PI/2);vplane(1.5,2.05,OSTU,-15.502,2.175,6.15,-Math.PI/2);
   const wg=box(.02,1.3,1.8,GLASS,-15.12,1.65,4.5,scene,false);wg.castShadow=false;
   [3.6,5.4].forEach(z=>box(.08,1.4,.06,ALU,-15.12,1.65,z));box(.08,.06,1.86,ALU,-15.12,1.0,4.5);box(.08,.06,1.86,ALU,-15.12,2.3,4.5);box(.08,1.3,.04,ALU,-15.12,1.65,4.5);
-  box(5.2,.3,5.0,'#5a5f66',-13.1,3.35,4.35);
-  box(5.0,.75,.34,OPAR,-13.1,3.82,6.72);box(.34,.75,5.0,OPAR,-15.32,3.82,4.35);
+  box(5.2,.3,5.0,'#6b6f73',-13.1,3.35,4.35);
   // 地毯、天花板
   const cp=ctex(128,128,(g,W,H)=>{g.fillStyle='#5a6674';g.fillRect(0,0,W,H);dots(g,W,H,2500,2,['#667381','#4e5a67','#5f6c7a']);g.fillStyle='#4a5560';g.fillRect(0,0,W,2);g.fillRect(0,0,2,H)});
   plane2(4.4,4.3,new SM({map:rep(cp,4.4/.5,4.3/.5),roughness:.95,envMapIntensity:.15}),-12.9,4.35,.01);
@@ -2125,16 +1877,10 @@ safe('annex',()=>{
   const AXS=new SM({color:'#6b6f73',roughness:.7});
   const STALL=new SM({color:'#7fb5c9',roughness:.4,metalness:.1});
   const MIR=new SM({color:'#cfe3ee',roughness:.04,metalness:.9,envMapIntensity:1.8});
-  // 外殼：北、西牆、屋頂＋外部紅磚基座與女兒牆
-  const ABM=new SM({map:rep(TX.brick,4.8/.5,1.15/.5),roughness:.88});
-  const ASTU=new SM({map:rep(TX.stucco,4,2),roughness:.88});
-  const APAR=new SM({color:'#2c3036',roughness:.45,metalness:.75});
+  // 外殼：北、西牆、屋頂（南牆＝辦公室北牆，東牆＝廚房西牆）
   box(4.8,WALLH,.3,WC,-13.1,WALLH/2,-6.65);
   box(.4,WALLH,2.75,WC,-15.3,WALLH/2,-5.425);
   box(4.8,.3,2.75,AXS,-13.1,3.35,-5.425);
-  vplane(4.8,1.15,ABM,-13.1,.575,-6.802,Math.PI);vplane(4.8,2.05,ASTU,-13.1,2.175,-6.802,Math.PI);
-  vplane(2.9,1.15,ABM,-15.502,.575,-5.425,-Math.PI/2);vplane(2.9,2.05,ASTU,-15.502,2.175,-5.425,-Math.PI/2);
-  box(4.9,.75,.32,APAR,-13.1,3.82,-6.65);box(.32,.75,7.7,APAR,-15.32,3.82,-2.95);
   // 隔間牆（休息室／廁所），門在 z -6.05 ~ -5.15
   box(.12,WALLH,.45,WC,-12.75,WALLH/2,-6.275);box(.12,WALLH,1.1,WC,-12.75,WALLH/2,-4.6);box(.12,1.1,.9,WC,-12.75,2.65,-5.6);
   // 地板、天花板
