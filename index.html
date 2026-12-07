@@ -1919,6 +1919,11 @@ safe('annex',()=>{
   panel(.62,.2,-12.675,2.35,-5.6,Math.PI/2,ctex(256,80,(g,W,H)=>{g.fillStyle='#1d3d6b';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.font='900 40px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText('廁所 WC',W/2,H/2+2)}));
   // 廚房門上的標示（廚房側）
   panel(1.0,.28,-10.27,2.5,-4.8,Math.PI/2,ctex(256,64,(g,W,H)=>{g.fillStyle='#1d3d6b';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.font='900 32px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText('休息室・廁所',W/2,H/2+2)}));
+  // 門檻與底板：門洞（牆厚處）原本沒有地板，會露出外面的草地
+  plane2(4.8,2.75,new SM({color:'#8d8f92',roughness:.9}),-13.1,-5.425,.004);
+  box(.4,.02,1.0,ALU,-10.5,.01,-4.8,scene,false);   // 休息室門
+  box(.4,.02,1.0,ALU,-10.5,.01,-1.7,scene,false);   // 辦公室門
+  box(.12,.02,.9,ALU,-12.75,.01,-5.6,scene,false);  // 廁所門
   // 門框
   box(.4,2.1,.07,WOOD_D,-10.5,1.05,-4.265);box(.4,2.1,.07,WOOD_D,-10.5,1.05,-5.335);box(.4,.07,1.1,WOOD_D,-10.5,2.1,-4.8);
   box(.12,2.1,.06,WOOD_D,-12.75,1.05,-5.12);box(.12,2.1,.06,WOOD_D,-12.75,1.05,-6.08);box(.12,.06,1.0,WOOD_D,-12.75,2.1,-5.6);
