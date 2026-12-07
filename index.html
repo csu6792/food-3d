@@ -2039,8 +2039,61 @@ safe('annex',()=>{
   cyl(.13,.1,.33,'#2b2d33',-14.7,.17,-4.3,scene,14);                                   // 垃圾桶
 });
 
+safe('pickup',()=>{
+  // ===== 取餐區：結帳櫃檯旁（餐區側隔間牆邊），客人點完餐在這裡看號碼、取餐 =====
+  const cx=-2.6,cz=.12,w=2.2,d=.6,wz=-.16;
+  box(w,.95,d,BLKC,cx,.475,cz);
+  rbox(w+.06,.05,d+.1,.04,WHITEQ,cx,.95,cz+.03);
+  box(w,.05,.02,REDP,cx,.72,cz+d/2+.005,scene,false);box(w,.02,.02,YELP,cx,.67,cz+d/2+.005,scene,false);
+  // 保溫取餐櫃（玻璃門，內有兩層）
+  const sz=.08;
+  box(1.4,.04,.36,STEEL,cx,.995,sz);box(1.4,.04,.36,STEEL,cx,1.57,sz);
+  box(.03,.58,.36,STEEL,cx-.7,1.28,sz);box(.03,.58,.36,STEEL,cx+.7,1.28,sz);
+  box(1.34,.02,.34,STEEL_D,cx,1.29,sz);
+  const gl=box(1.4,.52,.01,GLASS,cx,1.28,sz+.18,scene,false);gl.castShadow=false;
+  box(1.2,.02,.1,new THREE.MeshBasicMaterial({color:'#ffb35a'}),cx,1.545,sz+.04,scene,false);
+  const cartonM=new SM({map:pkgTex('carton'),roughness:.7});
+  [-.5,-.2,.1].forEach(dx=>{box(.24,.1,.2,'#f2c230',cx+dx,1.065,sz);box(.246,.03,.07,REDP,cx+dx,1.065,sz)});
+  [.38,.55].forEach(dx=>{const c=cyl(.07,.046,.17,cartonM,cx+dx,1.11,sz,scene,4);c.rotation.y=Math.PI/4});
+  [-.5,-.25].forEach(dx=>box(.2,.26,.1,'#d9b878',cx+dx,1.43,sz));
+  [.1,.3,.5].forEach(dx=>cyl(.045,.035,.15,'#eef4f6',cx+dx,1.375,sz,scene,16));
+  // 檯面上的小物：餐巾紙、吸管盒、紙袋
+  box(.12,.12,.08,CHROME,cx-.95,1.01,.2);box(.14,.1,.1,REDP,cx+.95,1.0,.2);
+  for(let i=0;i<3;i++)box(.2,.3,.12,'#d9b878',cx+.82+i*0,1.12,-.02+i*0);
+  // 牆上招牌與號碼顯示
+  const sg=ctex(512,128,(g,W,H)=>{g.fillStyle=RED;g.fillRect(0,0,W,H);g.strokeStyle=YEL;g.lineWidth=8;g.strokeRect(8,8,W-16,H-16);g.fillStyle=YEL;g.font='900 76px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText('取餐區',W/2-50,H/2+2);g.fillStyle='#fff';g.font='800 30px '+FONT;g.textAlign='left';g.fillText('PICK UP',W/2+62,H/2-2)});
+  lightbox(2.0,.5,cx,2.3,wz,0,sg);
+  const nm=ctex(256,128,(g,W,H)=>{g.fillStyle='#101012';g.fillRect(0,0,W,H);g.fillStyle=RED;g.fillRect(0,0,W,40);g.fillStyle='#fff';g.font='900 26px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText('取餐號碼',W/2,21);g.fillStyle='#ff4a3a';g.font='900 66px monospace';g.fillText('A017',W/2,86)});
+  lightbox(.9,.45,cx,1.9,wz,0,nm);
+  // 地上等候墊
+  const mt=ctex(256,112,(g,W,H)=>{g.fillStyle='#2b2b2e';g.fillRect(0,0,W,H);g.strokeStyle='#b32419';g.lineWidth=7;g.strokeRect(5,5,W-10,H-10);g.fillStyle='#fff';g.font='900 36px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText('請在此取餐',W/2,H/2+2)});
+  plane2(1.8,.8,new SM({map:mt,roughness:.95}),cx,1.05,.018);
+  blob(cx,cz,w+.6,d+1.2);
+  BLK.push({x0:cx-w/2-.05,x1:cx+w/2+.05,z0:-.2,z1:cz+d/2+.08});
+});
 safe('merge',()=>{mergeStatic()});
 STAT=false;
+
+/* ===== 辦公室的門：要推開才進得去（從哪邊推就往另一邊開），人離開後自動關上 ===== */
+const DOOR={a:0,t:0,idle:9,x:-10.5,z:-1.7};
+let doorPush=false;
+const doorG=(function(){
+  const g=new THREE.Group();g.position.set(-10.5,0,-1.25);scene.add(g);      // 鉸鏈在南側門框
+  box(.05,2.05,.86,OAKM,0,1.025,-.45,g);
+  box(.056,.22,.8,STEEL,0,.13,-.45,g);                                       // 踢腳板
+  box(.058,.3,.12,STEEL,0,1.05,-.78,g);                                      // 推板
+  [-1,1].forEach(s=>{cyl(.012,.012,.14,CHROME,s*.062,.98,-.78,g,8).rotation.x=Math.PI/2});
+  return g;
+})();
+function doorBlock(x,z){return Math.abs(DOOR.a)<.9&&x>-10.65&&x<-10.35&&z>-2.07&&z<-1.33}
+function updateDoor(dt){
+  const near=Math.hypot(pl.x-DOOR.x,pl.z-DOOR.z)<1.5;
+  DOOR.idle=near?0:DOOR.idle+dt;
+  if(DOOR.t!==0&&DOOR.idle>1){DOOR.t=0;SFX.drop()}
+  DOOR.a+=(DOOR.t-DOOR.a)*Math.min(1,dt*5);
+  if(Math.abs(DOOR.t-DOOR.a)<.01)DOOR.a=DOOR.t;
+  doorG.rotation.y=DOOR.a;
+}
 
 const carMesh={};
 function updateCars(dt){
@@ -2774,9 +2827,9 @@ function moveLocal(dt){
     if(d<.1){PATH.shift();if(!PATH.length){PATH=null;if(PACT){PACT=false;const tg=PTGT;setTimeout(()=>{if(tg)near=tg;doAct('E')},0)}}}
     else{const st=Math.min(sp,d);mx=dx/d*st;mz=dz/d*st;
       let ty=Math.atan2(-mx,-mz),dy=ty-LK.yaw;while(dy>Math.PI)dy-=2*Math.PI;while(dy<-Math.PI)dy+=2*Math.PI;LK.yaw+=dy*Math.min(1,dt*6);LK.pitch+=(-.12-LK.pitch)*Math.min(1,dt*3)}}
-  const ox=pl.x,oz=pl.z;
+  const ox=pl.x,oz=pl.z;doorPush=false;
   if(mx||mz){tryMove(mx,0);tryMove(0,mz);
-    if(PATH&&Math.hypot(pl.x-ox,pl.z-oz)<Math.hypot(mx,mz)*.3&&++stuck>10){PATH=null;PACT=false}}
+    if(PATH&&Math.hypot(pl.x-ox,pl.z-oz)<Math.hypot(mx,mz)*.3&&(doorPush?(stuck=0):++stuck)>10){PATH=null;PACT=false}}
   pl.a=LK.yaw+Math.PI;
   if(!PATH)mk.visible=false;
   // 依「距離＋面向」挑出要操作的設備
@@ -2790,7 +2843,12 @@ function moveLocal(dt){
   near=best;
   return Math.hypot(pl.x-ox,pl.z-oz)/Math.max(dt,.001)>.8;
 }
-function tryMove(dx,dz){const nx=pl.x+dx,nz=pl.z+dz;if(!hit(nx,nz)){pl.x=nx;pl.z=nz}}
+function tryMove(dx,dz){
+  const nx=pl.x+dx,nz=pl.z+dz;
+  if(hit(nx,nz))return;
+  if(doorBlock(nx,nz)){doorPush=true;if(Math.abs(DOOR.t)<.1){DOOR.t=pl.x>DOOR.x?1.55:-1.55;SFX.drop()}return}   // 撞到關著的門＝推門
+  pl.x=nx;pl.z=nz;
+}
 addEventListener('keydown',e=>{
   if(e.target.tagName==='INPUT')return;
   if(e.key==='['||e.key===']')cycleExpo(e.key===']'?1:-1);
@@ -2809,7 +2867,7 @@ function frame(ts){
   const dt=Math.min(.05,(ts-lt)/1000||.016);lt=ts;
   try{
     dayAcc+=dt;if(dayAcc>20){dayAcc=0;dayLight()}
-    updateWin(dt);
+    updateWin(dt);updateDoor(dt);
     renderer.clear();
     if(mode==='play'){
       const mv=moveLocal(dt);updateAvatars(dt);updateCars(dt);updateStations();updateFP();camUpdate(dt,mv);
