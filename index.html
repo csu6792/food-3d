@@ -118,8 +118,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b0f0a;color:#fff;fon
   <div class="msg" id="mmsg"></div>
   <div class="card how"><h3>上班須知</h3>
     <b>窗口</b>：把餐點交給車上的客人。<b>漢堡薯條</b>：<b>做漢堡</b>要先從<b>冷凍庫</b>拿冷凍肉排放進<b>自動煎肉機</b>（抽屜可放 8 片，要等它煎熟），再到北側檯面拿<b>漢堡盒</b>放上中島的<b>組裝檯</b>，依序放<b>麵包→肉排→生菜→沙拉醬→麵包</b>，最後再按 E <b>合上漢堡盒</b>才能出餐。<b>炸物</b>：油炸鍋（薯條、雞塊要先從<b>冷凍庫</b>拿，放進油鍋，炸好嗶嗶響就取出放到<b>濾油網</b>，再用<b>薯條盒／雞塊袋</b>裝起來，沒取出會焦掉）。<b>飲料甜點</b>：飲料機、冰淇淋機、玉米湯鍋。<b>機動</b>：哪裡缺人去哪裡。<br>
-    <b>移動</b>：WASD / 方向鍵（手機用左下搖桿）。<b>E</b>：操作 / 放入 / 取出。<b>F</b>：在傳遞檯補拿餐點，其他地方則丟掉手上的東西。<br>
-    手上最多拿 3 樣。廚房做好的餐點可以放到中間的傳遞檯，讓窗口同事拿取。油炸太久會燒焦！<br>
+    <b>移動</b>：WASD / 方向鍵（手機用左下搖桿）。<b>E</b>：操作 / 放入 / 取出。<b>F</b>：在完成區補拿餐點，其他地方則丟掉手上的東西。<br>
+    手上最多拿 3 樣。廚房做好的餐點可以放到中間的完成區，讓窗口同事拿取。油炸太久會燒焦！<br>
     1 到 4 人連線，不滿人時其他位置自己跑。前櫃檯目前休息。<br><b>辦公室</b>：從廚房西牆的門走進辦公室，用電腦<b>開始營業／關閉營業</b>並<b>採購食材</b>。沒有倒數計時，營業到你關店為止；每道餐點都會消耗庫存，缺料就做不出來。
   </div>
 </div></div>
@@ -176,7 +176,7 @@ const ING={bun:{n:'麵包',p:3},patty:{n:'冷凍肉排',p:12},lettuce:{n:'生菜
 const REC={drink:{syrup:1},icecream:{icemix:1},soup:{corn:1}};
 const STN={
   // 自動煎肉機：抽屜式 8 格，冷凍肉排要時間煎熟；burn:0＝機器自動保溫不會烤焦（想要會焦就改成秒數，例如 30）
-  grill:{n:'自動煎肉機',it:'pt',ns:8,cook:10,burn:0,x:1.05,z:-3.9,sx:1.05,sz:-3.3,nth:1},
+  grill:{n:'自動煎肉機',it:'pt',ns:8,cook:10,burn:0,x:1.2,z:-2.2,sx:1.2,sz:-1.1},
   boxB:{n:'漢堡盒',x:1.7,z:-3.9,sx:1.7,sz:-3.3,nth:1},
   bunS:{n:'麵包',x:2.3,z:-3.9,sx:2.3,sz:-3.3,nth:1},
   lett:{n:'生菜',x:2.9,z:-3.9,sx:2.9,sz:-3.3,nth:1},
@@ -193,8 +193,8 @@ const STN={
   boxF:{n:'薯條盒',x:4.75,z:-3.9,sx:4.75,sz:-3.3,nth:1},
   frzF:{n:'冷凍薯條',x:5.45,z:-3.9,sx:5.45,sz:-3.3,nth:1},
   frzN:{n:'冷凍雞塊',x:6.2,z:-3.9,sx:6.2,sz:-3.3,nth:1},
-  window:{n:'得來速窗口',x:-1,z:-3.9,sx:-1,sz:-3.3,nth:1},
-  shelf:{n:'傳遞檯',x:-1,z:-2.2,sx:-1,sz:-1.05},
+  window:{n:'得來速窗口',x:-1,z:-6.9,sx:-1,sz:-6.4},   // 窗口亭凸出到牆外，人要走進去
+  shelf:{n:'完成區',x:-2,z:-2.2,sx:-2,sz:-1.05},
   pc:{n:'辦公室電腦',x:-12.9,z:-2.95}   // 辦公室在廚房西側（門開在廚房西牆）
 };
 // 漢堡疊法：麵包 → 肉 → 生菜 → 沙拉醬 → 麵包（代號同手上物品）
@@ -459,7 +459,7 @@ function needList(){
 function shelfPut(pid,H){
   let cnt=Object.values(G.sh).reduce((a,b)=>a+b,0),mv=0;
   for(let i=0;i<H.length&&cnt<12;){if(ITEMS[H[i]]){G.sh[H[i]]++;H.splice(i,1);cnt++;mv++}else i++}
-  ev(pid,mv?'放上傳遞檯':(cnt>=12?'傳遞檯滿了':'這個還沒做完，不能放傳遞檯'),mv?'info':'bad',mv?'drop':'bad');
+  ev(pid,mv?'放上完成區':(cnt>=12?'完成區滿了':'這個還沒做完，不能放完成區'),mv?'info':'bad',mv?'drop':'bad');
 }
 function shelfTake(pid,H){
   let got=0;
@@ -468,7 +468,7 @@ function shelfTake(pid,H){
     const k=IKEYS.slice().sort((a,b)=>G.sh[b]-G.sh[a])[0];
     if(G.sh[k]<=0)break;G.sh[k]--;H.push(k);got++;
   }
-  ev(pid,got?null:'傳遞檯是空的',got?null:'info',got?'pick':'bad');
+  ev(pid,got?null:'完成區是空的',got?null:'info',got?'pick':'bad');
 }
 function deliver(pid,H){
   const c=liveCars()[0];
@@ -1009,10 +1009,10 @@ function makeCar(k,v){
 const LW=17.6,CX=-1.5;
 /* ===== 碰撞 ===== */
 const OZ=-5.85;   // 辦公室相對原設計座標的 z 位移（門開在廚房西牆 z=-1.7）
-const BLK=[{x0:-2.6,x1:.6,z0:-2.75,z1:-1.65},{x0:1.7,x1:6.05,z0:-2.75,z1:-1.65},{x0:-10.3,x1:-9.1,z0:-3.9,z1:-3.0},{x0:-10.3,x1:-9.1,z0:4.5,z1:5.5}];
+const BLK=[{x0:-3.6,x1:-.4,z0:-2.75,z1:-1.65},{x0:.7,x1:6.05,z0:-2.75,z1:-1.65},{x0:-10.3,x1:-9.1,z0:-3.9,z1:-3.0},{x0:-10.3,x1:-9.1,z0:4.5,z1:5.5}];
 function hit(x,z){
-  const inA=x>=-9.95&&x<=7.05&&z>=-3.85&&z<=6.3,inB=x>=-11.1&&x<=-9.9&&z>=-2.07&&z<=-1.33,inC=x>=-14.8&&x<=-11.0&&z>=-3.35&&z<=0.35;
-  if(!(inA||inB||inC))return true;
+  const inA=x>=-9.95&&x<=7.05&&z>=-3.85&&z<=6.3,inB=x>=-11.1&&x<=-9.9&&z>=-2.07&&z<=-1.33,inC=x>=-14.8&&x<=-11.0&&z>=-3.35&&z<=0.35,inD=x>=-1.7&&x<=-.3&&z>=-6.45&&z<=-3.8;
+  if(!(inA||inB||inC||inD))return true;
   const r=.3;
   return BLK.some(b=>x>b.x0-r&&x<b.x1+r&&z>b.z0-r&&z<b.z1+r);
 }
@@ -1113,7 +1113,7 @@ safe('ground',()=>{
 /* ===== 建築外殼 ===== */
 safe('walls',()=>{
   const wallN=(x0,x1,y0,y1)=>box(x1-x0,y1-y0,.45,WC,(x0+x1)/2,(y0+y1)/2,-5.725);
-  wallN(-10.7,-2.2,0,WALLH);wallN(.2,7.7,0,WALLH);wallN(-2.2,.2,2.3,WALLH);wallN(-2.2,.2,0,1.1);
+  wallN(-10.7,-2.0,0,WALLH);wallN(0,7.7,0,WALLH);wallN(-2.0,0,2.3,WALLH);   // 中間 2 公尺寬是通往窗口亭的出入口
   box(.4,WALLH,3.35,WC,-10.5,WALLH/2,-3.825);box(.4,WALLH,8.15,WC,-10.5,WALLH/2,2.825);box(.4,1.1,.9,WC,-10.5,2.65,-1.7);   // 西牆（廚房側開門通往辦公室）
   box(.4,WALLH,12.4,WC,7.5,WALLH/2,.7);            // 東牆
   box(18.4,.3,.4,WC,CX,3.05,6.7);box(18.4,.12,.4,WC,CX,.06,6.7);   // 南牆上下緣（中間是玻璃）
@@ -1121,10 +1121,12 @@ safe('walls',()=>{
   box(19.6,.3,13.6,'#6b6f73',CX,3.35,.9);
   // 北牆外側：磚牆
   const bm=new SM({map:rep(TX.brick,18.4/.5,1.1/.5),roughness:.9,envMapIntensity:.2});
-  vplane(18.4,1.1,bm,CX,.55,-5.951,Math.PI);
+  const bw=(w,h,m,y)=>{vplane(8.7,h,m,-6.35,y,-5.951,Math.PI);vplane(7.7,h,m,3.85,y,-5.951,Math.PI)};
+  bw(0,1.1,bm,.55);
   const bm2=new SM({map:rep(TX.brick,18.4/.5,1.0/.5),roughness:.9,envMapIntensity:.2});
-  vplane(18.4,1.0,bm2,CX,2.1,-5.951,Math.PI);
-  vplane(18.4,.9,paint('#d9cfbb'),CX,2.85,-5.951,Math.PI);
+  bw(0,1.0,bm2,2.1);
+  const pt2=paint('#d9cfbb');bw(0,.9,pt2,2.85);
+  vplane(2.0,.5,pt2,-1,2.95,-5.951,Math.PI);   // 窗口亭屋頂上方的牆面
   // 外牆飾帶與遮雨棚
   box(18.8,.5,.5,REDP,CX,WALLH+.18,-5.85);box(18.8,.1,.52,YELP,CX,WALLH-.1,-5.85,scene,false);
   box(5.4,.14,2.2,REDP,-1,3.3,-7.0);box(5.4,.1,2.2,YELP,-1,3.2,-7.0,scene,false);
@@ -1213,37 +1215,49 @@ safe('ceiling',()=>{
 
 /* ===== 廚房 ===== */
 safe('counter',()=>{
-  box(18.0,.1,1.3,BLACK,CX,.05,-4.85);
-  box(18.0,.84,1.4,STEEL,CX,.52,-4.8);
-  box(18.0,.05,1.46,STEEL,CX,.965,-4.8);
-  const cm=new SM({map:rep(TX.cab,15,1),roughness:.4,metalness:.8,envMapIntensity:1});
-  vplane(18.0,.8,cm,CX,.52,-4.098,0);
+  // 北側檯面：在得來速窗口處斷開，留一條走道通往凸出的窗口亭
+  const seg=(x0,x1)=>{
+    const w=x1-x0,cx=(x0+x1)/2;
+    box(w,.1,1.3,BLACK,cx,.05,-4.85);
+    box(w,.84,1.4,STEEL,cx,.52,-4.8);
+    box(w,.05,1.46,STEEL,cx,.965,-4.8);
+    vplane(w,.8,new SM({map:rep(TX.cab,w/1.2,1),roughness:.4,metalness:.8,envMapIntensity:1}),cx,.52,-4.098,0);
+  };
+  seg(-10.5,-2.0);seg(0,7.5);
   blob(CX,-3.9,18,.9);
-  // 窗口檯：POS、紙袋、托盤
-  box(.5,.04,.4,BLACK,-2.0,1.0,-5.0);const sc=box(.46,.3,.04,BLACK,-2.0,1.16,-5.12);sc.rotation.x=-.3;
-  box(.4,.22,.04,new THREE.MeshBasicMaterial({color:'#3b6fa8'}),-2.0,1.17,-5.095,scene,false).rotation.x=-.3;
-  for(let i=0;i<3;i++)box(.3,.38,.2,'#c9a36b',-0.2+i*.28,1.19,-5.1);
-  box(1.5,.02,.5,REDP,-1,1.0,-4.5,scene,false);
-  // 得來速窗口框與滑動玻璃
-  box(2.7,.1,.22,ALU,-1,1.1,-5.58);box(2.7,.08,.22,ALU,-1,2.32,-5.58);
-  box(.1,1.3,.22,ALU,-2.25,1.7,-5.58);box(.1,1.3,.22,ALU,.25,1.7,-5.58);box(.06,1.2,.2,ALU,-1,1.7,-5.58);
-  const wg=box(1.2,1.2,.025,GLASS2,-1.6,1.7,-5.56,scene,false);wg.castShadow=false;
-  const wg2=box(1.2,1.2,.025,GLASS2,-.4,1.7,-5.62,scene,false);wg2.castShadow=false;
-  box(2.9,.06,.5,ALU,-1,1.07,-6.1);
+  // POS、紙袋
+  box(.5,.04,.4,BLACK,-2.5,1.0,-5.0);const sc=box(.46,.3,.04,BLACK,-2.5,1.16,-5.12);sc.rotation.x=-.3;
+  box(.4,.22,.04,new THREE.MeshBasicMaterial({color:'#3b6fa8'}),-2.5,1.17,-5.095,scene,false).rotation.x=-.3;
+  for(let i=0;i<3;i++)box(.3,.38,.2,'#c9a36b',.35+i*.28,1.19,-5.1);
+
+  // ===== 凸出牆外的得來速窗口亭（走進去，從窗口把餐點遞給車上的客人）=====
+  const zf=-6.95;
+  box(.1,2.7,1.1,WC,-2.05,1.35,-6.5);box(.1,2.7,1.1,WC,.05,1.35,-6.5);        // 兩側牆
+  box(2.2,1.05,.1,WC,-1,.525,zf);box(2.2,.4,.1,WC,-1,2.5,zf);                   // 窗下、窗上
+  box(.3,1.25,.1,WC,-1.95,1.675,zf);box(.3,1.25,.1,WC,-.05,1.675,zf);          // 窗兩側
+  box(2.3,.14,1.25,'#6b6f73',-1,2.77,-6.45);                                    // 亭頂
+  box(2.34,.2,.06,REDP,-1,2.9,-7.05);box(2.34,.04,.07,YELP,-1,2.78,-7.05,scene,false);
+  box(1.7,.06,.14,ALU,-1,1.08,zf);box(1.7,.06,.14,ALU,-1,2.27,zf);
+  box(.06,1.25,.14,ALU,-1.8,1.675,zf);box(.06,1.25,.14,ALU,-.2,1.675,zf);
+  box(1.8,.05,.3,STEEL,-1,1.075,-6.75);                                         // 窗內檯面
+  box(1.9,.05,.3,ALU,-1,1.075,-7.15);                                           // 窗外窗台
+  plane2(2.0,1.05,new SM({map:rep(TX.kit,1.7,.9),roughness:.45}),-1,-6.475,.02);
+  box(1.0,.02,.4,LED,-1,2.69,-6.4,scene,false);
+  const bl=new THREE.PointLight(LC('#fff0d8'),.55,4,2);bl.position.set(-1,2.45,-6.3);scene.add(bl);
 });
 safe('island',()=>{
   // 中島廚房：組裝檯＋油炸鍋放在走道中間（不靠牆），上方集氣罩
-  const cx=3.875,cz=-2.2,w=4.35,d=1.1;
+  const cx=3.375,cz=-2.2,w=5.35,d=1.1;   // 中島：x 0.7 ~ 6.05（西端是煎肉機，接著組裝檯、濾油網、油炸鍋）
   box(w,.1,d-.1,BLACK,cx,.05,cz);
   box(w,.84,d,STEEL,cx,.52,cz);
   box(w+.04,.05,d+.06,STEEL,cx,.965,cz);
   const cm=new SM({map:rep(TX.cab,w/1.2,1),roughness:.4,metalness:.8,envMapIntensity:1});
   vplane(w,.8,cm,cx,.52,cz+d/2+.002,0);vplane(w,.8,cm,cx,.52,cz-d/2-.002,Math.PI);
   blob(cx,cz,w+.6,d+1.6);
-  box(4.9,.55,1.6,STEEL,cx,2.5,cz);box(4.9,.04,1.6,STEEL_D,cx,2.2,cz);
-  for(let i=0;i<9;i++)box(.5,.03,1.4,'#5b6166',cx-2.0+i*.5,2.17,cz,scene,false);
-  box(4.6,.03,.03,LED,cx,2.18,cz+.7,scene,false);
-  for(let i=0;i<4;i++)cyl(.012,.012,.3,CHROME,cx-1.8+i*1.2,2.05,cz+.7,scene,6);
+  box(5.9,.55,1.6,STEEL,cx,2.5,cz);box(5.9,.04,1.6,STEEL_D,cx,2.2,cz);
+  for(let i=0;i<11;i++)box(.5,.03,1.4,'#5b6166',cx-2.5+i*.5,2.17,cz,scene,false);
+  box(5.6,.03,.03,LED,cx,2.18,cz+.7,scene,false);
+  for(let i=0;i<4;i++)cyl(.012,.012,.3,CHROME,cx-2.1+i*1.4,2.05,cz+.7,scene,6);
 });
 safe('prep',()=>{
   // 北側檯面（由西往東）：雞塊袋 → 薯條盒 → 冷凍薯條 → 冷凍雞塊（濾油網在中島上）
@@ -1299,22 +1313,6 @@ safe('fryer',()=>{
   box(1.9,.2,.05,STEEL,0,.66,-.52,g);
 });
 safe('burgerLine',()=>{
-  // ===== 自動煎肉機（抽屜式，兩個抽屜各放 4 片）=====
-  const g=new THREE.Group();g.position.set(1.05,.99,-4.78);scene.add(g);
-  box(.98,.5,.58,STEEL,0,.25,0,g);
-  box(1.0,.26,.6,STEEL_D,0,.63,0,g);
-  box(1.02,.04,.62,BLACK,0,.78,0,g);
-  const pn=ctex(256,64,(c,W,H)=>{c.fillStyle='#101214';c.fillRect(0,0,W,H);c.fillStyle='#ffc72c';c.font='900 30px '+FONT;c.textAlign='center';c.textBaseline='middle';c.fillText('自動煎肉機',W/2,H/2+2)});
-  const pp=new THREE.Mesh(new THREE.PlaneGeometry(.7,.17),new THREE.MeshBasicMaterial({map:pn}));pp.position.set(0,.64,.302);g.add(pp);
-  for(let i=0;i<4;i++)sph(.012,'#44ff66',-.12+i*.08,.71,.304,g);
-  [-1,1].forEach(d=>{
-    const x=d*.235;
-    box(.43,.035,.42,GRIDDLE,x,.14,.5,g);                       // 拉出來的托盤
-    box(.02,.06,.42,STEEL,x-.215,.165,.5,g);box(.02,.06,.42,STEEL,x+.215,.165,.5,g);
-    box(.45,.18,.03,STEEL,x,.2,.69,g);                          // 抽屜面板
-    const h=cyl(.012,.012,.3,CHROME,x,.22,.72,g,8);h.rotation.z=Math.PI/2;
-    for(let k=-2;k<=2;k++)box(.004,.004,.38,'#34363b',x+k*.07,.16,.5,g,false);
-  });
   // ===== 食材檯（只佔北側檯面一小段，中島留給組裝）=====
   const z0=-4.65;
   // 漢堡盒：一疊黃色紙盒
@@ -1336,6 +1334,25 @@ safe('burgerLine',()=>{
     cyl(.067,.067,.07,'#e0a800',x,1.11,z,scene,16);
     cyl(.068,.068,.035,REDP,x,1.205,z,scene,16);
   });
+});
+safe('pattyMachine',()=>{
+  // ===== 自動煎肉機：中島上、組裝檯旁邊（抽屜朝南，兩個抽屜各放 4 片）=====
+  const g=new THREE.Group();g.position.set(1.2,.99,-2.45);scene.add(g);
+  box(.98,.5,.58,STEEL,0,.25,0,g);
+  box(1.0,.26,.6,STEEL_D,0,.63,0,g);
+  box(1.02,.04,.62,BLACK,0,.78,0,g);
+  const pn=ctex(256,64,(c,W,H)=>{c.fillStyle='#101214';c.fillRect(0,0,W,H);c.fillStyle='#ffc72c';c.font='900 30px '+FONT;c.textAlign='center';c.textBaseline='middle';c.fillText('自動煎肉機',W/2,H/2+2)});
+  const pp=new THREE.Mesh(new THREE.PlaneGeometry(.7,.17),new THREE.MeshBasicMaterial({map:pn}));pp.position.set(0,.64,.302);g.add(pp);
+  for(let i=0;i<4;i++)sph(.012,'#44ff66',-.12+i*.08,.71,.304,g);
+  [-1,1].forEach(d=>{
+    const x=d*.235;
+    box(.43,.035,.42,GRIDDLE,x,.14,.5,g);
+    box(.02,.06,.42,STEEL,x-.215,.165,.5,g);box(.02,.06,.42,STEEL,x+.215,.165,.5,g);
+    box(.45,.18,.03,STEEL,x,.2,.69,g);
+    const h=cyl(.012,.012,.3,CHROME,x,.22,.72,g,8);h.rotation.z=Math.PI/2;
+    for(let k=-2;k<=2;k++)box(.004,.004,.38,'#34363b',x+k*.07,.16,.5,g,false);
+  });
+  blob(1.2,-2.2,1.3,1.5);
 });
 safe('drain',()=>{
   // 濾油網：中島上、油炸鍋左側
@@ -1372,20 +1389,36 @@ safe('soup',()=>{
   blob(-4.8,-4.5,1.8,1.0);
 });
 safe('pass',()=>{
-  const n0=scene.children.length;
-  box(3.2,.9,1.0,STEEL,-1,.45,-1.2);box(3.3,.06,1.1,STEEL,-1,.93,-1.2);
-  box(3.1,.04,.9,STEEL_D,-1,.2,-1.2);box(3.3,.1,.05,STEEL,-1,1.0,-1.72);
-  const cm=new SM({map:rep(TX.cab,3,1),roughness:.4,metalness:.8});vplane(3.2,.7,cm,-1,.5,-.699,0);
-  cyl(.03,.03,.9,STEEL_D,-2.5,1.4,-1.5);cyl(.03,.03,.9,STEEL_D,.5,1.4,-1.5);
-  cyl(.02,.02,3.0,CHROME,-1,1.8,-1.5,scene,8).rotation.z=Math.PI/2;
-  box(3.1,.08,.5,STEEL,-1,1.88,-1.5);
-  for(let i=0;i<8;i++)box(.18,.03,.24,'#ff9a3c',-2.3+i*.4,1.835,-1.5,scene,false);
-  const lamp=new THREE.Mesh(new THREE.BoxGeometry(3.0,.03,.4),new THREE.MeshBasicMaterial({color:'#ffb35a'}));lamp.position.set(-1,1.82,-1.5);scene.add(lamp);
-  const sl=ctex(256,64,(g,W,H)=>{g.fillStyle=YEL;g.fillRect(0,0,W,H);g.fillStyle='#2a1a12';g.font='900 38px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText('傳遞檯',W/2,H/2+2)});
-  panel(1.3,.32,-1,1.5,-.68,0,sl);
-  blob(-1,-1.2,3.8,1.6);
-  const pl=new THREE.PointLight(LC('#ffb36b'),.5,3.5,2);pl.position.set(-1,1.7,-1.3);scene.add(pl);
-  const PG=new THREE.Group();PG.position.set(0,0,-1.0);scene.children.slice(n0).forEach(c=>PG.add(c));scene.add(PG);
+  // 完成區：做好的餐點先放這裡，窗口同事來拿（中島西側、靠近窗口）
+  const cx=-2,cz=-2.2,w=3.2,d=1.1;
+  box(w,.1,d-.1,BLACK,cx,.05,cz);
+  box(w,.84,d,STEEL,cx,.52,cz);
+  box(w+.04,.05,d+.06,STEEL,cx,.965,cz);
+  const cm=new SM({map:rep(TX.cab,w/1.2,1),roughness:.4,metalness:.8,envMapIntensity:1});
+  vplane(w,.8,cm,cx,.52,cz+d/2+.002,0);vplane(w,.8,cm,cx,.52,cz-d/2-.002,Math.PI);
+  box(w+.08,.03,.03,YELP,cx,.93,cz+d/2+.035,scene,false);box(w+.08,.03,.03,REDP,cx,.9,cz+d/2+.035,scene,false);
+  // 檯面墊：每種餐點一格，標出名稱
+  const mt=ctex(1272,320,(g,W,H)=>{
+    g.fillStyle='#2b2e33';rrect(g,2,2,W-4,H-4,18);g.fill();
+    IKEYS.forEach((k,i)=>{
+      const x0=i*212+8;
+      g.strokeStyle=ITEMS[k].c;g.lineWidth=5;g.setLineDash([16,10]);rrect(g,x0,14,196,H-28,14);g.stroke();g.setLineDash([]);
+      g.fillStyle=ITEMS[k].c;rrect(g,x0+30,H-66,136,46,10);g.fill();
+      g.fillStyle='#fff';g.font='900 30px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText(ITEMS[k].n,x0+98,H-42);
+    });
+  });
+  plane2(3.18,.8,new SM({map:mt,roughness:.8}),cx,cz,.993);
+  // 保溫燈架：兩根立柱＋燈罩，每格上方一盞暖燈
+  [-3.55,-.45].forEach(x=>{cyl(.03,.03,.95,STEEL_D,x,1.47,-2.4,scene,10);box(.14,.03,.14,STEEL_D,x,.995,-2.4)});
+  box(3.3,.22,.5,STEEL,cx,1.9,-2.35);
+  box(3.34,.03,.54,REDP,cx,2.025,-2.35);
+  box(3.3,.025,.5,YELP,cx,1.79,-2.35,scene,false);
+  const lampM=new THREE.MeshBasicMaterial({color:'#ffb35a'});
+  for(let i=0;i<6;i++)box(.3,.02,.3,lampM,-3.325+i*.53,1.77,-2.35,scene,false);
+  const sl=ctex(512,96,(g,W,H)=>{g.fillStyle=RED;g.fillRect(0,0,W,H);g.strokeStyle=YEL;g.lineWidth=8;g.strokeRect(6,6,W-12,H-12);g.fillStyle=YEL;g.font='900 64px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText('完成區',W/2,H/2+4)});
+  panel(1.3,.2,cx,1.9,-2.094,0,sl);
+  blob(cx,cz,3.8,1.6);
+  const pl=new THREE.PointLight(LC('#ffb36b'),.5,3.5,2);pl.position.set(cx,1.7,-2.3);scene.add(pl);
 });
 safe('kitchen-misc',()=>{
   // 東牆：高處置物架（冰箱已移到北側檯面下方，讓中島可以繞一圈）
@@ -1787,7 +1820,7 @@ function cloneMats(g){const ms=[];g.traverse(o=>{if(o.isMesh){o.material=o.mater
 /* ===== 站點視覺 ===== */
 const SLOTPOS={
   // 煎肉機：左右兩個抽屜，各 4 片（2×2）
-  grill:i=>{const d=i<4?-1:1,j=i%4;return[1.05+d*.235+(j%2?.1:-.1),1.165,-4.78+(j<2?.37:.53)]},
+  grill:i=>{const d=i<4?-1:1,j=i%4;return[1.2+d*.235+(j%2?.1:-.1),1.165,-2.45+(j<2?.37:.53)]},
   fryer:i=>[5.0+(i-1)*.65,1.58,-2.3],
   drink:i=>[-8.6+(i-1)*.3,1.08,-4.35],
   ice:i=>[-6.8+(i?.25:-.25),1.0,-4.3],
@@ -1802,8 +1835,8 @@ for(const k in STN){
   const lab=textSprite(st.n,'#2a1a12cc','#ffc72c',1.9,.48,30);
   const c=document.createElement('canvas');c.width=256;c.height=64;const tex=new THREE.CanvasTexture(c);
   const spr=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));spr.scale.set(1.9,.48,1);spr.renderOrder=9;
-  const ly={grill:2.2,fryer:2.95,drink:3.0,ice:2.9,soup:2.0}[k];
-  spr.position.set(st.x,ly,k==='fryer'?-2.2:-4.4);scene.add(spr);
+  const ly={grill:2.05,fryer:2.95,drink:3.0,ice:2.9,soup:2.0}[k];
+  spr.position.set(st.x,ly,(k==='fryer'||k==='grill')?-2.2:-4.4);scene.add(spr);
   stViz[k]={slots,spr,ctx:c.getContext('2d'),tex,key:''};
 }
 function slotT(k,i){const t=S.st[k][i];return t<0?t:t+(performance.now()-S.at)/1000}
@@ -1860,20 +1893,40 @@ function updateStations(){
   }
   // 濾油網
   const rkk=S.rk||[];rackViz.forEach((r,i)=>{r.f.visible=rkk[i]==='f';r.n.visible=rkk[i]==='n'});
-  // 傳遞檯
+  // 完成區
   IKEYS.forEach((k,ti)=>{shelfViz[k].forEach((g,i)=>g.visible=i<(S.sh[k]||0))});
   updateAsm();
 }
 const shelfViz={};
 IKEYS.forEach((k,ti)=>{
-  shelfViz[k]=[];const bx=-2.3+ti*.53,pair=(k==='drink'||k==='nugget');
+  shelfViz[k]=[];const bx=-3.325+ti*.53,pair=(k==='drink'||k==='nugget');
   for(let i=0;i<4;i++){
     const g=itemMesh(k);
-    if(pair)g.position.set(bx+((i%2)-.5)*.22,.96,-2.2+(i>1?.24:-.04));
-    else g.position.set(bx,.96+i*(k==='fries'?.12:.14),-2.2);
+    if(pair)g.position.set(bx+((i%2)-.5)*.22,.996,-2.36+(i>1?.28:0));
+    else g.position.set(bx,.996+i*(k==='fries'?.12:.14),-2.28);
     g.visible=false;scene.add(g);shelfViz[k].push(g);
   }
 });
+
+/* ===== 得來速窗口：休息中關閉、營業中打開（兩片滑動玻璃）===== */
+const winViz=(function(){
+  const gm=new THREE.MeshStandardMaterial({color:0x9fc6dc,transparent:true,opacity:.3,roughness:.08,metalness:.1,depthWrite:false});
+  const fm=mat('#d9dde0',{metalness:.85,roughness:.32});
+  const mk=zc=>{
+    const g=new THREE.Group();g.position.set(-1,1.675,zc);
+    g.add(new THREE.Mesh(new THREE.BoxGeometry(.8,1.17,.015),gm));
+    [[.82,.04,0,.6],[.82,.04,0,-.6],[.04,1.2,.4,0],[.04,1.2,-.4,0]].forEach(a=>{const b=new THREE.Mesh(new THREE.BoxGeometry(a[0],a[1],.03),fm);b.position.set(a[2],a[3],0);g.add(b)});
+    scene.add(g);return g;
+  };
+  return{L:mk(-6.92),R:mk(-6.975),t:0};
+})();
+function updateWin(dt){
+  const w=winViz,target=(S&&S.op)?1:0;
+  w.t+=(target-w.t)*Math.min(1,dt*3);
+  if(Math.abs(target-w.t)<.002)w.t=target;
+  const e=w.t*w.t*(3-2*w.t);
+  w.L.position.x=-1.4;w.R.position.x=-.6-.8*e;
+}
 
 /* ===== 漢堡組裝檯：漢堡盒與一層一層疊上去的食材 ===== */
 const asmViz=[];
@@ -2112,7 +2165,8 @@ function drawSign(op){
   g.font='800 26px '+FONT;g.fillStyle=op?'#9dff9d':'#ffb3aa';g.fillText(op?'OPEN':'CLOSED',128,100);signTex.needsUpdate=true;
 }
 drawSign(0);
-(function(){const m=new THREE.Mesh(new THREE.PlaneGeometry(.6,.3),new THREE.MeshBasicMaterial({map:signTex}));m.position.set(.85,1.75,-5.48);scene.add(m)})();
+(function(){const m=new THREE.Mesh(new THREE.PlaneGeometry(.6,.3),new THREE.MeshBasicMaterial({map:signTex}));m.position.set(.85,1.75,-5.48);scene.add(m);
+  const o=new THREE.Mesh(new THREE.PlaneGeometry(.72,.36),new THREE.MeshBasicMaterial({map:signTex}));o.position.set(-1,2.5,-7.012);o.rotation.y=Math.PI;scene.add(o)})();
 let dayAcc=99;
 function dayLight(){
   const d=new Date(),h=d.getHours()+d.getMinutes()/60,f=Math.max(0,Math.sin((h-6)/12*Math.PI)),q=Math.pow(f,.6);
@@ -2122,7 +2176,7 @@ function dayLight(){
 }
 /* ===== 路徑（點地板／設備自動走過去） ===== */
 
-const GS=.3,X0=-14.7,Z0=-3.8,NX=74,NZ=34;
+const GS=.3,X0=-14.7,Z0=-6.5,NX=74,NZ=43;
 const gfree=(i,j)=>i>=0&&j>=0&&i<NX&&j<NZ&&!hit(X0+i*GS,Z0+j*GS);
 const gi=x=>Math.max(0,Math.min(NX-1,Math.round((x-X0)/GS))),gj=z=>Math.max(0,Math.min(NZ-1,Math.round((z-Z0)/GS)));
 function nearFree(i,j){if(gfree(i,j))return[i,j];let b=null,bd=1e9;for(let a=0;a<NX;a++)for(let c=0;c<NZ;c++)if(gfree(a,c)){const d=(a-i)**2+(c-j)**2;if(d<bd){bd=d;b=[a,c]}}return b}
@@ -2232,10 +2286,11 @@ function frame(ts){
   const dt=Math.min(.05,(ts-lt)/1000||.016);lt=ts;
   try{
     dayAcc+=dt;if(dayAcc>20){dayAcc=0;dayLight()}
+    updateWin(dt);
     renderer.clear();
     if(mode==='play'){
       const mv=moveLocal(dt);updateAvatars(dt);updateCars(dt);updateStations();updateFP();camUpdate(dt,mv);
-      if(near&&near!=='pc'&&S&&S.ph==='play'){const isA=near.indexOf('asm')===0;ring.visible=true;ring.position.set(STN[near].x,isA?1.0:.05,STN[near].z);const s=(1+Math.sin(ts/150)*.08)*(isA?.62:1);ring.scale.set(s,s,s)}else ring.visible=false;
+      if(near&&near!=='pc'&&S&&S.ph==='play'){const isA=near.indexOf('asm')===0||near==='grill';ring.visible=true;ring.position.set(STN[near].x,isA?1.0:.05,STN[near].z);const s=(1+Math.sin(ts/150)*.08)*(isA?(near==='grill'?.9:.62):1);ring.scale.set(s,s,s)}else ring.visible=false;
       renderer.render(scene,cam);
       renderer.clearDepth();renderer.render(fpScene,fpCam);
     }else{
@@ -2252,8 +2307,8 @@ requestAnimationFrame(frame);
 function promptFor(s){
   const H=(S.hd&&S.hd[me.id])||[],st=STN[s];
   if(s==='pc')return 'E 使用電腦（開關店・採購）';
-  if(s==='shelf'){const tot=Object.values(S.sh).reduce((a,b)=>a+b,0);return H.length?'E 放上傳遞檯　F 補拿':tot?'E 從傳遞檯取餐':'傳遞檯是空的'}
-  if(s==='window'){const c=S.cars.filter(c=>c.s!=='leave')[0];return c&&c.o&&Math.abs(c.x-SLOT[0])<.4?(H.length?'E 出餐給客人':'窗口有客人，先備餐'):'等待客人到窗口'}
+  if(s==='shelf'){const tot=Object.values(S.sh).reduce((a,b)=>a+b,0);return H.length?'E 放上完成區　F 補拿':tot?'E 從完成區取餐':'完成區是空的'}
+  if(s==='window'){const c=S.cars.filter(c=>c.s!=='leave')[0];return c&&c.o&&Math.abs(c.x-SLOT[0])<.4?(H.length?'E 出餐給客人':'窗口有客人，先備餐'):(S.op?'等待客人到窗口':'休息中，窗戶關閉（到辦公室電腦開店）')}
   if(s==='frzF'||s==='frzN'){const key=s==='frzF'?'potato':'nug';return H.length>=3?'手滿了':((S.stk&&S.stk[key])||0)<1?'缺貨！到辦公室採購':'E 拿'+ING[key].n+'（庫存 '+S.stk[key]+'）'}
   if(s==='boxF')return H.length>=3?'手滿了':'E 拿薯條盒';
   if(s==='bagN')return H.length>=3?'手滿了':'E 拿雞塊袋';
