@@ -678,6 +678,13 @@ function bub(s,at,f0,amp,dec){at|=0;if(at<0||at>=s.length)return;const sr=AC.sam
 function modal(s,at,f,amp,dec){at|=0;if(at<0||at>=s.length)return;const sr=AC.sampleRate,L=Math.min(s.length-at,Math.floor(dec*sr*6)),w=6.2831853*f/sr;for(let j=0;j<L;j++)s[at+j]+=amp*Math.exp(-j/sr/dec)*Math.sin(w*j)}
 function burst(s,at,len,amp,hpf){at|=0;if(at<0||at>=s.length)return;const sr=AC.sampleRate,L=Math.min(s.length-at,Math.floor(len*sr*5)),a=_ca(hpf,sr);let y=0;for(let j=0;j<L;j++){const w=_r()*2-1;y+=a*(w-y);s[at+j]+=amp*(w-y)*Math.exp(-j/sr/len)}}
 
+/* Schroeder 殘響：4 個梳狀濾波器並聯 + 2 個全通串接，原地混入 wet 比例 */
+function verb(s,sr,wet){
+  const n=s.length,out=new Float32Array(n);
+  [29.7,37.1,41.1,43.7].forEach((ms,i)=>{const D=(ms*sr/1000)|0,g=.8-i*.015,b=new Float32Array(n);for(let j=0;j<n;j++){b[j]=s[j]+(j>=D?g*b[j-D]:0);out[j]+=b[j]*.25}});
+  [[5,.5],[1.7,.5]].forEach(p=>{const D=(p[0]*sr/1000)|0,g=p[1],x=Float32Array.from(out);for(let j=0;j<n;j++){const xd=j>=D?x[j-D]:0,yd=j>=D?out[j-D]:0;out[j]=-g*x[j]+xd+g*yd}});
+  for(let j=0;j<n;j++)s[j]=s[j]*(1-wet*.5)+out[j]*wet;
+}
 const SB={};
 const SBGEN={
   /* 水龍頭水柱打在洗手台：寬頻紊流 + 大量小氣泡 + 偶爾較低的水池「咕」 */
@@ -754,15 +761,22 @@ const SBGEN={
     burst(s,6.95*sr,.004,.15,2000);
   }}),
   /* 木門關上：門板撞門框的低頻悶響 + 木板共振 + 鎖舌「喀」入扣板「搭」+ 五金輕微震動（每次略有不同） */
-  doorC:()=>dspBuf({sec:1.5,gen:(s,sr)=>{
-    const dv=.94+_r()*.12;
-    let ph=0;for(let j=0;j<.25*sr;j++){const t=j/sr;ph+=6.2831853*(52+48*Math.exp(-t/.035))/sr;s[j]+=.85*Math.exp(-t/.07)*Math.sin(ph)}
-    const l=_ca(650,sr);let y=0;for(let j=0;j<.12*sr;j++){y+=l*((_r()*2-1)-y);s[j]+=.55*y*Math.exp(-j/sr/.025)}
-    [[158,.34,.2],[231,.3,.15],[347,.24,.11],[489,.17,.085],[672,.11,.06],[921,.07,.045]].forEach(a=>modal(s,0,a[0]*dv,a[1],a[2]));
-    modal(s,0,48*dv,.35,.22);
-    const A=(.014*sr)|0;burst(s,A,.004,.5,2500);[2300,3700,5400].forEach((f,i)=>modal(s,A,f*(.97+_r()*.06),.2/(i+1)+.05,.02-i*.005));
-    const B=((.062+_r()*.01)*sr)|0;burst(s,B,.003,.3,1800);modal(s,B,1700,.15,.03);modal(s,B,2900,.1,.02);
-    for(let k=0;k<4;k++)burst(s,(.12+_r()*.3)*sr,.002,.05+_r()*.05,3000);
+  doorC:()=>dspBuf({sec:1.6,gen:(s,sr)=>{
+    // 1) 門板撞到門擋：悶的低頻「咚」（低通噪音撞擊 + 很短的低頻下滑），起音略軟，不是純正弦
+    let ph=0,y=0;const la=_ca(900,sr);
+    for(let j=0;j<.3*sr;j++){const t=j/sr,at=Math.min(1,j/(.0025*sr));
+      if(t<.12){y+=la*((_r()*2-1)-y);s[j]+=.9*at*y*Math.exp(-t/.022)}
+      ph+=6.2831853*(62+34*Math.exp(-t/.02))/sr;s[j]+=.5*at*Math.exp(-t/.085)*Math.sin(ph)}
+    // 2) 木門板/門框大量不規則共振（很多個、衰減各異，聽起來是「木頭」而不是「鐘」）
+    for(let k=0;k<18;k++){const f=_lg(105,1500),w=Math.pow(150/f,.6);modal(s,0,f,.3*w*(.5+_r()),Math.min(.2,.03+.12*Math.pow(150/f,.5)*(.6+_r()*.8)))}
+    // 3) 鎖舌：先滑過扣板的「嘶」，再彈入的「喀」，隨後門板碰扣板的「塔」
+    const A=(.004*sr)|0;burst(s,A,.012,.22,1800);
+    const C=A+((.016*sr)|0);burst(s,C,.0022,.6,2500);modal(s,C,3100,.1,.004);modal(s,C,1850,.12,.006);
+    const T=C+((.03*sr)|0);burst(s,T,.003,.28,1200);modal(s,T,880,.14,.012);
+    // 4) 五金/門框輕微震顫
+    for(let k=0;k<5;k++)burst(s,(.09+_r()*.35)*sr,.0018,(.06+_r()*.06)*(1-k*.12),2200);
+    // 5) 室內殘響，讓聲音有空間感
+    verb(s,sr,.22);
   }}),
   /* 開門：把手鎖舌縮回的「喀」+ 門扇劃過空氣的輕微風聲 */
   doorO:()=>dspBuf({sec:.7,gen:(s,sr)=>{
