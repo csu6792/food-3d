@@ -1143,7 +1143,7 @@ function mkOrder(){
   const n=Math.min(7,2+Math.floor(Math.random()*2)+Math.floor(G.openT/80)),need={};
   for(let i=0;i<n;i++){let k=wpick();if((need[k]||0)>=3)k='burger';need[k]=(need[k]||0)+1}
   let price=0;for(const k in need)price+=ITEMS[k].p*need[k];
-  const max=Math.round((70+n*10)*patMult(G.up.pat));
+  const max=Math.round((n<=3?180:300)*patMult(G.up.pat));
   return{n:need,a:Object.assign({},need),$:price,p:max,m:max,paid:false,pm:0};
 }
 function liveCars(){return G.cars.filter(c=>c.s!=='leave')}
@@ -1169,11 +1169,8 @@ function hostTick(){
     if(c.ord){c.ord.p-=dt;if(c.ord.p<=0){c.s='leave';G.L++;ev(null,'客人氣走了','bad','bad')}}
   }
   G.cars=G.cars.filter(c=>c.x>-46);
-  if(G.open)G.spawn-=dt;
-  if(G.open&&G.spawn<=0&&liveCars().length<3){
-    spawnCar();
-    G.spawn=Math.max(7,18-(lob.p.length-1)*2.2-G.openT/40)*rnd(.8,1.2);
-  }
+  // 不計時：沒有「待結帳」的車（POS 結完帳）才來下一台；車道最多 3 台
+  if(G.open&&liveCars().length<3&&!liveCars().some(c=>!c.ord||!c.ord.paid))spawnCar();
   G.snapAcc+=dt;if(G.snapAcc>=.2){G.snapAcc=0;bcSnap()}
   G.saveAcc+=dt;if(G.saveAcc>=8){G.saveAcc=0;saveProg()}
 }
