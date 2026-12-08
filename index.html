@@ -835,16 +835,16 @@ function doorOpen(d){doorSnd(d,'doorO',.6,1)}
 
 /* ===== 首頁背景音樂：把 bgm.mp3 放在 index.html 同一個資料夾。只在首頁／大廳播放，進入遊戲後自動淡出關閉，之後只剩音效 ===== */
 const BGM=new Audio('bgm.mp3');BGM.loop=true;BGM.preload='auto';BGM.volume=0;
-let bgmBad=false,bgmTry=0;BGM.addEventListener('error',()=>{bgmBad=true});
+let bgmBad=false,bgmTry=0,bgmVol=0;BGM.addEventListener('error',()=>{bgmBad=true});
 function bgmWant(){return !muted&&!bgmBad&&(mode==='menu'||mode==='lobby'||mode==='joining')}
 function bgmTick(){
   const w=bgmWant();
   if(w){
     if(BGM.paused&&performance.now()-bgmTry>800){bgmTry=performance.now();const p=BGM.play();if(p&&p.catch)p.catch(()=>{})}   // 瀏覽器要求先有互動才能播，沒成功就等下一次點擊再試
-    BGM.volume=Math.min(.5,BGM.volume+.03);
+    bgmVol=Math.min(.5,bgmVol+.03);BGM.volume=bgmVol;
   }else{
-    BGM.volume=Math.max(0,BGM.volume-.06);
-    if(BGM.volume<=0&&!BGM.paused)BGM.pause();
+    bgmVol=Math.max(0,bgmVol-.06);BGM.volume=bgmVol;   // 用自己的變數計時淡出（iOS 的 audio.volume 是唯讀，讀回來永遠是 1）
+    if(bgmVol<=0&&!BGM.paused)BGM.pause();
   }
 }
 setInterval(bgmTick,100);
@@ -1352,7 +1352,8 @@ function toast(m,k){
   clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.opacity=0,1400);
 }
 function enterPlay(){
-  mode='play';showScr('hud');
+  mode='play';showScr('hud');bgmVol=0;BGM.pause();   // 進入餐廳：背景音樂立刻停
+
   const idx=Math.max(0,lob.p.findIndex(p=>p.i===me.id));
   const SP=[[-11.6,-5.0],[-12.1,-5.4],[-12.1,-4.9],[-11.3,-5.5]][idx%4];pl.x=SP[0];pl.z=SP[1];pl.a=Math.PI/2;LK.yaw=-Math.PI/2;LK.pitch=-.04;PATH=null;
   const p=lob.p.find(p=>p.i===me.id);
