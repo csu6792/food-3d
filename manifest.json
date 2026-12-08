@@ -1,0 +1,32 @@
+{
+  "id": "./",
+  "name": "漢堡城忙翻天 BURGER TOWN RUSH",
+  "short_name": "漢堡城忙翻天",
+  "description": "1～4 人連線的漢堡店經營合作遊戲",
+  "lang": "zh-Hant",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1b0f0a",
+  "theme_color": "#1b0f0a",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

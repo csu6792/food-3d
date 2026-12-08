@@ -3,6 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1b0f0a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="漢堡城">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
 <title>漢堡城忙翻天 BURGER TOWN RUSH</title>
 <style>
 :root{--red:#d62d20;--dred:#8e1a12;--yel:#ffc72c;--dyel:#c9921a;--ink:#2a1a12;--cream:#fff3d6}
@@ -262,6 +270,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b0f0a;color:#fff;fon
 #rcpt div{display:flex;justify-content:space-between}#rcpt .ctr{display:block;text-align:center;margin-top:4px}#rcpt hr{border:0;border-top:1px dashed #888;margin:3px 0}#rcpt small{display:block;color:#666}
 #rcpt.go{animation:rc 3.4s ease both}
 @keyframes rc{0%{opacity:0;transform:translateY(70%)}12%{opacity:1;transform:translateY(0)}80%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-12px)}}
+
+#updBar{position:fixed;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;display:none;align-items:center;gap:10px;max-width:calc(100% - 20px);background:#fff3d6;color:#2a1a12;border:3px solid #2a1a12;border-radius:14px;box-shadow:0 4px 0 #2a1a12;padding:8px 12px;font-size:13px;font-weight:800;touch-action:manipulation}
+#updBar.on{display:flex}
+#updBar button{font:inherit;font-weight:900;background:#ffc72c;color:#2a1a12;border:3px solid #2a1a12;border-radius:10px;padding:4px 10px;cursor:pointer;white-space:nowrap}
+#updBar .x{background:#fff;padding:4px 8px}
 </style>
 </head>
 <body>
@@ -323,6 +336,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b0f0a;color:#fff;fon
       <p>「結束今日」不會清空：現金、庫存、升級與天數由房主保留，下次進房會接著玩。</p>
     </div></div></div></div>
   </div>
+  <div id="verTag" style="text-align:center;font-size:11px;opacity:.55;margin:6px 0 2px;letter-spacing:1px">v1.0</div>
 </div></div>
 
 <div id="lobby" class="scr"><div class="wrap">
@@ -3972,6 +3986,63 @@ function posRender(){
   if(now()>posMsgUntil)$('posMsg').textContent=!sel?'等待客人點餐…':sel.o.paid?'已結帳，餐點已送到廚房':'核對餐點後按「結帳」';
 }
 setInterval(()=>{if(posOpen&&mode!=='play')closePOS();posRender()},250);
+</script>
+<div id="updBar"><span id="updTxt">有新版本可用</span><button id="updGo" type="button">立即更新</button><button class="x" id="updX" type="button" aria-label="稍後">✕</button></div>
+<script>
+/* ===== PWA：註冊 Service Worker + 自動更新 ===== */
+(function(){
+  if(!('serviceWorker' in navigator))return;
+  const $=id=>document.getElementById(id);
+  const inMenu=()=>{try{return mode==='menu'}catch(e){return true}};   // 不在房間 / 不在遊戲中
+  let reg=null,waiting=null,reloading=false,hadController=!!navigator.serviceWorker.controller;
+
+  function showVersion(){
+    const w=navigator.serviceWorker.controller;if(!w)return;
+    const ch=new MessageChannel();
+    ch.port1.onmessage=e=>{const t=$('verTag');if(t&&e.data&&e.data.version)t.textContent='v'+e.data.version};
+    w.postMessage('GET_VERSION',[ch.port2]);
+  }
+  function apply(){if(waiting)waiting.postMessage('SKIP_WAITING')}
+  function offer(sw){
+    waiting=sw;
+    if(inMenu()){apply();return}                       // 在主選單：直接自動更新
+    $('updTxt').textContent='新版本已就緒（回到主選單會自動更新）';
+    $('updBar').classList.add('on');                   // 遊戲中：不打斷，讓玩家決定
+  }
+  function track(sw){
+    sw.addEventListener('statechange',()=>{
+      if(sw.state==='installed'&&navigator.serviceWorker.controller)offer(sw);
+    });
+  }
+
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{
+    if(!hadController){hadController=true;showVersion();return}   // 第一次安裝：不需重載
+    if(reloading)return;reloading=true;location.reload();
+  });
+
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{
+      reg=r;
+      if(r.waiting&&navigator.serviceWorker.controller)offer(r.waiting);
+      if(r.installing)track(r.installing);
+      r.addEventListener('updatefound',()=>r.installing&&track(r.installing));
+      showVersion();
+      const chk=()=>r.update().catch(()=>{});
+      setInterval(chk,30*60*1000);                              // 每 30 分鐘檢查
+      document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});
+      window.addEventListener('online',chk);
+    }).catch(err=>console.log('SW register fail',err));
+  });
+
+  // 玩家回到主選單時，若有待命的新版就自動套用
+  setInterval(()=>{if(waiting&&inMenu()){$('updBar').classList.remove('on');apply()}},1500);
+
+  $('updGo').onclick=()=>{
+    if(!inMenu()&&!confirm('立即更新會中斷目前的遊戲，確定嗎？'))return;
+    apply();
+  };
+  $('updX').onclick=()=>$('updBar').classList.remove('on');
+})();
 </script>
 </body>
 </html>
