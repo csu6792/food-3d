@@ -626,7 +626,7 @@ function sizz(v){
   }catch(e){}
 }
 /* 機台「嗶嗶嗶」：壓電蜂鳴片 ~2.7kHz，開關瞬間起落(無漸弱)，三短聲，帶一點諧波與塑膠殼共鳴 */
-function mbeep(v){
+function mbeep(v,n){n=n||3;
   if(muted)return;
   try{
     ac();const t0=AC.currentTime,vv=v==null?1:v;
@@ -634,7 +634,7 @@ function mbeep(v){
     out.gain.value=.055*vv;bp.type='bandpass';bp.frequency.value=2750;bp.Q.value=3.2;
     body.type='peaking';body.frequency.value=1500;body.gain.value=-4;
     bp.connect(body);body.connect(out);out.connect(AC.destination);
-    for(let i=0;i<3;i++){
+    for(let i=0;i<n;i++){
       const s=t0+i*.17,e=s+.1;
       [[2730,1],[5460,.18]].forEach(a=>{
         const o=AC.createOscillator(),g=AC.createGain();
@@ -832,6 +832,23 @@ function doorSnd(d,k,v,r){
 }
 function doorClose(d){doorSnd(d,'doorC',.75,1)}
 function doorOpen(d){doorSnd(d,'doorO',.6,1)}
+
+/* ===== 首頁背景音樂：把 bgm.mp3 放在 index.html 同一個資料夾。只在首頁／大廳播放，進入遊戲後自動淡出關閉，之後只剩音效 ===== */
+const BGM=new Audio('bgm.mp3');BGM.loop=true;BGM.preload='auto';BGM.volume=0;
+let bgmBad=false,bgmTry=0;BGM.addEventListener('error',()=>{bgmBad=true});
+function bgmWant(){return !muted&&!bgmBad&&(mode==='menu'||mode==='lobby'||mode==='joining')}
+function bgmTick(){
+  const w=bgmWant();
+  if(w){
+    if(BGM.paused&&performance.now()-bgmTry>800){bgmTry=performance.now();const p=BGM.play();if(p&&p.catch)p.catch(()=>{})}   // 瀏覽器要求先有互動才能播，沒成功就等下一次點擊再試
+    BGM.volume=Math.min(.5,BGM.volume+.03);
+  }else{
+    BGM.volume=Math.max(0,BGM.volume-.06);
+    if(BGM.volume<=0&&!BGM.paused)BGM.pause();
+  }
+}
+setInterval(bgmTick,100);
+['pointerdown','keydown','touchstart'].forEach(e=>addEventListener(e,()=>{bgmTry=0;bgmTick()},{passive:true}));
 /* ===== MQTT 3.1.1 over WebSocket ===== */
 const enc=new TextEncoder(),dec=new TextDecoder();
 const sb=s=>{const b=enc.encode(s);return[b.length>>8,b.length&255,...b]};
@@ -1322,7 +1339,7 @@ function applySnap(o){
       const near=Math.hypot(STN[k].x-pl.x,STN[k].z-pl.z)<6;
       o.st[k].forEach((t,i)=>{
         const a=stState(k,prev.st[k]?prev.st[k][i]:-1),b=stState(k,t);
-        if(near&&a===1&&b===2)SFX.done();
+        if(near&&a===1&&b===2){if(k==='grill')mbeep(1,1);else SFX.done()}   // 煎肉機煮好：單聲「嗶」
         if(near&&a===2&&b===3)SFX.burn();
       });
     }
@@ -2247,18 +2264,36 @@ safe('prep',()=>{
     g.fillStyle='#1d6fb8';g.font='900 26px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText(kd==='f'?'冷凍薯條':kd==='n'?'冷凍雞塊':'冷凍肉排',W/2,78);
   });
   const frzTemp=ctex(128,48,(g,W,H)=>{g.fillStyle='#0b0c0e';g.fillRect(0,0,W,H);g.fillStyle='#ff5040';g.font='900 30px monospace';g.textAlign='center';g.textBaseline='middle';g.fillText('-18.0',W/2-8,H/2+2);g.font='900 14px monospace';g.fillText('°C',W-18,H/2-6)});
+  // 拉絲不鏽鋼門面貼圖：縱向髮絲紋 + 上下漸層 + 邊緣倒角高光
+  const frzFace=ctex(128,256,(g,W,H)=>{
+    const gr=g.createLinearGradient(0,0,W,0);gr.addColorStop(0,'#aeb4ba');gr.addColorStop(.5,'#d2d7db');gr.addColorStop(1,'#a3a9af');g.fillStyle=gr;g.fillRect(0,0,W,H);
+    for(let i=0;i<420;i++){g.fillStyle=Math.random()<.5?'rgba(255,255,255,'+(Math.random()*.16)+')':'rgba(60,70,80,'+(Math.random()*.12)+')';g.fillRect(Math.random()*W,0,1,H)}
+    const vg=g.createLinearGradient(0,0,0,H);vg.addColorStop(0,'rgba(255,255,255,.14)');vg.addColorStop(.5,'rgba(255,255,255,0)');vg.addColorStop(1,'rgba(0,0,0,.14)');g.fillStyle=vg;g.fillRect(0,0,W,H);
+    g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=3;g.strokeRect(1.5,1.5,W-3,H-3);g.strokeStyle='rgba(40,48,56,.35)';g.lineWidth=2;g.strokeRect(7,7,W-14,H-14);
+  });
+  const frzFaceM=new SM({map:frzFace,roughness:.32,metalness:.8,envMapIntensity:1.1}),LEDG=new THREE.MeshBasicMaterial({color:'#5dff8a'}),LEDB=new THREE.MeshBasicMaterial({color:'#7fd0ff'});
+  const z0=-4.1;
+  box(2.12,.13,.06,BLACK,6.155,.065,z0+.03);                                                     // 底部踢腳板
+  for(let k=0;k<16;k++)box(.012,.07,.012,'#3a3d42',5.2+k*.13,.065,z0+.062,scene,false);          // 踢腳板散熱槽
+  box(2.14,.035,.07,STEEL_D,6.155,.94,z0+.03);                                                   // 門上方金屬壓條
+  [5.825,6.57].forEach(gx=>box(.07,.8,.03,BLACK,gx,.52,z0+.02,scene,false));                      // 門與門之間的暗縫
   [['f',5.45,.66],['n',6.2,.66],['p',6.9,.58]].forEach(a=>{
-    const kd=a[0],x=a[1],w=a[2],z=-4.1;
+    const kd=a[0],x=a[1],w=a[2],z=z0;
     box(w+.03,.8,.03,BLACK,x,.52,z+.01);                         // 橡膠門封
     box(w-.02,.76,.045,STEEL,x,.52,z+.03);                       // 門板
-    box(w-.12,.62,.012,STEEL_D,x,.5,z+.056,scene,false);          // 壓花內板
-    const hx=x+w/2-.07;
-    cyl(.014,.014,.36,CHROME,hx,.5,z+.1,scene,8);                // 直立把手
-    box(.02,.02,.05,CHROME,hx,.35,z+.075);box(.02,.02,.05,CHROME,hx,.65,z+.075);
+    vplane(w-.05,.72,frzFaceM,x,.52,z+.0555,0);                   // 拉絲不鏽鋼面板
+    const hx=x+w/2-.075;
+    cyl(.016,.016,.44,CHROME,hx,.5,z+.105,scene,10);             // 直立把手
+    [.3,.7].forEach(hy=>cyl(.009,.009,.06,CHROME,hx,hy-.2,z+.075,scene,8).rotation.x=Math.PI/2);   // 把手固定腳
+    cyl(.018,.018,.03,BLACK,hx,.28,z+.105,scene,10);cyl(.018,.018,.03,BLACK,hx,.72,z+.105,scene,10);   // 把手護套
     box(.03,.08,.03,CHROME,x-w/2+.012,.24,z+.03);box(.03,.08,.03,CHROME,x-w/2+.012,.76,z+.03);   // 鉸鏈
-    for(let k=0;k<4;k++)box(w-.22,.01,.01,'#222',x-.03,.17+k*.025,z+.057,scene,false);             // 通風格柵
-    panel(.2,.075,x-.1,.83,z+.0585,0,frzTemp);
-    panel(.3,.15,x-.04,.6,z+.0585,0,frzLabel(kd));
+    for(let k=0;k<4;k++)box(w-.26,.008,.008,'#2a2c30',x-.03,.16+k*.022,z+.059,scene,false);       // 通風格柵
+    box(.23,.09,.014,BLACK,x-.09,.835,z+.063,scene,false);       // 控制面板黑框
+    panel(.2,.075,x-.09,.835,z+.0705,0,frzTemp);                  // 溫度顯示
+    const l1=new THREE.Mesh(new THREE.SphereGeometry(.007,8,6),LEDG);l1.position.set(x+.06,.855,z+.07);scene.add(l1);   // 運轉燈
+    const l2=new THREE.Mesh(new THREE.SphereGeometry(.007,8,6),LEDB);l2.position.set(x+.06,.822,z+.07);scene.add(l2);   // 冷凍燈
+    box(.022,.014,.01,CHROME,x+.095,.855,z+.066,scene,false);box(.022,.014,.01,CHROME,x+.095,.822,z+.066,scene,false);   // 調溫按鍵
+    panel(.3,.15,x-.04,.58,z+.0585,0,frzLabel(kd));
   });
   // 牆上站點名牌
   const sign=(txt,bg,x)=>panel(.56,.2,x,1.9,-5.47,0,ctex(256,80,(g,W,H)=>{g.fillStyle=bg;rrect(g,3,3,W-6,H-6,16);g.fill();g.strokeStyle='#fff';g.lineWidth=5;g.stroke();g.fillStyle='#fff';g.font='900 40px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText(txt,W/2,H/2+2)}));
