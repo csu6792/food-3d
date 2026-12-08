@@ -350,7 +350,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b0f0a;color:#fff;fon
     </div></div></div></div>
     <div class="ai"><button class="ah" type="button" aria-expanded="false"><span class="tt">操作與連線</span><i></i></button><div class="ap"><div class="pi"><div class="pt">
       <p><b>移動</b>：WASD ／方向鍵（手機用左下搖桿）。</p>
-      <p><kbd>E</kbd>：操作／放入／取出。<kbd>F</kbd>：在完成區補拿餐點。</p>
+      <p><kbd>E</kbd>：操作／放入機台／拿取。<kbd>F</kbd>：把東西放回架子或完成區。</p>
       <p>廚房與餐區各有<b>電燈開關</b>，廁所的洗手台與馬桶也可以互動。</p>
       <p>1 到 4 人連線，不滿人時其他位置自己跑；<b>機動</b>就是哪裡缺人去哪裡。前櫃檯目前休息。</p>
     </div></div></div></div>
@@ -460,8 +460,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b0f0a;color:#fff;fon
   <div id="prompt"></div>
   <div id="toast"></div>
   <div id="cross"></div><div id="joy"><i></i></div>
-  <button class="ab" id="bE"><b>E</b><small>操作</small></button><button class="ab" id="bF"><b>F</b><small>補拿</small></button>
-  <div id="tip" class="glass"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移動　<kbd>Shift</kbd> 跑<br><kbd>E</kbd> 操作（左鍵）　<kbd>F</kbd> 補拿（右鍵）<br>點一下畫面鎖定滑鼠看四周</div><button id="bright">亮度</button><button id="mute">音效 開</button>
+  <button class="ab" id="bE"><b>E</b><small>操作</small></button><button class="ab" id="bF"><b>F</b><small>放回</small></button>
+  <div id="tip" class="glass"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移動　<kbd>Shift</kbd> 跑<br><kbd>E</kbd> 操作／拿取　<kbd>F</kbd> 放回<br>點一下畫面鎖定滑鼠看四周</div><button id="bright">亮度</button><button id="mute">音效 開</button>
 </div>
 
 <div id="end" class="scr"><div class="wrap">
@@ -1182,8 +1182,8 @@ function needList(){
 }
 function shelfPut(pid,H){
   const cap=capOf('shelf',G.up);let mv=0,full=false;
-  for(let i=0;i<H.length;){
-    if(!ITEMS[H[i]]){i++;continue}
+  for(let i=H.length-1;i>=0&&!mv;i--){   // 一次放回一個
+    if(!ITEMS[H[i]])continue;
     const ei=G.sh.slice(0,cap).indexOf(null);
     if(ei<0){full=true;break}
     G.sh[ei]=H[i];H.splice(i,1);mv++;
@@ -1191,13 +1191,20 @@ function shelfPut(pid,H){
   ev(pid,mv?'放上完成區':(full?'完成區滿了（到電腦「店面升級」可擴充）':'這個還沒做完，不能放完成區'),mv?'info':'bad',mv?'drop':'bad');
 }
 function shelfTake(pid,H){
-  let got=0;
-  for(const k of needList()){if(H.length>=3)break;const i=G.sh.indexOf(k);if(i>=0){G.sh[i]=null;H.push(k);got++}}
-  while(H.length<3){
-    const i=G.sh.findIndex(x=>x);
-    if(i<0)break;H.push(G.sh[i]);G.sh[i]=null;got++;
-  }
-  ev(pid,got?null:'完成區是空的',got?null:'info',got?'pick':'bad');
+  if(H.length>=3){ev(pid,'手滿了','bad','bad');return}
+  // 一次拿一個：優先拿訂單需要、手上還沒拿夠的
+  let i=-1;const held=H.slice();
+  for(const k of needList()){const h=held.indexOf(k);if(h>=0){held.splice(h,1);continue}i=G.sh.indexOf(k);if(i>=0)break}
+  if(i<0)i=G.sh.findIndex(x=>x);
+  if(i<0){ev(pid,'完成區是空的','info','bad');return}
+  H.push(G.sh[i]);G.sh[i]=null;ev(pid,null,null,'pick');
+}
+/* F：把拿錯的原料／容器放回原本的架子，庫存加回 */
+const SRC=Object.assign({frzF:['fz_f','potato'],frzN:['fz_n','nug']},PK);
+function putBack(pid,H,s){
+  const c=SRC[s],i=H.lastIndexOf(c[0]);
+  if(i<0){ev(pid,'手上沒有可以放回這裡的東西','info','bad');return}
+  H.splice(i,1);G.stock[c[1]]=(G.stock[c[1]]||0)+1;ev(pid,'已放回','info','drop');
 }
 function deliver(pid,H){
   const c=liveCars()[0];
@@ -1322,9 +1329,9 @@ function hostAct(pid,k,s){
     ev(pid,(z==='k'?'廚房':'餐區')+'電燈：'+(G.lt[z]?'開':'關'),'info','sw');bcSnap();return;
   }
   if(k==='F'){
-    if(s==='shelf')shelfTake(pid,H);
-    else if(s==='trash')trashAct(pid,H);
-  }else if(s==='shelf'){if(H.length)shelfPut(pid,H);else shelfTake(pid,H)}
+    if(s==='shelf')shelfPut(pid,H);
+    else if(SRC[s])putBack(pid,H,s);
+  }else if(s==='shelf')shelfTake(pid,H);
   else if(s==='trash')trashAct(pid,H);
   else if(s==='window')deliver(pid,H);
   else if(s==='fryer')fryerAct(pid,H);
@@ -1416,14 +1423,14 @@ function doAct(k){
   if(isHost)hostAct(me.id,k,near);else send({t:'act',k,s:near});
 }
 let holdT=null,holdFirst=false;
-function holdStart(k){holdFirst=true;doAct(k);holdFirst=false;clearInterval(holdT);holdT=setInterval(()=>doAct(k),360)}
+function holdStart(k){clearInterval(holdT);holdFirst=true;doAct(k);holdFirst=false;}   // 按住不連續動作
 function holdStop(){clearInterval(holdT)}
 addEventListener('keydown',e=>{
   if(e.target.tagName==='INPUT')return;
   const k=e.key.toLowerCase();
   if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();
   if(keys[k])return;keys[k]=1;
-  if(k==='e'||k===' ')holdStart('E');else if(k==='f')holdStart('F');
+  if(k==='e')holdStart('E');else if(k==='f')holdStart('F');
 });
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();keys[k]=0;if(k==='e'||k===' '||k==='f')holdStop()});
 addEventListener('blur',()=>{Object.keys(keys).forEach(k=>keys[k]=0);holdStop()});
@@ -4219,7 +4226,8 @@ function clickFloor(cx,cy){
       if(d<(t.nth?1.9:bd)&&(!b||d<bd)){bd=d;b=k}}
     if(b){p.x=STN[b].sx;p.z=STN[b].sz;act=true;PTGT=b}}
   const path=findPath(p.x,p.z);if(!path)return;
-  PATH=path;PACT=act;stuck=0;const e=path[path.length-1];mk.position.set(e.x,.06,e.z);mk.visible=true;SFX.pick&&SFX.pick();
+  PATH=path;PACT=false;   // 點地板只走過去，要按 E 才操作
+  stuck=0;const e=path[path.length-1];mk.position.set(e.x,.06,e.z);mk.visible=true;SFX.pick&&SFX.pick();
 }
 
 
@@ -4235,7 +4243,7 @@ cv.addEventListener('contextmenu',e=>e.preventDefault());
   const P=new Map();let moved=0;
   cv.addEventListener('pointerdown',e=>{
     if(mode!=='play')return;
-    if(locked){holdStart(e.button===2?'F':'E');return}
+    if(locked)return;   // 滑鼠左右鍵不操作，避免誤按
     cv.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY});if(P.size===1)moved=0;
   });
   cv.addEventListener('pointermove',e=>{
@@ -4328,12 +4336,12 @@ function promptFor(s){
   if(/^lk\d$/.test(s))return 'E 打開置物櫃（換裝）';
   if(s==='pc')return 'E 使用電腦（開關店・採購）';
   if(s==='pos'){const n=S.cars.filter(c=>c.s!=='leave'&&c.o&&!c.o.paid).length;return n?'E 使用 POS 機結帳（待結帳 '+n+' 單）':'E 使用 POS 機（目前沒有待結帳的客人）'}
-  if(s==='shelf'){const tot=(S.sh||[]).filter(x=>x).length,cap=capOf('shelf',S.up);return H.length?(tot>=cap?'完成區滿了（'+tot+'/'+cap+'）　F 補拿':'E 放上完成區（'+tot+'/'+cap+'）　F 補拿'):tot?'E 從完成區取餐（'+tot+'/'+cap+'）':'完成區是空的（0/'+cap+'）'}
+  if(s==='shelf'){const tot=(S.sh||[]).filter(x=>x).length,cap=capOf('shelf',S.up),t=[];if(tot&&H.length<3)t.push('E 取餐');if(H.some(x=>ITEMS[x]))t.push(tot>=cap?'完成區滿了':'F 放回');return (t.join('　')||(tot?'手滿了':'完成區是空的'))+'（'+tot+'/'+cap+'）'}
   if(s==='swK'||s==='swD'){const on=!S.lt||S.lt[s==='swK'?'k':'d'];return 'E '+(on?'關':'開')+(s==='swK'?'廚房':'餐區')+'電燈'}
   if(s==='sink')return REST.t>=0?'洗手中…':'E 洗手';
   if(s==='toilet')return REST.t>=0?'沖水中…':'E 沖水';
   if(s==='window'){const c=S.cars.filter(c=>c.s!=='leave')[0];return c&&c.o&&Math.abs(c.x-SLOT[0])<.4?(!c.o.paid?'客人還沒結帳，先到 POS 機結帳':H.length?'E 出餐給客人':'窗口有客人，先備餐'):(S.op?'等待客人到窗口':'休息中，窗戶關閉（到辦公室電腦開店）')}
-  if(s==='frzF'||s==='frzN'){const key=s==='frzF'?'potato':'nug';return H.length>=3?'手滿了':((S.stk&&S.stk[key])||0)<1?'缺貨！到辦公室採購':'E 拿'+ING[key].n+'（庫存 '+S.stk[key]+'）'}
+  if(s==='frzF'||s==='frzN'){const key=s==='frzF'?'potato':'nug';return (H.length>=3?'手滿了':((S.stk&&S.stk[key])||0)<1?'缺貨！到辦公室採購':'E 拿'+ING[key].n+'（庫存 '+S.stk[key]+'）')+(H.includes(s==='frzF'?'fz_f':'fz_n')?'　F 放回':'')}
   if(s==='drain'){
     const rk=S.rk||[],nf=rk.filter(x=>x==='f').length,nn=rk.length-nf;
     if(H.some(t=>HOT[t]))return 'E 放上濾油網';
@@ -4342,7 +4350,7 @@ function promptFor(s){
     return rk.length?'拿薯條盒／雞塊袋來裝（網上：薯條 '+nf+'・雞塊 '+nn+'）':'濾油網是空的';
   }
   if(s==='trash')return H.length?'E 把手上的東西丟進垃圾桶':'垃圾桶（手上沒有東西）';
-  if(PK[s]){const c=PK[s],nm=s==='frzP'?'冷凍肉排':ING[c[1]].n,v=(S.stk&&S.stk[c[1]])||0;return H.length>=3?'手滿了':v<1?'缺貨！到辦公室採購':'E 拿'+nm+'（庫存 '+v+'）'}
+  if(PK[s]){const c=PK[s],nm=s==='frzP'?'冷凍肉排':ING[c[1]].n,v=(S.stk&&S.stk[c[1]])||0;return (H.length>=3?'手滿了':v<1?'缺貨！到辦公室採購':'E 拿'+nm+'（庫存 '+v+'）')+(H.includes(c[0])?'　F 放回':'')}
   if(s==='asm0'||s==='asm1'){
     const ai=+s[3],a=(S.as||[])[ai]||{L:[],b:0,c:0},tag=st.n+'：';
     if(a.c)return H.length>=3?tag+'手滿了':tag+'E 拿起包好的'+(a.k==='dburger'?'雙層牛肉堡':'漢堡');
