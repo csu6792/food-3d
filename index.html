@@ -1359,6 +1359,15 @@ function pkgTex(k){
   return TXC[k]=t;
 }
 
+/* 圓角方塊（倒角擠出）：機台外殼用，邊角不再是生硬的直角 */
+function rbox(w,h,d,r,c,x,y,z,p,sh){
+  const bv=Math.min(r,w/4,h/4,d/4),W=w-2*bv,H=h-2*bv,cr=Math.min(Math.max(r-bv,.001),W/2,H/2),s=new THREE.Shape();
+  s.moveTo(-W/2+cr,-H/2);s.lineTo(W/2-cr,-H/2);s.quadraticCurveTo(W/2,-H/2,W/2,-H/2+cr);s.lineTo(W/2,H/2-cr);s.quadraticCurveTo(W/2,H/2,W/2-cr,H/2);
+  s.lineTo(-W/2+cr,H/2);s.quadraticCurveTo(-W/2,H/2,-W/2,H/2-cr);s.lineTo(-W/2,-H/2+cr);s.quadraticCurveTo(-W/2,-H/2,-W/2+cr,-H/2);
+  const geo=new THREE.ExtrudeGeometry(s,{depth:d-2*bv,bevelEnabled:true,bevelThickness:bv,bevelSize:bv,bevelSegments:3,curveSegments:6});
+  geo.translate(0,0,-(d-2*bv)/2);
+  const m=new THREE.Mesh(geo,typeof c==='string'?mat(c):c);m.position.set(x||0,y||0,z||0);m.castShadow=sh!==false;m.receiveShadow=true;(p||scene).add(m);return m;
+}
 /* ===== 擬真人物：頭部（眼白＋虹膜、眉、鼻、嘴、耳、髮）與半身像（客人用）===== */
 const SKIN=['#f1c9a5','#e2b48f','#c98f64','#8d5a3b','#f4d3b5'],HAIRC=['#1e1612','#3b2616','#6a4524','#9a7a45','#14141a','#7a2f1f'];
 function makeHead(skin,hair,opt){
@@ -2098,14 +2107,18 @@ safe('asmTable',()=>{
 safe('fryer',()=>{
   // 油炸鍋嵌在中島檯面上：油面離檯面只有 3cm，站著往下看看得到鍋內
   const g=new THREE.Group();g.position.set(5.1,.46,-2.3);g.rotation.y=Math.PI;scene.add(g);
-  box(1.9,.55,1.1,STEEL,0,.27,0,g);box(1.9,.1,.04,BLACK,0,.3,.56,g);
+  rbox(1.9,.55,1.1,.03,STEEL,0,.27,0,g);rbox(1.84,.11,.04,.012,'#15171a',0,.3,.56,g,false);          // 圓角不鏽鋼機身＋黑色控制條
+  [-1,1].forEach(d=>{for(let k=0;k<5;k++)box(.006,.016,.5,'#2a2d31',d*.952,.14+k*.08,0,g,false)});   // 側面散熱縫
   for(let i=-1;i<=1;i++){
     const vx=i*.6;
+    panel(.28,.05,vx,.328,.584,0,ctex(160,32,(c,W,H)=>{c.fillStyle='#0b2a22';c.fillRect(0,0,W,H);c.fillStyle='#5dffb0';c.font='900 22px monospace';c.textAlign='center';c.textBaseline='middle';c.fillText('0:00',W/2,H/2+1)}),g);   // 計時器顯示
+    [-.2,.2].forEach(d=>cyl(.014,.014,.016,CHROME,vx+d,.3,.588,g,12).rotation.x=Math.PI/2);          // 旋鈕
+    rbox(.56,.2,.012,.012,'#aeb4ba',vx,.14,.556,g,false);cyl(.008,.008,.24,CHROME,vx,.2,.575,g,8).rotation.z=Math.PI/2;   // 下方櫃門與把手
     box(.54,.012,.85,'#c88a16',vx,.56,-.02,g,false);
     box(.58,.03,.04,STEEL_D,vx,.56,.43,g);box(.58,.03,.04,STEEL_D,vx,.56,-.47,g);box(.04,.03,.9,STEEL_D,vx-.29,.56,-.02,g);box(.04,.03,.9,STEEL_D,vx+.29,.56,-.02,g);
     for(let k=0;k<3;k++)sph(.012,'#44ff66',vx-.12+k*.12,.3,.585,g);
   }
-  box(1.9,.2,.05,STEEL,0,.66,-.52,g);
+  rbox(1.9,.2,.05,.015,STEEL,0,.66,-.52,g);
 });
 safe('stockRacks',()=>{
   // ===== 食材檯：每種東西都有自己的架子／容器（靠北牆檯面，面朝南）=====
@@ -2201,9 +2214,10 @@ safe('stockRacks',()=>{
 safe('pattyMachine',()=>{
   // ===== 自動煎肉機：中島上、組裝檯旁邊（抽屜朝南，兩個抽屜各放 4 片）=====
   const g=new THREE.Group();g.position.set(1.2,.99,-2.0);g.rotation.y=Math.PI;scene.add(g);
-  box(.98,.5,.58,STEEL,0,.25,0,g);
-  box(1.0,.26,.6,STEEL_D,0,.63,0,g);
-  box(1.02,.04,.62,BLACK,0,.78,0,g);
+  rbox(.98,.5,.58,.03,STEEL,0,.25,0,g);
+  rbox(1.0,.26,.6,.025,STEEL_D,0,.63,0,g);
+  rbox(1.02,.04,.62,.015,BLACK,0,.78,0,g);
+  [-1,1].forEach(d=>{for(let k=0;k<4;k++)box(.006,.016,.3,'#2a2d31',d*.502,.12+k*.07,0,g,false)});   // 側面散熱縫
   const pn=ctex(256,64,(c,W,H)=>{c.fillStyle='#101214';c.fillRect(0,0,W,H);c.fillStyle='#ffc72c';c.font='900 30px '+FONT;c.textAlign='center';c.textBaseline='middle';c.fillText('自動煎肉機',W/2,H/2+2)});
   const pp=new THREE.Mesh(new THREE.PlaneGeometry(.7,.17),new THREE.MeshBasicMaterial({map:pn}));pp.position.set(0,.64,.302);g.add(pp);
   for(let i=0;i<4;i++)sph(.012,'#44ff66',-.12+i*.08,.71,.304,g);
@@ -2221,44 +2235,77 @@ safe('drain',()=>{
   const lb=textSprite('濾油網','#4a5560','#fff',1.0,.25,30);lb.position.set(x,2.02,z);scene.add(lb);
 });
 safe('drink',()=>{
-  // ===== 飲料機：後方高櫃＋前伸機頭、三支出水嘴、下方滴水盤。杯子要放在出水嘴下面接飲料 =====
+  // ===== 飲料機（參考連鎖速食店的桌上型汽水機）：霧黑後櫃＋背光招牌＋不鏽鋼前伸機頭＋不鏽鋼杯區背板＋格柵滴水盤 =====
   const g=new THREE.Group();g.position.set(-7.9,.99,-5.0);scene.add(g);
-  box(1.2,1.3,.46,'#2b2d33',0,.65,-.14,g);                                               // 後櫃
-  box(1.22,.16,.48,REDP,0,1.38,-.14,g);box(1.22,.03,.49,YELP,0,1.29,-.14,g,false);       // 頂部紅色招牌帶
-  panel(.9,.12,0,1.38,.105,0,ctex(256,64,(c,W,H)=>{c.fillStyle='#fff';c.font='900 40px '+FONT;c.textAlign='center';c.textBaseline='middle';c.fillText('冰涼飲料',W/2,H/2+2)}),g);
-  box(1.2,.46,.72,STEEL,0,.89,-.01,g);                                                   // 前伸機頭
-  box(1.0,.17,.02,'#101214',0,.9,.36,g,false);                                           // 面板
-  // 出水嘴與面板按鈕改由動態區塊建立（依升級數量）
-  box(1.1,.03,.44,STEEL_D,0,.015,.27,g);                                                 // 滴水盤
-  for(let k=0;k<9;k++)box(1.0,.006,.012,'#222',0,.033,.07+k*.05,g,false);
+  const DARK='#1f2227',LIT=c=>new THREE.MeshBasicMaterial({color:c});
+  rbox(1.2,1.3,.46,.03,new SM({color:DARK,roughness:.45,metalness:.35}),0,.65,-.14,g);          // 後櫃：霧黑烤漆
+  box(1.12,.6,.012,STEEL,0,.36,.098,g,false);                                                   // 杯區不鏽鋼背板
+  box(1.12,.012,.014,STEEL_D,0,.07,.1,g,false);box(1.12,.012,.014,STEEL_D,0,.66,.1,g,false);
+  rbox(1.22,.2,.5,.04,REDP,0,1.38,-.14,g);box(1.0,.012,.01,LIT('#fff6d0'),0,1.282,.108,g,false);  // 頂部紅色招牌＋LED 燈條
+  const sign=ctex(512,100,(c,W,H)=>{
+    const gr=c.createLinearGradient(0,0,W,0);gr.addColorStop(0,'#c9281c');gr.addColorStop(1,'#e8412e');c.fillStyle=gr;c.fillRect(0,0,W,H);
+    c.fillStyle='#fff';c.font='900 52px '+FONT;c.textAlign='left';c.textBaseline='middle';c.fillText('冰涼飲料',26,H/2+3);
+    [['#2b7de9','可'],['#e07b00','橙'],['#6aa84f','檸'],['#d62d20','莓'],['#8e5ad6','葡']].forEach((a,i)=>{
+      const cx=W-208+i*44;c.fillStyle='#fff';c.beginPath();c.arc(cx,H/2,20,0,7);c.fill();c.fillStyle=a[0];c.beginPath();c.arc(cx,H/2,16,0,7);c.fill();
+      c.fillStyle='#fff';c.font='900 18px '+FONT;c.textAlign='center';c.fillText(a[1],cx,H/2+1);
+    });
+  });
+  panel(1.1,.17,0,1.385,.112,0,sign,g);
+  rbox(1.2,.46,.72,.035,STEEL,0,.89,-.01,g);                                                    // 前伸機頭（不鏽鋼）
+  rbox(1.04,.2,.02,.012,'#0e1013',0,.9,.36,g,false);                                            // 黑色按鈕面板
+  box(1.04,.008,.012,LIT('#5dffb0'),0,.805,.372,g,false);                                       // 面板下緣狀態燈條
+  [-1,1].forEach(d=>{for(let k=0;k<6;k++){box(.006,.016,.34,'#2a2d31',d*.602,.72+k*.055,-.02,g,false);box(.006,.016,.3,'#2a2d31',d*.602,.3+k*.06,-.14,g,false)}});   // 側面散熱縫
+  rbox(1.1,.03,.44,.01,STEEL_D,0,.02,.27,g);                                                    // 滴水盤
+  for(let k=0;k<9;k++)box(1.0,.008,.014,'#15171a',0,.037,.07+k*.05,g,false);                   // 格柵
+  box(1.1,.03,.012,CHROME,0,.04,.495,g,false);                                                  // 前緣
   blob(-7.9,-4.7,1.6,1.0);
 });
 safe('ice',()=>{
-  // ===== 冰淇淋機：白色機身＋粉紅飾帶、兩個出料口、甜筒支架；甜筒要插在支架上接冰淇淋 =====
+  // ===== 冰淇淋機（參考商用軟冰淇淋機）：白色圓角機身＋雙門下櫃＋粉紅招牌＋LCD 控制條＋不鏽鋼料斗與白色蓋＋前門與拉桿＋星形出料口 =====
   const g=new THREE.Group();g.position.set(-6.1,.99,-5.0);scene.add(g);
-  const PINK='#e0558f';
-  box(1.15,.74,.47,WHITEP,0,.37,-.135,g);box(1.17,.12,.02,PINK,0,.5,.1,g,false);          // 下櫃
-  box(1.15,.56,.72,WHITEP,0,1.02,-.01,g);                                                 // 上方出料機頭
-  box(1.17,.2,.02,PINK,0,1.1,.36,g,false);
-  panel(.95,.14,0,1.1,.372,0,ctex(256,64,(c,W,H)=>{c.fillStyle='#fff';c.font='900 38px '+FONT;c.textAlign='center';c.textBaseline='middle';c.fillText('蛋捲冰淇淋',W/2,H/2+2)}),g);
-  box(.18,.1,.02,'#101214',0,.88,.36,g,false);box(.14,.06,.02,new THREE.MeshBasicMaterial({color:'#ffe6ef'}),0,.88,.372,g,false);
+  const PINK='#e0558f',LIT=c=>new THREE.MeshBasicMaterial({color:c}),DK=new SM({color:'#202328',roughness:.45,metalness:.4});
+  rbox(1.15,.74,.47,.03,WHITEP,0,.37,-.135,g);                                                  // 下櫃
+  [-1,1].forEach(d=>{rbox(.54,.6,.012,.012,'#e9e8e2',d*.28,.39,.104,g,false);cyl(.008,.008,.22,CHROME,d*.045,.42,.128,g,8)});   // 雙開門＋直立把手
+  box(1.15,.07,.47,DK,0,.035,-.135,g,false);                                                    // 踢腳板
+  rbox(1.15,.56,.72,.04,WHITEP,0,1.02,-.01,g);                                                  // 上方機頭
+  rbox(1.17,.15,.02,.01,PINK,0,1.215,.36,g,false);                                              // 粉紅招牌帶
+  panel(.95,.12,0,1.215,.372,0,ctex(256,64,(c,W,H)=>{c.fillStyle='#fff';c.font='900 38px '+FONT;c.textAlign='center';c.textBaseline='middle';c.fillText('蛋捲冰淇淋',W/2,H/2+2)}),g);
+  rbox(1.0,.13,.016,.01,'#15171a',0,1.06,.362,g,false);                                         // 黑色控制條
+  panel(.3,.085,0,1.06,.372,0,ctex(192,54,(c,W,H)=>{c.fillStyle='#0b2a22';c.fillRect(0,0,W,H);c.fillStyle='#5dffb0';c.font='900 26px '+FONT;c.textAlign='center';c.textBaseline='middle';c.fillText('READY 就緒',W/2,H/2+1)}),g);   // LCD
+  [-1,1].forEach(d=>{for(let k=0;k<3;k++){cyl(.016,.016,.01,k===2?'#44ff66':'#2b2f35',d*(.22+k*.075),1.06,.372,g,12).rotation.x=Math.PI/2}});   // 按鈕與指示燈
+  [-1,1].forEach(d=>{for(let k=0;k<6;k++){box(.006,.016,.34,'#c9cdd1',d*.577,.8+k*.07,-.02,g,false);box(.006,.016,.3,'#c9cdd1',d*.577,.2+k*.08,-.14,g,false)}});   // 側面散熱縫
   const pg=new SM({color:'#f6b6cf',transparent:true,opacity:.55,roughness:.1,envMapIntensity:1.3,depthWrite:false});
-  box(1.05,.03,.42,STEEL_D,0,.015,.28,g);                                                 // 滴盤
-  for(let k=0;k<8;k++)box(.95,.006,.012,'#222',0,.033,.1+k*.05,g,false);
+  rbox(1.05,.03,.42,.01,STEEL_D,0,.02,.28,g);                                                   // 滴盤
+  for(let k=0;k<8;k++)box(.95,.008,.014,'#15171a',0,.037,.1+k*.05,g,false);
   [-1,1].forEach(d=>{
     const x=d*.27;
-    cyl(.2,.2,.14,pg,x,1.37,-.05,g,24);cyl(.21,.21,.03,PINK,x,1.46,-.05,g,24);            // 透明料斗
-    box(.2,.05,.2,PINK,x,.715,.25,g);cyl(.05,.034,.07,CHROME,x,.715,.25,g,16);            // 出料口
-    cyl(.12,.12,.02,STEEL,x,.04,.25,g,24);                                                // 支架底座
+    // 前門（圓形不鏽鋼門）＋四顆旋鈕＋出料拉桿
+    cyl(.125,.125,.028,CHROME,x,.865,.362,g,28).rotation.x=Math.PI/2;
+    [.78,2.36,3.93,5.5].forEach(a=>cyl(.013,.013,.03,BLACK,x+Math.cos(a)*.088,.865+Math.sin(a)*.088,.38,g,10).rotation.x=Math.PI/2);
+    cyl(.03,.03,.012,'#f6b6cf',x,.865,.378,g,16).rotation.x=Math.PI/2;
+    cyl(.009,.009,.16,CHROME,x,.865,.402,g,8);cyl(.015,.015,.07,BLACK,x,.8,.402,g,10);
+    // 料斗：不鏽鋼桶身＋粉紅液位視窗＋白色圓蓋＋把手
+    cyl(.205,.2,.17,STEEL,x,1.385,-.05,g,28);
+    const win=new THREE.Mesh(new THREE.CylinderGeometry(.206,.206,.08,18,1,true,-.5,1.0),pg);win.position.set(x,1.39,-.05);g.add(win);
+    const lid=new THREE.Mesh(new THREE.SphereGeometry(.21,24,10,0,Math.PI*2,0,Math.PI/2),WHITEP);lid.scale.y=.3;lid.position.set(x,1.47,-.05);lid.castShadow=true;g.add(lid);
+    cyl(.02,.02,.025,CHROME,x,1.538,-.05,g,10);
+    sph(.007,'#ff4a4a',x,1.3,.32,g);
+    // 出料口：黑色噴嘴座＋白色星形出料口（八片星齒）
+    rbox(.17,.05,.17,.015,'#25282d',x,.735,.25,g,false);
+    cyl(.05,.04,.045,CHROME,x,.7225,.25,g,16);
+    cyl(.04,.036,.03,'#f7f7f2',x,.695,.25,g,16);
+    for(let k=0;k<8;k++){const a=k*Math.PI/4;box(.008,.03,.012,'#f7f7f2',x+Math.cos(a)*.037,.695,.25+Math.sin(a)*.037,g,false).rotation.y=-a}
+    // 甜筒支架（保留原位置）
+    cyl(.12,.12,.02,STEEL,x,.04,.25,g,24);
     [0,2.09,4.19].forEach(a=>cyl(.006,.006,.235,CHROME,x+Math.cos(a)*.085,.1675,.25+Math.sin(a)*.085,g,6));
-    const rg=new THREE.Mesh(new THREE.TorusGeometry(.082,.009,6,24),CHROME);rg.rotation.x=Math.PI/2;rg.position.set(x,.285,.25);g.add(rg);reg(rg);   // 甜筒支架環
+    const rg=new THREE.Mesh(new THREE.TorusGeometry(.082,.009,6,24),CHROME);rg.rotation.x=Math.PI/2;rg.position.set(x,.285,.25);g.add(rg);reg(rg);
   });
   blob(-6.1,-4.7,1.6,1.0);
 });
 safe('soup',()=>{
   // ===== 玉米湯鍋：保溫底座＋兩只不鏽鋼湯桶，各有一支出湯口；湯杯放在出湯口下面接湯 =====
   const g=new THREE.Group();g.position.set(-4.1,.99,-5.0);scene.add(g);
-  box(1.36,.3,.62,STEEL,0,.15,-.12,g);box(1.38,.03,.64,STEEL_D,0,.315,-.12,g);
+  rbox(1.36,.3,.62,.03,STEEL,0,.15,-.12,g);rbox(1.38,.03,.64,.012,STEEL_D,0,.315,-.12,g);
   box(1.1,.08,.02,BLACK,0,.15,.2,g,false);
   [-.4,.4].forEach(x=>{sph(.012,'#ff5a2a',x,.15,.212,g);cyl(.03,.03,.03,CHROME,x*.5,.15,.215,g,12).rotation.x=Math.PI/2});
   const lab=ctex(256,128,(c,W,H)=>{c.fillStyle='#f6ead0';rrect(c,4,4,W-8,H-8,18);c.fill();c.strokeStyle='#d62d20';c.lineWidth=6;c.stroke();c.fillStyle='#8e1a12';c.font='900 52px '+FONT;c.textAlign='center';c.textBaseline='middle';c.fillText('玉米濃湯',W/2,H/2+3)});
@@ -3467,8 +3514,11 @@ let layoutDrink=()=>{};
     const o=new THREE.Group();g.add(o);
     box(.14,.07,.02,new THREE.MeshBasicMaterial({color:cols[i]}),0,.9,.372,o,false);
     cyl(.012,.012,.02,CHROME,0,1.02,.36,o,8).rotation.x=Math.PI/2;
-    box(.16,.05,.16,BLACK,0,.635,.27,o);
+    rbox(.16,.05,.16,.015,'#25282d',0,.645,.27,o,false);
     cyl(.03,.02,.07,CHROME,0,.635,.27,o,14);
+    cyl(.036,.03,.016,'#15171a',0,.605,.27,o,14);
+    box(.034,.085,.012,CHROME,0,.72,.352,o,false).rotation.x=-.3;
+    sph(.011,'#44ff66',0,.84,.375,o);
     outs.push(o);
   }
   layoutDrink=()=>outs.forEach((o,i)=>{o.visible=i<drinkCap;o.position.x=DSP(i,drinkCap)});
