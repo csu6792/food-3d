@@ -159,9 +159,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b0f0a;color:#fff;fon
 @media (max-width:640px){#kds{left:calc(max(8px,env(safe-area-inset-left)) + 208px);right:8px;justify-content:flex-start;overflow:hidden}#ppl{top:auto;bottom:max(12px,env(safe-area-inset-bottom));right:110px}.tk{width:108px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* ===== 辦公室電腦：ERP 店務管理系統 ===== */
-#pc{position:fixed;inset:0;z-index:30;display:none;background:rgba(8,12,20,.74);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));touch-action:pan-x pan-y;font-size:13px;line-height:1.45}
+#pc{position:fixed;inset:0;z-index:30;display:none;background:rgba(8,12,20,.45);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));touch-action:pan-x pan-y;font-size:13px;line-height:1.45}
 #pc.on{display:flex;align-items:center;justify-content:center}
-.erp{--bd:#d8dde6;--bg:#f2f4f8;--card:#fff;--tx:#1a2230;--mu:#6b7687;--pr:#0a5cb8;--prs:#e7f0fb;--ok:#177a40;--oks:#e2f4e9;--wa:#9a5b00;--was:#fff0d0;--er:#c1272d;--ers:#fde6e6;width:min(1120px,100%);height:min(720px,100%);display:flex;flex-direction:column;background:var(--bg);color:var(--tx);border-radius:10px;overflow:hidden;box-shadow:0 30px 80px #000c,0 0 0 1px #0007;font-variant-numeric:tabular-nums}
+.erp{--bd:#d8dde6;--bg:#f2f4f8;--card:#fff;--tx:#1a2230;--mu:#6b7687;--pr:#0a5cb8;--prs:#e7f0fb;--ok:#177a40;--oks:#e2f4e9;--wa:#9a5b00;--was:#fff0d0;--er:#c1272d;--ers:#fde6e6;width:min(860px,86%);height:min(560px,82%);display:flex;flex-direction:column;background:var(--bg);color:var(--tx);border-radius:10px;overflow:hidden;box-shadow:0 30px 80px #000c,0 0 0 1px #0007;font-variant-numeric:tabular-nums}
 .eTop{display:flex;align-items:center;gap:14px;padding:0 12px 0 14px;height:52px;flex:none;background:linear-gradient(#10294a,#0b1f3a);color:#fff}
 .eLogo{display:flex;align-items:center;gap:9px}
 .eLogo i{width:30px;height:30px;border-radius:8px;background:var(--red);display:grid;place-items:center;font-size:17px;font-weight:900;font-style:normal}
@@ -226,8 +226,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b0f0a;color:#fff;fon
 .eFoot{flex:none;height:28px;display:flex;align-items:center;gap:14px;padding:0 14px;font-size:11px;color:var(--mu);background:#e9edf3;border-top:1px solid var(--bd)}
 .eFoot .okd{color:var(--ok);font-weight:700}
 #pcMsg{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#3b4658}#pcMsg.bad{color:var(--er);font-weight:700}#pcMsg.ok{color:var(--ok);font-weight:700}
+@media (max-width:900px){.eCtx{display:none}}
+@media (max-height:500px){.erp{width:min(720px,80%);height:88%}}
 @media (max-width:760px){
- #pc{padding:0}.erp{width:100%;height:100%;border-radius:0}
+ #pc{padding:10px}.erp{width:94%;height:78%}
  .eCtx,.eUser span:last-child{display:none}
  .eBody{flex-direction:column}
  .eNav{width:auto;flex-direction:row;border-right:0;border-bottom:1px solid var(--bd);padding:6px 8px;overflow-x:auto;flex:none}
@@ -332,7 +334,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b0f0a;color:#fff;fon
       <p>最後再按 <kbd>E</kbd> <b>合上漢堡盒</b>才能出餐。</p>
     </div></div></div></div>
     <div class="ai"><button class="ah" type="button" aria-expanded="false"><span class="tt">炸物</span><i></i></button><div class="ap"><div class="pi"><div class="pt">
-      <p>薯條、雞塊要先從<b>冷凍庫</b>拿，放進<b>油炸鍋</b>，炸好嗶嗶響就取出放到<b>濾油網</b>，再用<b>薯條盒／雞塊袋</b>裝起來。</p>
+      <p>薯條、雞塊要先從<b>冷凍庫</b>拿，放進<b>油炸鍋</b>，炸好嗶嗶響就按一下撈起，會自動放到<b>濾油網</b>，再用<b>薯條盒／雞塊袋</b>裝起來。</p>
       <p>沒取出會焦掉，油炸太久也會燒焦！</p>
     </div></div></div></div>
     <div class="ai"><button class="ah" type="button" aria-expanded="false"><span class="tt">飲料・甜點</span><i></i></button><div class="ap"><div class="pi"><div class="pt">
@@ -1198,20 +1200,18 @@ function deliver(pid,H){
 /* ===== 油炸流程：冷凍庫 → 油炸鍋 → 濾油網 → 薯條盒／雞塊袋 ===== */
 function fryerAct(pid,H){
   const a=G.st.fryer,fk=G.fk;
+  // 一次按鍵只做一件事：手上有生料且有空籃 → 放一份；否則取出一份
+  const fi=H.findIndex(t=>FZ[t]),ei=a.indexOf(-1);
+  if(fi>=0&&ei>=0){fk[ei]=FZ[H[fi]];H.splice(fi,1);a[ei]=0;ev(pid,null,null,'start');return}
   const di=a.findIndex(t=>stState('fryer',t)===2);
-  if(di>=0){
-    if(H.length>=3){ev(pid,'手滿了','bad','bad');return}
-    H.push(fk[di]==='n'?'hot_n':'hot_f');a[di]=-1;fk[di]=null;
-    ev(pid,'取出了！快放到濾油網','info','pick');return;
-  }
-  const fi=H.findIndex(t=>FZ[t]);
-  if(fi>=0){
-    const ei=a.indexOf(-1);
-    if(ei>=0){fk[ei]=FZ[H[fi]];H.splice(fi,1);a[ei]=0;ev(pid,null,null,'start');return}
+  if(di>=0&&G.rk.length<4){   // 取出後直接上濾油網，不佔手
+    G.rk.push(fk[di]==='n'?'n':'f');a[di]=-1;fk[di]=null;
+    ev(pid,'已放上濾油網，拿盒子／袋子來裝','info','drop');return;
   }
   const bi=a.findIndex(t=>stState('fryer',t)===3);
   if(bi>=0){a[bi]=-1;fk[bi]=null;ev(pid,'清掉燒焦的餐點','info','burn');return}
-  if(fi>=0)ev(pid,'油鍋都在忙','info','bad');
+  if(di>=0)ev(pid,'濾油網滿了，先把上面的裝起來','bad','bad');
+  else if(fi>=0)ev(pid,'油鍋都在忙','info','bad');
   else ev(pid,a.some(t=>t>=0)?'油炸中…':'先到冷凍庫拿冷凍薯條或雞塊','info','bad');
 }
 function drainAct(pid,H){
@@ -1238,14 +1238,11 @@ function pickAct(pid,H,k){
 }
 function grillAct(pid,H){
   const a=G.st.grill,cap=capOf('grill',G.up);
-  // 手上有冷凍肉排：每片肉放進一個空抽屜（抽屜數依升級）
-  let n=0;
-  for(let i=H.length-1;i>=0;i--){if(H[i]!=='pz')continue;const ei=a.slice(0,cap).indexOf(-1);if(ei<0)break;a[ei]=0;H.splice(i,1);n++}
-  if(n){ev(pid,null,null,'start');return}
-  // 取出煎好的（手上空位夠就一次拿）
-  let g=0;
-  for(let i=0;i<a.length&&H.length<3;i++)if(stState('grill',a[i])===2){a[i]=-1;H.push('pt');g++}
-  if(g){ev(pid,null,null,'pick');return}
+  // 一次按鍵只放一片或拿一片
+  const pi=H.lastIndexOf('pz'),ei=a.slice(0,cap).indexOf(-1);
+  if(pi>=0&&ei>=0){a[ei]=0;H.splice(pi,1);ev(pid,null,null,'start');return}
+  const di=a.findIndex(t=>stState('grill',t)===2);
+  if(di>=0&&H.length<3){a[di]=-1;H.push('pt');ev(pid,null,null,'pick');return}
   const bi=a.findIndex(t=>stState('grill',t)===3);
   if(bi>=0){a[bi]=-1;ev(pid,'清掉燒焦的肉排','info','burn');return}
   if(a.some(t=>stState('grill',t)===2))ev(pid,'手滿了','bad','bad');
@@ -1283,17 +1280,19 @@ function iceOk(c){return G.up.menu>=ICE_U[c]}
 function bevAct(pid,H,s){
   const st=STN[s],a=G.st[s],ice=s==='ice';
   const di=a.findIndex(t=>stState(s,t)===2);
+  const cts=ice?Object.keys(ICE_K).filter(iceOk):[st.ct];
+  const hi=H.findIndex(t=>cts.includes(t)),ei=a.slice(0,capOf(s,G.up)).indexOf(-1);
+  // 手上有空容器且有空位 → 先放一個（其他格正在裝或已裝好都沒關係）
+  if(hi>=0&&ei>=0){
+    const kd=H[hi],miss=takeStock(ice?ICE_K[kd]:st.it);
+    if(!miss){H.splice(hi,1);a[ei]=0;if(ice)G.ik[ei]=kd;ev(pid,null,null,'start');return}
+    if(di<0){ev(pid,'缺料：'+miss+'，請到辦公室採購','bad','bad');return}
+  }
+  // 否則取出一個裝好的
   if(di>=0&&H.length<3){
     a[di]=-1;
     if(ice){H.push(ICE_K[G.ik[di]||'cone']);G.ik[di]=null}else H.push(st.it);
     ev(pid,null,null,'pick');return;
-  }
-  const cts=ice?Object.keys(ICE_K).filter(iceOk):[st.ct];
-  const hi=H.findIndex(t=>cts.includes(t)),ei=a.slice(0,capOf(s,G.up)).indexOf(-1);
-  if(hi>=0&&ei>=0){
-    const kd=H[hi],miss=takeStock(ice?ICE_K[kd]:st.it);
-    if(miss){ev(pid,'缺料：'+miss+'，請到辦公室採購','bad','bad');return}
-    H.splice(hi,1);a[ei]=0;if(ice)G.ik[ei]=kd;ev(pid,null,null,'start');return;
   }
   if(di>=0)ev(pid,'手滿了','bad','bad');
   else if(hi>=0)ev(pid,'位子都滿了','info','bad');
@@ -1398,7 +1397,7 @@ function doAct(k){
   if(near==='pc'){if(k==='E')openPC();return}
   if(near==='pos'){if(k==='E')openPOS();return}
   if(near==='sink'||near==='toilet'){if(k==='E')restroomAct(near);return}
-  if((near==='swK'||near==='swD')&&!holdFirst)return;   // 電燈開關只在按下的那一下切換，按住不連跳
+  if((near==='swK'||near==='swD'||STN[near].ns)&&!holdFirst)return;   // 開關與機台：按一下只做一次，按住不連續
   if(isHost)hostAct(me.id,k,near);else send({t:'act',k,s:near});
 }
 let holdT=null,holdFirst=false;
@@ -4342,7 +4341,7 @@ function promptFor(s){
     const gs=S.st.grill.map((t,i)=>stState('grill',slotT('grill',i))).slice(0,capOf('grill',S.up));
     const free=gs.filter(x=>x===0).length,rdy=gs.filter(x=>x===2).length,cooking=gs.filter(x=>x===1).length;
     if(H.includes('pz')&&free)return 'E 放入煎肉機（空位 '+free+'）';
-    if(rdy)return H.length>=3?'手滿了':'E 取出煎好的肉排（'+rdy+' 片）';
+    if(rdy)return H.length>=3?'手滿了':'E 取出 1 片肉排（已熟 '+rdy+' 片）';
     if(H.includes('pz'))return '煎肉機放滿了';
     return cooking?'煎肉中…（'+cooking+' 片）':'先到冷凍庫拿冷凍肉排';
   }
@@ -4350,22 +4349,22 @@ function promptFor(s){
     const bs=S.st[s].map((t,i)=>stState(s,slotT(s,i))).slice(0,capOf(s,S.up));
     if(s==='ice'){
       const mn=(S.up&&S.up.menu)||0,cts=Object.keys(ICE_K).filter(c=>mn>=ICE_U[c]),rdy=bs.map((x,i)=>x===2?ICE_K[(S.ik&&S.ik[i])||'cone']:null).find(x=>x);
-      if(rdy&&H.length<3)return 'E 取出'+ITEMS[rdy].n;
       const hc=H.find(t=>cts.includes(t));
+      if(rdy&&H.length<3&&!(hc&&bs.includes(0)))return 'E 取出'+ITEMS[rdy].n;
       if(hc)return bs.includes(0)?(hc==='cone'?st.pu:hc==='bowl'?'E 把湯杯放到出口下做聖代':'E 把杯子放到出口下做奶昔'):'位子都滿了';
       if(rdy)return '手滿了';
       return bs.includes(1)?st.n+'裝填中…':(mn>=2?'先拿甜筒（聖代用湯杯'+(mn>=3?'、奶昔用杯子':'')+'）':st.nd);
     }
-    if(bs.includes(2)&&H.length<3)return 'E 取出'+ITEMS[st.it].n;
+    if(bs.includes(2)&&H.length<3&&!(H.includes(st.ct)&&bs.includes(0)))return 'E 取出'+ITEMS[st.it].n;
     if(H.includes(st.ct))return bs.includes(0)?st.pu:'位子都滿了';
     if(bs.includes(2))return '手滿了';
     return bs.includes(1)?st.n+'裝填中…':st.nd;
   }
   const sts=S.st[s].map((t,i)=>stState(s,slotT(s,i)));
   if(s==='fryer'){
-    if(sts.includes(2))return H.length>=3?'手滿了':'E 取出炸好的（快放到濾油網！）';
     const hasFz=H.some(t=>FZ[t]);
     if(hasFz&&sts.includes(0))return 'E 放入油鍋';
+    if(sts.includes(2))return (S.rk||[]).length>=4?'濾油網滿了，先把上面的裝起來':'E 撈起炸好的（自動放上濾油網）';
     if(sts.includes(3))return 'E 清除燒焦的食物';
     if(hasFz)return '油鍋都在忙';
     return sts.includes(1)?'油炸中…':'先到冷凍庫拿冷凍薯條／雞塊';
