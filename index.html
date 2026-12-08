@@ -720,6 +720,21 @@ const SBGEN={
     for(let i=0;i<m;i++){if(i%Math.floor(sr/7)===0)tg=_r();env+=(tg-env)*.001;const w=_r()*2-1;y1+=l1*(w-y1);y2+=l2*(w-y2);s[i]=(y1-y2)*(.4+1.1*env)}
     for(let k=0,N=Math.floor(m/sr*45);k<N;k++)bub(s,_r()*(m-9000),_lg(110,320),.12+_r()*.15,.02+_r()*.03,.2);   // 稠冰在管內擠壓的細小氣泡聲
   },post:(d,sr,n)=>{for(let i=0;i<n;i++){const t=i/sr,rip=1+.4*Math.sin(6.2831853*25*t);let h=0;for(let k=1;k<=4;k++)h+=Math.sin(6.2831853*50*k*t+k)/(k*k);d[i]+=.06*h*rip}}}),
+  /* 油炸：食物水分遇熱油，爆出大量極短的「啪」（重尾分布：多數很小、偶爾一顆大的、常成群）+ 細密的蒸氣嘶聲 + 低沉的油沸騰翻滾 */
+  fry:()=>dspBuf({sec:3.2,loop:1,rms:.15,gen:(s,sr,m)=>{
+    const h1=_ca(2500,sr),l1=_ca(9000,sr),b1=_ca(600,sr),b2=_ca(90,sr);let p=0,q=0,u=0,v=0,env=0,tg=0,e2=0,t2=0;
+    for(let i=0;i<m;i++){
+      if(i%Math.floor(sr/16)===0)tg=_r();env+=(tg-env)*.0012;
+      if(i%Math.floor(sr/6)===0)t2=_r();e2+=(t2-e2)*.0008;
+      const w=_r()*2-1;p+=h1*(w-p);q+=l1*(w-q);u+=b1*(w-u);v+=b2*(w-v);
+      s[i]=(q-p)*(.25+.5*env)*.5+(u-v)*(.35+.9*e2);        // 蒸氣嘶 + 沸騰低頻
+    }
+    for(let k=0,N=Math.floor(m/sr*260);k<N;k++){
+      const at=_r()*(m-4000)|0,n=1+(_r()<.3?1+(_r()*3|0):0);          // 約三成的爆裂會連續爆好幾下
+      for(let c=0;c<n;c++)burst(s,at+((c*_r()*.006*sr)|0),.0004+_r()*.0012,Math.min(.9,.07/(.08+_r())),1800+_r()*1500);
+    }
+    for(let k=0,N=Math.floor(m/sr*9);k<N;k++)bub(s,_r()*(m-9000),_lg(250,900),.08+_r()*.1,.012+_r()*.02,.2);   // 油裡冒出的氣泡
+  }}),
   /* 洗手乳按壓：塑膠幫浦「喀」+ 乳液「噗啾」+ 彈簧回彈的吸氣聲與第二下「喀」 */
   soap:()=>dspBuf({sec:.7,gen:(s,sr)=>{
     burst(s,0,.003,.6,1500);modal(s,0,1400,.28,.02);modal(s,0,2600,.18,.01);
@@ -785,7 +800,7 @@ function playBuf(b,v,rate,lp){
     n.connect(g);g.connect(AC.destination);s.start();return{s,g}}catch(e){return null}
 }
 /* 飲料/冰淇淋/玉米湯「裝填中」：持續循環的聲音，隨進度改變容器共鳴（杯子越滿音調越高），離開或完成就淡出 */
-const BEVS={},BEVC={drink:{b:'drink',g:.16,lp:6500,f0:600,f1:2000,q:2,pg:5},soup:{b:'soup',g:.17,lp:3500,f0:220,f1:650,q:1.5,pg:4},ice:{b:'soft',g:.2,lp:2500}};
+const BEVS={},BEVC={drink:{b:'drink',g:.16,lp:6500,f0:600,f1:2000,q:2,pg:5},soup:{b:'soup',g:.17,lp:3500,f0:220,f1:650,q:1.5,pg:4},ice:{b:'soft',g:.2,lp:2500},fry:{b:'fry',g:.22,lp:11000}};
 function bevStart(k){
   ac();const c=BEVC[k],t=AC.currentTime,g=AC.createGain(),srcs=[];
   let head=g,pk=null;
@@ -3529,9 +3544,9 @@ function updateStations(){
       for(let i=0;i<st.ns;i++){const t=slotT(k,i),s=stState(k,t);sts.push(s);progs.push(s===1?Math.min(1,t/st.cook):0)}
       updateFryer(sts);drawStLabel(k,sts,progs);
       const fd=Math.hypot(5.1-pl.x,-2.2-pl.z);
+      {const nf=sts.filter(x=>x===1).length;bevSet('fry',mode==='play'&&fd<10&&nf>0,Math.max(.2,1-fd/10)*(.6+.4*Math.min(1,nf/3)),0)}   // 持續的油炸聲：食物越多越密
       if(mode==='play'&&fd<10){
         const fv=Math.max(.2,1-fd/10);                       // 離油炸鍋越遠越小聲
-        if(sts.includes(1)&&tt-fryFx.z>.3){fryFx.z=tt;sizz(fv)}
         if(sts.includes(2)&&tt-fryFx.b>1.1){fryFx.b=tt;SFX.beep(fv)}
       }
       continue;
