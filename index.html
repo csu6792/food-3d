@@ -142,10 +142,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b0f0a;color:#fff;fon
 .ab b{font-size:28px;font-weight:900;line-height:1}
 .ab small{font-size:10px;font-weight:800;letter-spacing:1px;opacity:.65}
 .ab:active{transform:scale(.92);box-shadow:0 3px 8px #0008,inset 0 2px 0 #ffffff99,inset 0 -2px 0 #0003}
-#bE{right:max(24px,env(safe-area-inset-right));bottom:90px;background:radial-gradient(circle at 35% 25%,#ffe58a,#ffc72c 55%,#e0a010)}
-#bF{right:max(116px,env(safe-area-inset-right));bottom:70px;width:62px;height:62px;background:radial-gradient(circle at 35% 25%,#fff,#e8ecf3 55%,#b9c3d5)}
+#bE{width:96px!important;height:96px!important;right:max(18px,env(safe-area-inset-right));bottom:82px;background:radial-gradient(circle at 35% 25%,#ffe58a,#ffc72c 55%,#e0a010)}
+#bF{right:max(132px,env(safe-area-inset-right));bottom:70px;width:62px;height:62px;background:radial-gradient(circle at 35% 25%,#fff,#e8ecf3 55%,#b9c3d5)}
 #bF b{font-size:21px}#bF small{font-size:9px}
 .touch #joy{display:block}.touch .ab{display:flex}
+#tapw{display:none;position:absolute;right:max(8px,env(safe-area-inset-right));top:202px;pointer-events:auto;font:inherit;font-weight:700;font-size:11px;color:#e6ebf3;border-radius:99px;padding:5px 12px;cursor:pointer;background:var(--gl);border:1px solid var(--ln)}
+.touch #tapw{display:block}
 #bright,#mute{position:absolute;right:max(8px,env(safe-area-inset-right));pointer-events:auto;font:inherit;font-weight:700;font-size:11px;color:#e6ebf3;border-radius:99px;padding:5px 12px;cursor:pointer}
 #mute{bottom:max(8px,env(safe-area-inset-bottom))}
 #bright{bottom:max(42px,calc(env(safe-area-inset-bottom) + 34px))}
@@ -463,7 +465,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b0f0a;color:#fff;fon
   <div id="toast"></div>
   <div id="cross"></div><div id="joy"><i></i></div>
   <button class="ab" id="bE"><b>E</b><small>操作</small></button><button class="ab" id="bF"><b>F</b><small>放回</small></button>
-  <div id="tip" class="glass"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移動　<kbd>Shift</kbd> 跑<br><kbd>E</kbd> 操作／拿取　<kbd>F</kbd> 放回<br>點一下畫面鎖定滑鼠看四周</div><button id="bright">亮度</button><button id="mute">音效 開</button>
+  <div id="tip" class="glass"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移動　<kbd>Shift</kbd> 跑<br><kbd>E</kbd> 操作／拿取　<kbd>F</kbd> 放回<br>點一下畫面鎖定滑鼠看四周</div><button id="bright">亮度</button><button id="mute">音效 開</button><button id="tapw">點地走路 關</button>
 </div>
 
 <div id="end" class="scr"><div class="wrap">
@@ -4233,7 +4235,12 @@ function findPath(tx,tz){
   while(k<pts.length){let far=k;for(let m=pts.length-1;m>=k;m--)if(los(cx,cz,pts[m].x,pts[m].z)){far=m;break}out.push(pts[far]);cx=pts[far].x;cz=pts[far].z;k=far+1}
   return out;
 }
+let tapWalk=false;try{tapWalk=localStorage.getItem('dtr_tapw')==='1'}catch(e){}
+function tapLabel(){$('tapw').textContent='點地走路 '+(tapWalk?'開':'關')}
+$('tapw').onclick=()=>{tapWalk=!tapWalk;try{localStorage.setItem('dtr_tapw',tapWalk?'1':'0')}catch(e){}tapLabel();PATH=null;PACT=false};
+tapLabel();
 function clickFloor(cx,cy){
+  if(touch&&!tapWalk)return;   // 觸控預設不點地移動，避免按 E 沒按準就走掉
   const ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2(cx/innerWidth*2-1,-(cy/innerHeight)*2+1),cam);
   const p=new THREE.Vector3();if(!ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),0),p))return;
   let act=false;PTGT=null;
