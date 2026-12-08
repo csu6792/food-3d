@@ -858,7 +858,7 @@ class MQ{
   open(topic){
     this.topic=topic;
     const ws=this.ws=new WebSocket(this.url,'mqtt');ws.binaryType='arraybuffer';
-    ws.onopen=()=>{const vh=[0,4,77,81,84,84,4,2,0,30],pl=sb(this.cid);this.raw([0x10,...rl(vh.length+pl.length),...vh,...pl])};
+    ws.onopen=()=>{const vh=[0,4,77,81,84,84,4,2,0,120],pl=sb(this.cid);this.raw([0x10,...rl(vh.length+pl.length),...vh,...pl])};
     ws.onmessage=e=>this.rx(new Uint8Array(e.data));
     ws.onclose=()=>{clearInterval(this.pi);this.ok=false;this.onSt('close')};
     ws.onerror=()=>this.onSt('error');
@@ -878,7 +878,7 @@ class MQ{
       if(bad||b.length<i+len)break;
       const ty=b[0]>>4,body=b.subarray(i,i+len);
       if(ty===2){
-        if(body[1]===0){const t=sb(this.topic);this.raw([0x82,...rl(2+t.length+1),0,1,...t,0]);this.pi=setInterval(()=>this.raw([0xC0,0]),20000);this.ok=true;this.onSt('ready')}
+        if(body[1]===0){const t=sb(this.topic);this.raw([0x82,...rl(2+t.length+1),0,1,...t,0]);this.pi=setInterval(()=>this.raw([0xC0,0]),15000);this.ok=true;this.onSt('ready')}
         else this.onSt('refused');
       }else if(ty===3){
         const q=(b[0]>>1)&3,tl=(body[0]<<8)|body[1];let p=2+tl;if(q>0)p+=2;
@@ -904,13 +904,28 @@ function freeColor(){for(let i=0;i<4;i++)if(!lob.p.some(p=>p.c===i))return i;ret
 
 function connect(code,onReady,onFail){
   if(mq)mq.close();
-  room=code;let ready=false;
-  mq=new MQ(WS_URL,'dtr'+me.id+Math.random().toString(36).slice(2,5),onMsg,st=>{
-    if(st==='ready'){ready=true;onReady()}
-    else if(!ready)onFail('連線失敗，請檢查網路後再試');
-    else if(mode!=='menu')toMenu('與伺服器的連線中斷了');
-  });
-  try{mq.open('fsdtr/'+code)}catch(e){onFail('無法建立連線')}
+  room=code;let ready=false,lostAt=0,rcT=null;
+  const mk=()=>{
+    const m=new MQ(WS_URL,'dtr'+me.id+Math.random().toString(36).slice(2,5),onMsg,st=>{
+      if(m!==mq)return;                                   // 舊連線的事件一律忽略
+      if(st==='ready'){
+        if(!ready){ready=true;onReady()}
+        else{                                             // 斷線後重連成功：給大家一段寬限期，並重新報到
+          lostAt=0;hostSeen=now();Object.keys(lastHB).forEach(k=>lastHB[k]=now());
+          if(!isHost&&mode!=='menu')send({t:'join',n:me.name,o:MYO});
+        }
+      }else if(!ready)onFail('連線失敗，請檢查網路後再試');
+      else if(mode!=='menu')lose();
+    });
+    mq=m;try{m.open('fsdtr/'+code)}catch(e){}
+  };
+  const lose=()=>{                                        // 連線中斷：自動重連最多 40 秒，不再一斷線就全部回首頁
+    if(!lostAt)lostAt=now();
+    if(now()-lostAt>40000){toMenu('與伺服器的連線中斷了');return}
+    toast('連線不穩，重新連線中…','bad');
+    clearTimeout(rcT);rcT=setTimeout(()=>{if(mode==='menu')return;try{mq.close()}catch(e){}mk()},2000);
+  };
+  mk();
 }
 function toMenu(m){
   if(mq){send({t:'leave'});mq.close()}
@@ -1117,7 +1132,7 @@ function ev(to,m,k,s){const o={t:'ev',to:to||null,m,k,s};send(o);cEv(o)}
 function hostTick(){
   if(!isHost)return;
   const n=performance.now(),dt=Math.min(.2,(n-(hostTick.l||n))/1000);hostTick.l=n;
-  if(mode!=='menu')lob.p.slice().forEach(p=>{if(p.i!==me.id&&now()-(lastHB[p.i]||now())>10000)dropPlayer(p.i)});
+  if(mode!=='menu')lob.p.slice().forEach(p=>{if(p.i!==me.id&&now()-(lastHB[p.i]||now())>30000)dropPlayer(p.i)});
   if(mode==='lobby'||mode==='end'){hostTick.b=(hostTick.b||0)+dt;if(hostTick.b>2){hostTick.b=0;bcastLob()}}
   if(!G)return;
   if(G.ph==='end'){G.endAcc+=dt;if(G.endAcc>1){G.endAcc=0;send(snapObj())}return}
@@ -1415,10 +1430,18 @@ setInterval(()=>{
   if(!mq||!mq.ok)return;
   if(mode==='play')send({t:'pos',x:+pl.x.toFixed(2),z:+pl.z.toFixed(2),a:+pl.a.toFixed(2)});
 },100);
-setInterval(()=>{
-  if(mq&&mq.ok&&!isHost&&mode!=='menu')send({t:'hb'});
-  if(!isHost&&mode!=='menu'&&mode!=='joining'&&hostSeen&&now()-hostSeen>10000)toMenu('房主已離線');
-},2000);
+function hbTick(){
+  const n=now();if(n-(hbTick.l||0)<1500)return;hbTick.l=n;
+  if(mq&&mq.ok){
+    if(!isHost&&mode!=='menu')send({t:'hb'});
+    if(n-(hbTick.p||0)>12000){hbTick.p=n;mq.raw([0xC0,0])}   // 另外主動 ping，維持 MQTT 連線
+  }
+  if(!isHost&&mode!=='menu'&&mode!=='joining'&&hostSeen&&n-hostSeen>30000)toMenu('房主已離線');
+}
+setInterval(hbTick,2000);
+/* 背景分頁的 setInterval 會被瀏覽器降頻（最慢一分鐘一次）→ 心跳斷掉被判定離線。改用 Web Worker 的計時器（不會被降頻）補上心跳，房主分頁在背景時也繼續推進狀態 */
+try{const w=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),1000)'])));w.onmessage=()=>{hbTick();if(document.hidden&&isHost)hostTick()}}catch(e){}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){hostSeen=now();if(isHost)Object.keys(lastHB).forEach(k=>lastHB[k]=now());hbTick.l=0;hbTick()}});   // 切回來時重新給寬限期
 addEventListener('beforeunload',()=>{if(mq&&mq.ok)send({t:'leave'})});
 
 
