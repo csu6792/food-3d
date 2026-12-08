@@ -896,9 +896,10 @@ class MQ{
 /* ===== 連線與房間 ===== */
 const me={id:Math.random().toString(36).slice(2,8),name:'店員'};
 let mq=null,room='',isHost=false,hostId='',lob={p:[],ph:'lobby'},G=null,S=null,mode='menu',hostSeen=0;
-let probing=false,collided=false,joinTimer=null;
+let probing=false,collided=false,joinTimer=null,found={},pickT=null;   // found：加入時回應的房主
 const lastHB={},remote={},gone={};   // gone：斷線者的顏色／職責（依暱稱記住，重連時還原）
-const send=o=>{o.f=me.id;if(mq&&mq.ok)mq.pub(JSON.stringify(o))};
+const send=o=>{o.f=me.id;if(!isHost&&hostId)o.hx=hostId;   // hx：訪客指定的房主
+  if(mq&&mq.ok)mq.pub(JSON.stringify(o))};
 function showScr(id){['menu','lobby','end'].forEach(s=>$(s).classList.toggle('on',s===id));$('hud').classList.toggle('on',id==='hud')}
 function msg(el,t){$(el).textContent=t||''}
 function myName(){return($('nick').value.trim()||'店員').slice(0,8)}
@@ -906,7 +907,7 @@ function freeColor(){for(let i=0;i<4;i++)if(!lob.p.some(p=>p.c===i))return i;ret
 
 function connect(code,onReady,onFail){
   if(mq)mq.close();
-  room=code;let ready=false,lostAt=0,rcT=null;
+  room=code;hostId='';found={};clearTimeout(pickT);pickT=null;let ready=false,lostAt=0,rcT=null;
   const mk=()=>{
     const m=new MQ(WS_URL,'dtr'+me.id+Math.random().toString(36).slice(2,5),onMsg,st=>{
       if(m!==mq)return;                                   // 舊連線的事件一律忽略
@@ -931,7 +932,7 @@ function connect(code,onReady,onFail){
 }
 function toMenu(m){
   if(mq){send({t:'leave'});mq.close()}
-  mq=null;isHost=false;G=null;S=null;lob={p:[],ph:'lobby'};mode='menu';probing=false;clearTimeout(joinTimer);
+  mq=null;isHost=false;G=null;S=null;lob={p:[],ph:'lobby'};mode='menu';probing=false;clearTimeout(joinTimer);clearTimeout(pickT);pickT=null;hostId='';found={};
   Object.keys(remote).forEach(k=>delete remote[k]);
   showScr('menu');msg('mmsg',m||'');
   ['bCreate','bJoin'].forEach(b=>$(b).disabled=false);
@@ -952,7 +953,7 @@ function createRoom(tries){
   if(!typed)code=String(1000+Math.floor(Math.random()*9000));
   $('bCreate').disabled=$('bJoin').disabled=true;msg('mmsg','連線中…');
   connect(code,()=>{
-    probing=true;collided=false;
+    probing=true;collided=false;send({t:'probe'});
     setTimeout(()=>{
       probing=false;
       if(collided){mq.close();mq=null;if(typed||tries>=3){toMenu('這個房號已經有人使用了');return}createRoom(tries+1);return}
@@ -979,6 +980,8 @@ $('bJoin').onclick=()=>{
 function onMsg(raw){
   let o;try{o=JSON.parse(raw)}catch(e){return}
   if(!o||o.f===me.id)return;
+  if(o.hx&&o.hx!==me.id&&isHost)return;                       // 訪客指定給別的房主
+  if(!isHost&&(o.t==='snap'||o.t==='ev')&&o.f!==hostId)return;  // 只收自己房主的狀態
   switch(o.t){
     case'join':if(isHost&&!probing)hJoin(o);break;
     case'role':if(isHost)hRole(o);break;
@@ -988,10 +991,11 @@ function onMsg(raw){
     case'act':if(isHost&&G&&G.ph==='play'){lastHB[o.f]=now();hostAct(o.f,o.k,o.s)}break;
     case'cmd':if(isHost)hCmd(o);break;
     case'leave':if(isHost)dropPlayer(o.f);break;
-    case'lob':if(isHost){if(probing)collided=true}else cLob(o);break;
+    case'probe':if(isHost)bcastLob();break;
+    case'lob':if(probing)collided=true;else if(!isHost)onLob(o);break;
     case'snap':if(!isHost)applySnap(o);break;
     case'ev':if(!isHost)hostSeen=now();cEv(o);break;
-    case'deny':if(o.to===me.id&&mode==='joining'){toMenu(o.m)}break;
+    case'deny':if(o.to===me.id&&mode==='joining'&&(!hostId||o.f===hostId)){toMenu(o.m)}break;
   }
 }
 
@@ -1053,6 +1057,20 @@ function doCmd(pid,a,k,n){
     if(pid!==me.id)return;G.open=false;G.ph='end';saveProg();
   }
   bcSnap();
+}
+/* 訪客只認一位房主；同房號有多位時，優先選「在大廳等待」的那間 */
+function onLob(o){
+  if(hostId){if(o.h===hostId)cLob(o);return}
+  if(mode!=='joining')return;
+  found[o.h]=o;
+  if(pickT)return;
+  pickT=setTimeout(()=>{
+    pickT=null;if(mode!=='joining'||hostId)return;
+    const all=Object.values(found),best=all.find(x=>x.ph==='lobby')||all[0];
+    all.forEach(x=>{if(x!==best)send({t:'leave',hx:x.h})});   // 從另一間退出
+    hostId=best.h;cLob(best);
+    send({t:'join',n:me.name,o:MYO});
+  },700);
 }
 function cLob(o){
   hostSeen=now();hostId=o.h;
@@ -1135,7 +1153,7 @@ function hostTick(){
   if(!isHost)return;
   const n=performance.now(),dt=Math.min(.2,(n-(hostTick.l||n))/1000);hostTick.l=n;
   if(mode!=='menu')lob.p.slice().forEach(p=>{if(p.i!==me.id&&now()-(lastHB[p.i]||now())>30000)dropPlayer(p.i)});
-  if(mode==='lobby'||mode==='end'){hostTick.b=(hostTick.b||0)+dt;if(hostTick.b>2){hostTick.b=0;bcastLob()}}
+  if(mode!=='menu'){hostTick.b=(hostTick.b||0)+dt;if(hostTick.b>2){hostTick.b=0;bcastLob()}}
   if(!G)return;
   if(G.ph==='end'){G.endAcc+=dt;if(G.endAcc>1){G.endAcc=0;send(snapObj())}return}
   if(G.ph!=='play')return;
