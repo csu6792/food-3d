@@ -2646,15 +2646,15 @@ let doorPush=false;
 function addDoor(o){
   const w=o.w,d={a:0,t:0,idle:9,x:o.x,z:o.z,blk:o.blk};
   const g=new THREE.Group();g.position.set(o.x,0,o.hz);scene.add(g);      // 鉸鏈在南側門框
-  box(o.th||.05,2.05,w,OAKM,0,1.025,-(w/2+.02),g);
+  const H=o.h||2.07;box(o.th||.05,H,w,OAKM,0,H/2,-(w/2+.02),g);   // 門板要貼滿門框，不留縫
   box((o.th||.05)+.006,.22,w-.06,STEEL,0,.13,-(w/2+.02),g);                  // 踢腳板
   box((o.th||.05)+.008,.3,.12,STEEL,0,1.05,-(w-.08),g);                      // 推板
   [-1,1].forEach(sg=>{cyl(.012,.012,.14,CHROME,sg*((o.th||.05)/2+.012),.98,-(w-.08),g,8).rotation.x=Math.PI/2});
   d.g=g;DOORS.push(d);return d;
 }
 const DOOR=addDoor({x:-10.5,z:-1.7,hz:-1.25,w:.86,blk:[-10.65,-10.35,-2.07,-1.33]});          // 辦公室
-addDoor({x:-10.5,z:-4.8,hz:-4.3,w:.86,blk:[-10.65,-10.35,-5.15,-4.45]});                       // 休息室
-addDoor({x:-12.75,z:-5.6,hz:-5.15,w:.8,th:.04,blk:[-12.9,-12.6,-5.85,-5.35]});                // 休息室→廁所
+addDoor({x:-10.5,z:-4.8,hz:-4.285,w:1.0,blk:[-10.65,-10.35,-5.15,-4.45]});                       // 休息室
+addDoor({x:-12.75,z:-5.6,hz:-5.135,w:.9,th:.04,blk:[-12.9,-12.6,-5.85,-5.35]});                // 休息室→廁所
 function doorBlock(x,z){return DOORS.find(d=>Math.abs(d.a)<.9&&x>d.blk[0]&&x<d.blk[1]&&z>d.blk[2]&&z<d.blk[3])}
 function updateDoor(dt){
   DOORS.forEach(d=>{
