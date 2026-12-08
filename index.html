@@ -1359,6 +1359,34 @@ function pkgTex(k){
   return TXC[k]=t;
 }
 
+/* ===== 擬真人物：頭部（眼白＋虹膜、眉、鼻、嘴、耳、髮）與半身像（客人用）===== */
+const SKIN=['#f1c9a5','#e2b48f','#c98f64','#8d5a3b','#f4d3b5'],HAIRC=['#1e1612','#3b2616','#6a4524','#9a7a45','#14141a','#7a2f1f'];
+function makeHead(skin,hair,opt){
+  opt=opt||{};
+  const g=new THREE.Group();
+  const S=(c,x,y,z,sx,sy,sz,rg)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(1,20,14),mat(c,{roughness:rg||.55}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;g.add(m);return m};
+  S(skin,0,0,0,.092,.115,.1);                    // 頭顱（橢球）
+  S(skin,0,-.062,.012,.076,.07,.08);             // 下巴與臉頰
+  S(skin,0,-.012,.098,.014,.018,.02);            // 鼻
+  [-1,1].forEach(s=>{
+    S(skin,s*.093,-.002,-.004,.014,.028,.02);                 // 耳
+    S('#ffffff',s*.037,.022,.087,.018,.0125,.01,.3);          // 眼白
+    S(opt.eye||'#3a2416',s*.037,.022,.095,.0085,.0085,.004,.2); // 虹膜
+    const br=new THREE.Mesh(new THREE.BoxGeometry(.042,.007,.008),mat(hair,{roughness:.9}));br.position.set(s*.038,.056,.092);br.rotation.z=-s*.12;g.add(br);
+  });
+  const sm=new THREE.Mesh(new THREE.TorusGeometry(.018,.0028,6,14,Math.PI),mat('#a4554c',{roughness:.5}));sm.rotation.z=Math.PI;sm.position.set(0,-.048,.092);g.add(sm);   // 微笑
+  S(hair,0,.022,-.022,.099,.108,.104,.9);        // 頭髮（臉的部分被頭顱蓋住，只露出頭頂與後側）
+  if(opt.fem){S(hair,0,-.01,-.122,.036,.075,.036,.9);S('#d62d20',0,.035,-.1,.02,.014,.02,.6)}   // 馬尾與髮圈
+  return g;
+}
+function makeBust(skin,hair,shirt,fem){
+  const g=new THREE.Group(),M=(geo,c,x,y,z)=>{const m=new THREE.Mesh(geo,mat(c,{roughness:.7}));m.position.set(x,y,z);m.castShadow=true;g.add(m);return m};
+  M(new THREE.CylinderGeometry(.045,.05,.1,12),skin,0,-.15,0);
+  M(new THREE.CylinderGeometry(.17,.15,.44,16),shirt,0,-.4,0).scale.z=.7;
+  [-1,1].forEach(s=>M(new THREE.SphereGeometry(.07,12,8),shirt,s*.17,-.22,0));
+  g.add(makeHead(skin,hair,{fem}));
+  return g;
+}
 /* ===== 食物擬真模型庫（參考麥當勞實物）：芝麻麵包／薯條與紅色薯條盒／裹粉雞塊／捲曲生菜葉 ===== */
 const FOOD={},FG={};
 const fh=a=>{const v=Math.sin(a*127.1+311.7)*43758.5453;return v-Math.floor(v)};
@@ -1757,8 +1785,8 @@ function makeCar(k,v){
   [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(a=>{const w=cyl(.36,.36,.26,'#161616',a[0]*o.L*.32,.36,a[1]*.85,g,18);w.rotation.x=Math.PI/2;
     const r=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.28,12),new THREE.MeshStandardMaterial({color:'#c9ced2',metalness:.95,roughness:.25}));w.add(r);wheels.push(w)});
   const dx=v===2?-o.L*.22:-.1,dy=H+h+.2;
-  sph(.15,'#e2b48f',dx,dy+.22,.4,g);box(.34,.4,.3,['#456','#654','#546','#465'][k%4],dx,dy-.1,.4,g);
-  if(k%2===0){sph(.14,'#d9a67f',dx,dy+.2,-.4,g);box(.32,.36,.28,'#a55',dx,dy-.1,-.4,g)}
+  {const b=makeBust(SKIN[k%5],HAIRC[(k*2+1)%6],['#456','#654','#546','#465'][k%4],k%3===1);b.position.set(dx,dy+.22,.4);b.rotation.y=-Math.PI/2;g.add(b)}
+  if(k%2===0){const b=makeBust(SKIN[(k+2)%5],HAIRC[(k*3+2)%6],'#a55',k%3!==1);b.position.set(dx,dy+.2,-.4);b.rotation.y=-Math.PI/2;g.add(b)}
   g.userData.wheels=wheels;g.userData.x=34;
   return g;
 }
@@ -3608,20 +3636,55 @@ ring.rotation.x=-Math.PI/2;ring.position.y=.04;ring.visible=false;scene.add(ring
 const avatars={};
 function makeAvatar(col,o){
   o=validO(o);
-  const g=new THREE.Group(),skin='#e2b48f',shirt=SHIRT_PAL[o[0]][0],capc=SHIRT_PAL[o[1]][0],pants=PANT_PAL[o[2]][0],dk='#26262c';
-  const leg=x=>{const p=new THREE.Group();p.position.set(x,.84,0);cyl(.09,.07,.8,pants,0,-.42,0,p,12);box(.15,.09,.28,'#141414',0,-.84,.05,p);g.add(p);return p};
-  const legL=leg(-.12),legR=leg(.12);
-  cyl(.24,.2,.62,shirt,0,1.2,0,g,18);cyl(.215,.215,.1,dk,0,.9,0,g,18);
-  box(.3,.36,.03,dk,0,1.08,.2,g,false);box(.1,.05,.01,'#fff',.1,1.36,.225,g,false);
-  const arm=x=>{const p=new THREE.Group();p.position.set(x,1.46,0);sph(.1,shirt,0,0,0,p);cyl(.08,.07,.3,shirt,0,-.18,0,p,10);cyl(.055,.05,.32,skin,0,-.48,0,p,10);sph(.06,skin,0,-.66,0,p);g.add(p);return p};
-  const armL=arm(-.34),armR=arm(.34);
-  cyl(.07,.08,.1,skin,0,1.55,0,g,10);sph(.17,skin,0,1.73,0,g,1.1);
-  sph(.022,'#222',-.065,1.75,.15,g);sph(.022,'#222',.065,1.75,.15,g);box(.04,.03,.03,'#d49a78',0,1.7,.17,g,false);
-  const cap=new THREE.Mesh(new THREE.SphereGeometry(.185,16,8,0,Math.PI*2,0,Math.PI/2),mat(capc));cap.position.y=1.76;cap.castShadow=true;g.add(cap);
-  box(.26,.02,.17,capc,0,1.78,.2,g,false);
+  const ci=Math.max(0,PCOL.indexOf(col)),skin=SKIN[(ci*2+1)%5],hair=HAIRC[[1,4,0,5][ci%4]],fem=ci%2===1;
+  const shirt=SHIRT_PAL[o[0]][0],capc=SHIRT_PAL[o[1]][0],pants=PANT_PAL[o[2]][0];
+  const g=new THREE.Group();
+  const M=(geo,c,x,y,z,p,ro)=>{const m=new THREE.Mesh(geo,mat(c,{roughness:ro||.65}));m.position.set(x,y,z);m.castShadow=true;(p||g).add(m);return m};
+  const CY=(rt,rb,hh,sg)=>new THREE.CylinderGeometry(rt,rb,hh,sg||14),SP=r=>new THREE.SphereGeometry(r,14,10);
+  // 腿：大腿→膝蓋（可彎曲）→小腿→運動鞋
+  const leg=x=>{
+    const p=new THREE.Group();p.position.set(x,.86,0);g.add(p);
+    M(CY(.09,.07,.43),pants,0,-.21,0,p);
+    const kn=new THREE.Group();kn.position.set(0,-.43,0);p.add(kn);
+    M(SP(.07),pants,0,0,0,kn);M(CY(.068,.05,.4),pants,0,-.2,0,kn);
+    const ft=new THREE.Group();ft.position.set(0,-.4,0);kn.add(ft);
+    M(CY(.05,.046,.03),'#f2efe8',0,.005,0,ft);
+    M(SP(.06),'#1d1d22',0,0,.06,ft,.5).scale.set(.95,.62,1.75);
+    M(new THREE.BoxGeometry(.1,.025,.25),'#f4f4f4',0,-.012,.05,ft,.6);
+    return{p,kn};
+  };
+  const lL=leg(-.095),lR=leg(.095);
+  // 軀幹：橢圓剖面（胸寬、前後薄）、骨盆、皮帶
+  M(CY(.17,.165,.2,18),pants,0,.93,0).scale.z=.66;
+  M(CY(.19,.165,.58,20),shirt,0,1.14,0).scale.z=.62;
+  M(CY(.172,.172,.035,18),'#1b1b1f',0,1.0,0,g,.5).scale.z=.67;
+  M(new THREE.BoxGeometry(.04,.03,.01),'#c9ced2',0,1.0,.117,g,.3);
+  // 領口、胸前標誌與名牌
+  const cl=M(new THREE.TorusGeometry(.07,.018,8,18),'#f4f1e6',0,1.43,0);cl.rotation.x=Math.PI/2;
+  const lg=M(new THREE.CylinderGeometry(.02,.02,.004,16),'#ffc72c',.09,1.3,.113,g,.4);lg.rotation.x=Math.PI/2;
+  M(new THREE.BoxGeometry(.055,.022,.004),'#ffffff',-.09,1.3,.113);
+  // 手臂：肩→短袖→上臂→手肘（可彎曲）→前臂→手掌與拇指
+  const arm=s=>{
+    const p=new THREE.Group();p.position.set(s*.235,1.4,0);g.add(p);
+    M(SP(.07),shirt,0,0,0,p);M(CY(.062,.057,.2),shirt,0,-.1,0,p);M(CY(.05,.044,.13),skin,0,-.265,0,p);
+    const el=new THREE.Group();el.position.set(0,-.33,0);p.add(el);
+    M(SP(.045),skin,0,0,0,el);M(CY(.044,.034,.27),skin,0,-.135,0,el);
+    M(SP(.04),skin,0,-.3,0,el).scale.set(.95,1.35,.6);
+    M(SP(.016),skin,-s*.03,-.275,.02,el);
+    return{p,el};
+  };
+  const aL=arm(-1),aR=arm(1);
+  // 頸與頭、鴨舌帽
+  M(CY(.048,.052,.1),skin,0,1.47,0);
+  const hd=makeHead(skin,hair,{fem});hd.position.set(0,1.64,0);g.add(hd);
+  const cm=mat(capc,{roughness:.8});
+  const dome=new THREE.Mesh(new THREE.SphereGeometry(.108,24,12,0,Math.PI*2,0,Math.PI/2),cm);dome.scale.set(1,.8,1.08);dome.position.y=.066;dome.castShadow=true;hd.add(dome);
+  const brim=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,.01,24,1,false,-1.25,2.5),cm);brim.scale.set(1.05,1,1.4);brim.position.set(0,.066,.02);brim.rotation.x=.12;brim.castShadow=true;hd.add(brim);
+  const bt=new THREE.Mesh(new THREE.SphereGeometry(.012,8,6),cm);bt.position.y=.152;hd.add(bt);
+  const lp=new THREE.Mesh(new THREE.CircleGeometry(.022,16),mat('#ffc72c',{roughness:.5}));lp.position.set(0,.115,.113);lp.rotation.x=-.45;hd.add(lp);
   const rg=new THREE.Mesh(new THREE.RingGeometry(.42,.54,22),new THREE.MeshBasicMaterial({color:col,side:THREE.DoubleSide}));rg.rotation.x=-Math.PI/2;rg.position.y=.03;g.add(rg);
   const hands=new THREE.Group();hands.position.set(0,1.0,.55);g.add(hands);
-  g.userData={legL,legR,armL,armR,hands,hk:'',walk:0,lx:0,lz:0};
+  g.userData={legL:lL.p,legR:lR.p,knL:lL.kn,knR:lR.kn,armL:aL.p,armR:aR.p,elL:aL.el,elR:aR.el,hands,hk:'',walk:0,lx:0,lz:0};
   return g;
 }
 function buildPlayers(){
@@ -3655,6 +3718,8 @@ function updateAvatars(dt){
     const moving=mv>.8;u.walk+=moving?dt*11:0;
     const sw=moving?Math.sin(u.walk)*.7:0;
     u.legL.rotation.x=sw;u.legR.rotation.x=-sw;u.armL.rotation.x=-sw*.8;u.armR.rotation.x=sw*.8;
+    u.knL.rotation.x=Math.max(0,-sw)*1.1;u.knR.rotation.x=Math.max(0,sw)*1.1;
+    u.elL.rotation.x=u.elR.rotation.x=-.2-Math.abs(sw)*.35;
     g.position.y=moving?Math.abs(Math.sin(u.walk))*.05:0;
     // 手上拿的東西
     const H=(S&&S.hd&&S.hd[id])||[],hk=H.join(',');
