@@ -1552,7 +1552,7 @@ safe('walls',()=>{
   const wallN=(x0,x1,y0,y1)=>box(x1-x0,y1-y0,.45,WC,(x0+x1)/2,(y0+y1)/2,-5.725);
   wallN(-10.7,-2.0,0,WALLH);wallN(0,7.7,0,WALLH);wallN(-2.0,0,2.3,WALLH);   // 中間 2 公尺寬是通往窗口亭的出入口
   box(.4,WALLH,2.15,WC,-10.5,WALLH/2,-3.225);box(.4,WALLH,.2,WC,-10.5,WALLH/2,-5.4);box(.4,1.1,1.0,WC,-10.5,2.65,-4.8);box(.4,WALLH,.85,WC,-10.5,WALLH/2,-6.375);box(.4,WALLH,8.15,WC,-10.5,WALLH/2,2.825);box(.4,1.1,.9,WC,-10.5,2.65,-1.7);   // 西牆（廚房側開門通往辦公室）
-  box(.4,WALLH,6.35,WC,7.5,WALLH/2,-2.325);box(.4,WALLH,5.15,WC,7.5,WALLH/2,4.325);box(.4,1.1,.9,WC,7.5,2.65,1.3);            // 東牆（z 0.85~1.75 是通往東側新廁所的門洞）
+  box(.4,WALLH,2.7,WC,7.5,WALLH/2,-4.15);box(.4,WALLH,2.75,WC,7.5,WALLH/2,-.525);box(.4,1.1,.9,WC,7.5,2.65,-2.35);box(.4,WALLH,5.15,WC,7.5,WALLH/2,4.325);box(.4,1.1,.9,WC,7.5,2.65,1.3);            // 東牆（z 0.85~1.75 是通往東側新廁所的門洞）
   box(18.4,.3,.4,WC,CX,3.05,6.7);box(18.4,.12,.4,WC,CX,.06,6.7);   // 南牆上下緣（中間是玻璃）
   // 屋頂（讓陽光只能從窗戶進來）
   box(19.6,.3,13.6,'#6b6f73',CX,3.35,.9);
@@ -1574,9 +1574,9 @@ safe('walls',()=>{
   const tN1=tileMat(8.1,1.03),tN2=tileMat(7.1,1.03);
   vplane(8.1,1.03,tN1,-6.25,1.485,-5.49,0);vplane(7.1,1.03,tN2,3.75,1.485,-5.49,0);
   vplane(2.15,2.0,tileMat(2.15,2.0),-10.29,1.0,-3.225,Math.PI/2);vplane(.2,2.0,tileMat(.2,2.0),-10.29,1.0,-5.4,Math.PI/2);vplane(.95,2.0,tileMat(.95,2.0),-10.29,1.0,-.775,Math.PI/2);
-  vplane(5.2,2.0,tileMat(5.2,2.0),7.29,1.0,-2.9,-Math.PI/2);
+  vplane(2.7,2.0,tileMat(2.7,2.0),7.29,1.0,-4.15,-Math.PI/2);vplane(1.6,2.0,tileMat(1.6,2.0),7.29,1.0,-1.1,-Math.PI/2);   // 中間讓出倉庫門洞
   box(8.1,.025,.04,STEEL,-6.25,2.01,-5.48,scene,false);box(7.1,.025,.04,STEEL,3.75,2.01,-5.48,scene,false);
-  box(.04,.025,2.15,STEEL,-10.28,2.01,-3.225,scene,false);box(.04,.025,.2,STEEL,-10.28,2.01,-5.4,scene,false);box(.04,.025,.95,STEEL,-10.28,2.01,-.775,scene,false);box(.04,.025,5.2,STEEL,7.28,2.01,-2.9,scene,false);
+  box(.04,.025,2.15,STEEL,-10.28,2.01,-3.225,scene,false);box(.04,.025,.2,STEEL,-10.28,2.01,-5.4,scene,false);box(.04,.025,.95,STEEL,-10.28,2.01,-.775,scene,false);box(.04,.025,2.7,STEEL,7.28,2.01,-4.15,scene,false);box(.04,.025,1.6,STEEL,7.28,2.01,-1.1,scene,false);
   // 內牆：餐區（西側為點餐區深褐磚牆，東側紅色主牆）
   vplane(1.15,WALLH,WR,7.29,WALLH/2,.275,-Math.PI/2);vplane(4.75,WALLH,WR,7.29,WALLH/2,4.125,-Math.PI/2);vplane(.9,1.1,WR,7.29,2.65,1.3,-Math.PI/2);   // 中間讓出廁所門洞
   box(.04,.05,1.15,YELP,7.27,1.0,.275,scene,false);box(.04,.05,4.75,YELP,7.27,1.0,4.125,scene,false);
@@ -2006,14 +2006,14 @@ safe('trashBin',()=>{
 });
 safe('kitchen-misc',()=>{
   // 東牆：高處置物架（冰箱已移到北側檯面下方，讓中島可以繞一圈）
-  [1.65,2.05].forEach(y=>{box(.4,.04,1.5,STEEL_D,7.1,y,-1.2);
-    for(let j=0;j<3;j++)box(.3,.22,.38,['#c9a36b','#d5c8a8','#b89560'][j%3],7.1,y+.13,-1.75+j*.5)});
+  [1.65,2.05].forEach(y=>{box(.4,.04,1.0,STEEL_D,7.1,y,-1.05);
+    for(let j=0;j<2;j++)box(.3,.22,.38,['#c9a36b','#d5c8a8','#b89560'][j%3],7.1,y+.13,-1.3+j*.5)});
   // 牆面小物：時鐘、滅火器、洗手標示
   const ck=ctex(128,128,(g,W,H)=>{g.fillStyle='#fff';g.beginPath();g.arc(64,64,60,0,7);g.fill();g.strokeStyle='#222';g.lineWidth=6;g.stroke();for(let i=0;i<12;i++){const a=i*Math.PI/6;g.beginPath();g.moveTo(64+Math.sin(a)*50,64-Math.cos(a)*50);g.lineTo(64+Math.sin(a)*57,64-Math.cos(a)*57);g.stroke()}g.lineWidth=5;g.beginPath();g.moveTo(64,64);g.lineTo(64+Math.sin(5.2)*28,64-Math.cos(5.2)*28);g.stroke();g.lineWidth=3;g.beginPath();g.moveTo(64,64);g.lineTo(64+Math.sin(1.05)*42,64-Math.cos(1.05)*42);g.stroke()});
   panel(.4,.4,-10.28,2.55,-3.5,Math.PI/2,ck);
   cyl(.07,.07,.4,'#c2271c',-3.2,.75,-.52,scene,12);box(.1,.06,.04,BLACK,-3.2,1.0,-.52);
   const hw=ctex(128,128,(g,W,H)=>{g.fillStyle='#1d6fb8';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.font='900 26px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText('勤洗手',W/2,40);g.fillText('保衛生',W/2,80)});
-  const rt=lightbox(1.6,.8,7.26,2.5,-3.3,-Math.PI/2,menuBoard('今日營業',[['得來速','開放','burger'],['前櫃檯','休息','cup']]));
+  const rt=lightbox(1.6,.8,7.26,2.5,-3.7,-Math.PI/2,menuBoard('今日營業',[['得來速','開放','burger'],['前櫃檯','休息','cup']]));
   // 菜單看板
   lightbox(2.88,.72,-8.0,2.8,-5.47,0,menuBoard('招牌',[['經典漢堡','$60','burger'],['黃金薯條','$40','fries'],['麥克雞塊','$50','nug']]));
   lightbox(2.88,.72,-4.9,2.8,-5.47,0,menuBoard('飲料甜點',[['冰涼飲料','$30','cup'],['蛋捲冰淇淋','$25','cone'],['玉米濃湯','$35','soup']]));
@@ -2477,6 +2477,51 @@ safe('wc2',()=>{
   box(.18,.4,.28,WHITEP,10.01,1.35,2.75);
   cyl(.13,.1,.33,'#2b2d33',9.9,.17,3.2,scene,14);
   panel(.4,.4,CXm,1.55,Z0+.015,0,ctex(128,128,(g,W,H)=>{g.fillStyle='#1d6fb8';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.font='900 26px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText('勤洗手',W/2,40);g.fillText('保衛生',W/2,80)}));
+});
+safe('storage',()=>{
+  // ===== 廚房東側外加：倉庫（冷凍庫旁；已蓋好，門先鎖著，暫不開放） =====
+  // 室內 x 7.7~10.1、z -4.65~-0.85；門在廚房東牆 z -2.8~-1.9。
+  // 之後要開放：把這扇門改成 addDoor()，並在 hit() 加入室內範圍（x 7.7~10.1, z -4.65~-0.85）與門洞即可。
+  const X0=7.7,X1=10.1,Z0=-4.65,Z1=-.85,DZ=-2.35,CXm=(X0+X1)/2,CZm=(Z0+Z1)/2;
+  const FRM='#4a4f55',CARD=['#c9a36b','#d5b17a','#b89560','#cfae7c'];
+  // 外殼與屋頂
+  box(2.6,WALLH,.2,WC,9.0,WALLH/2,-4.75);box(2.6,WALLH,.2,WC,9.0,WALLH/2,-.75);box(.2,WALLH,4.2,WC,10.2,WALLH/2,-2.75);
+  box(2.9,.3,4.3,'#6b6f73',9.05,3.35,-2.75);
+  box(2.64,.2,.24,REDP,9.0,2.95,-4.75);box(2.64,.2,.24,REDP,9.0,2.95,-.75);box(.24,.2,4.24,REDP,10.2,2.95,-2.75);
+  // 地板（水泥）、天花板、門檻
+  plane2(X1-X0,Z1-Z0,new SM({color:'#8d8f92',roughness:.85}),CXm,CZm,.005);
+  plane2(X1-X0,Z1-Z0,WCEIL,CXm,CZm,WALLH-.01,Math.PI/2);
+  plane2(.4,.9,new SM({color:'#8d8f92',roughness:.9}),7.5,DZ,.004);box(.4,.02,.9,ALU,7.5,.01,DZ,scene,false);
+  // 門框（深灰鋼框）與關著的鋼門（廚房側）
+  box(.4,2.1,.07,FRM,7.5,1.05,-2.765);box(.4,2.1,.07,FRM,7.5,1.05,-1.935);box(.4,.07,.94,FRM,7.5,2.07,DZ);
+  box(.05,2.0,.76,STEEL_D,7.5,1.0,DZ);box(.052,.22,.7,STEEL,7.5,.12,DZ);
+  [.55,1.0,1.45].forEach(y=>box(.056,.03,.7,STEEL,7.5,y,DZ,scene,false));          // 門板橫向加強肋
+  box(.03,.3,.1,CHROME,7.455,1.05,-1.99);                                            // 把手
+  box(.03,.1,.14,CHROME,7.455,1.1,-2.7);cyl(.025,.025,.07,'#d9a21b',7.44,.98,-2.7,scene,10);   // 掛鎖
+  // 門上牌子與門楣標示
+  panel(.5,.32,7.46,1.65,DZ,-Math.PI/2,ctex(256,160,(g,W,H)=>{
+    g.fillStyle='#ffd23a';g.fillRect(0,0,W,H);g.fillStyle='#2a1a12';
+    for(let i=-2;i<14;i++){[0,H-16].forEach(y=>{g.beginPath();g.moveTo(i*24,y);g.lineTo(i*24+12,y);g.lineTo(i*24-4,y+16);g.lineTo(i*24-16,y+16);g.closePath();g.fill()})}
+    g.textAlign='center';g.textBaseline='middle';g.font='900 46px '+FONT;g.fillText('暫不開放',W/2,H/2-10);g.font='800 26px '+FONT;g.fillText('CLOSED',W/2,H/2+34)}));
+  panel(.7,.2,7.285,2.5,DZ,-Math.PI/2,ctex(256,80,(g,W,H)=>{g.fillStyle='#4a4f55';g.fillRect(0,0,W,H);g.fillStyle='#ffc72c';g.font='900 40px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText('倉庫',W/2,H/2+2)}));
+  // 倉庫內部：鋼製貨架（東牆、北牆）、棧板與紙箱
+  const rack=(x,z,len,alongZ)=>{
+    const w=alongZ?.5:len,d=alongZ?len:.5;
+    [-1,1].forEach(a=>[-1,1].forEach(b=>box(.05,2.0,.05,'#2f6db5',x+a*(w/2-.03),1.0,z+b*(d/2-.03))));
+    [.25,.8,1.35,1.9].forEach((y,i)=>{
+      box(w,.04,d,STEEL_D,x,y,z);
+      const n=Math.floor(len/.45);
+      for(let j=0;j<n;j++){
+        if(((i+j)%5)===4)continue;
+        const bx=alongZ?x:x-len/2+.25+j*.45,bz=alongZ?z-len/2+.25+j*.45:z;
+        box(.36,.24+((i+j)%3)*.04,.36,CARD[(i+j)%4],bx,y+.14,bz);
+      }
+    });
+  };
+  rack(9.8,-3.15,3.0,true);rack(8.5,-4.35,1.4,false);
+  box(1.1,.12,1.1,'#a07a45',8.9,.06,-1.9);                                            // 棧板
+  [[0,0,.5],[.4,.12,.5],[-.35,.08,.4]].forEach(a=>box(.46,.4,.46,CARD[(a[1]*20|0)%4],8.9+a[0],.32+a[1],-1.9+a[0]*.3,scene,true));
+  box(.5,.35,.46,CARD[1],8.9,.8,-1.9);
 });
 safe('merge',()=>{mergeStatic()});
 STAT=false;
