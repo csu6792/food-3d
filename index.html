@@ -659,7 +659,159 @@ function dtChime(urgent){
   }catch(e){}
 }
 
-function pour(f,v){if(muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const n=Math.floor(AC.sampleRate*.32),b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.sin(i/n*Math.PI);const o=AC.createBufferSource(),fl=AC.createBiquadFilter(),g=AC.createGain();fl.type='bandpass';fl.frequency.value=f;fl.Q.value=.8;g.gain.value=v||.05;o.buffer=b;o.connect(fl);fl.connect(g);g.connect(AC.destination);o.start()}catch(e){}}
+/* ===== 擬真音效引擎：用 DSP 預先算出波形（Minnaert 氣泡、木門共振模態、水流紊流），比單純濾波噪音自然得多 ===== */
+const _r=Math.random,_lg=(a,b)=>a*Math.pow(b/a,_r()),_sm=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)},_ca=(fc,sr)=>1-Math.exp(-2*Math.PI*fc/sr);
+function dspBuf(o){
+  const sr=AC.sampleRate,fd=o.loop?Math.floor(sr*.15):0,n=Math.floor(sr*o.sec),m=n+fd,s=new Float32Array(m);
+  o.gen(s,sr,m);
+  const b=AC.createBuffer(1,n,sr),d=b.getChannelData(0);
+  for(let i=0;i<n;i++)d[i]=s[i];
+  for(let i=0;i<fd;i++){const u=i/fd*Math.PI/2;d[i]=s[i]*Math.sin(u)+s[n+i]*Math.cos(u)}   // 等功率交叉淡化 → 無縫循環
+  if(o.rms){let e=0;for(let i=0;i<n;i++)e+=d[i]*d[i];const k=o.rms/Math.sqrt(e/n+1e-12);for(let i=0;i<n;i++)d[i]*=k}
+  if(o.post)o.post(d,sr,n);
+  let pk=0;for(let i=0;i<n;i++){const a=Math.abs(d[i]);if(a>pk)pk=a}
+  if(pk>.95){const k=.95/pk;for(let i=0;i<n;i++)d[i]*=k}
+  return b;
+}
+/* 氣泡：頻率隨時間略升的衰減正弦（水聲的基本單位）；modal：固定頻率衰減正弦（共振）；burst：高通噪音短脈衝（喀嗒/撞擊） */
+function bub(s,at,f0,amp,dec){at|=0;if(at<0||at>=s.length)return;const sr=AC.sampleRate,L=Math.min(s.length-at,Math.floor(dec*sr*5)),w=6.2831853/sr;let ph=0;for(let j=0;j<L;j++){const t=j/sr;ph+=w*f0*(1+.4*Math.min(1,t/dec));s[at+j]+=amp*Math.exp(-t/dec)*Math.min(1,j/12)*Math.sin(ph)}}
+function modal(s,at,f,amp,dec){at|=0;if(at<0||at>=s.length)return;const sr=AC.sampleRate,L=Math.min(s.length-at,Math.floor(dec*sr*6)),w=6.2831853*f/sr;for(let j=0;j<L;j++)s[at+j]+=amp*Math.exp(-j/sr/dec)*Math.sin(w*j)}
+function burst(s,at,len,amp,hpf){at|=0;if(at<0||at>=s.length)return;const sr=AC.sampleRate,L=Math.min(s.length-at,Math.floor(len*sr*5)),a=_ca(hpf,sr);let y=0;for(let j=0;j<L;j++){const w=_r()*2-1;y+=a*(w-y);s[at+j]+=amp*(w-y)*Math.exp(-j/sr/len)}}
+
+const SB={};
+const SBGEN={
+  /* 水龍頭水柱打在洗手台：寬頻紊流 + 大量小氣泡 + 偶爾較低的水池「咕」 */
+  water:()=>dspBuf({sec:3,loop:1,rms:.2,gen:(s,sr,m)=>{
+    const l1=_ca(9000,sr),l2=_ca(450,sr);let y1=0,y2=0,env=0,tg=0;
+    for(let i=0;i<m;i++){if(i%Math.floor(sr/30)===0)tg=_r();env+=(tg-env)*.002;const w=_r()*2-1;y1+=l1*(w-y1);y2+=l2*(w-y2);s[i]=(y1-y2)*(.7+.6*env)}
+    for(let k=0,N=Math.floor(m/sr*520);k<N;k++)bub(s,_r()*(m-4000),_lg(1500,6000),.05+_r()*.12,.002+_r()*.008);
+    for(let k=0,N=Math.floor(m/sr*14);k<N;k++)bub(s,_r()*(m-6000),_lg(350,1100),.1+_r()*.15,.012+_r()*.02);
+  }}),
+  /* 搓泡泡：每秒約 2.5 次來回的泡沫細碎「沙沙啵啵」 + 濕潤的摩擦聲 */
+  rub:()=>dspBuf({sec:1.6,loop:1,rms:.12,gen:(s,sr,m)=>{
+    const env=t=>Math.pow(Math.abs(Math.sin(Math.PI*2.5*t)),1.4),l1=_ca(1800,sr),l2=_ca(250,sr);let y1=0,y2=0;
+    for(let i=0;i<m;i++){const w=_r()*2-1;y1+=l1*(w-y1);y2+=l2*(w-y2);s[i]=(y1-y2)*env(i/sr)*.5}
+    for(let k=0,N=Math.floor(m/sr*900),c=0;c<N*6&&k<N;c++){const at=_r()*(m-1500)|0;if(_r()<env(at/sr)){bub(s,at,_lg(2500,7500),.08+_r()*.17,.0004+_r()*.0008);k++}}
+  }}),
+  /* 汽水機倒飲料：水柱 + 碳酸細小氣泡 */
+  drink:()=>dspBuf({sec:3.1,loop:1,rms:.2,gen:(s,sr,m)=>{
+    const l1=_ca(7000,sr),l2=_ca(600,sr);let y1=0,y2=0,env=0,tg=0;
+    for(let i=0;i<m;i++){if(i%Math.floor(sr/45)===0)tg=_r();env+=(tg-env)*.003;const w=_r()*2-1;y1+=l1*(w-y1);y2+=l2*(w-y2);s[i]=(y1-y2)*(.65+.7*env)}
+    for(let k=0,N=Math.floor(m/sr*1100);k<N;k++)bub(s,_r()*(m-2000),_lg(4500,9500),.04+_r()*.1,.0006+_r()*.0009);
+    for(let k=0,N=Math.floor(m/sr*170);k<N;k++)bub(s,_r()*(m-3000),_lg(1800,4500),.08+_r()*.12,.003+_r()*.003);
+  }}),
+  /* 玉米濃湯：稠稠的液柱 + 低沉的「咕嚕」大氣泡 + 幫浦低頻 */
+  soup:()=>dspBuf({sec:3.2,loop:1,rms:.16,gen:(s,sr,m)=>{
+    const l1=_ca(900,sr),l2=_ca(120,sr);let y1=0,y2=0,env=0,tg=0;
+    for(let i=0;i<m;i++){if(i%Math.floor(sr/14)===0)tg=_r();env+=(tg-env)*.0015;const w=_r()*2-1;y1+=l1*(w-y1);y2+=l2*(w-y2);s[i]=(y1-y2)*(.6+.8*env)}
+    for(let k=0,N=Math.floor(m/sr*7);k<N;k++)bub(s,_r()*(m-9000),_lg(110,450),.9+_r()*.9,.025+_r()*.035);
+    for(let k=0,N=Math.floor(m/sr*25);k<N;k++)bub(s,_r()*(m-3000),_lg(600,1400),.25+_r()*.3,.006+_r()*.006);
+  },post:(d,sr,n)=>{for(let i=0;i<n;i++)d[i]+=.03*Math.sin(6.2831853*62.5*i/sr)}}),
+  /* 霜淇淋機：馬達嗡嗡（整數週期 → 無縫） + 冰淇淋被擠出的悶濕聲與低頻氣泡 */
+  soft:()=>dspBuf({sec:2.4,loop:1,rms:.1,gen:(s,sr,m)=>{
+    const l1=_ca(380,sr),l2=_ca(60,sr),l3=_ca(2500,sr);let y1=0,y2=0,y3=0,env=0,tg=0;
+    for(let i=0;i<m;i++){if(i%Math.floor(sr/9)===0)tg=_r();env+=(tg-env)*.0012;const w=_r()*2-1;y1+=l1*(w-y1);y2+=l2*(w-y2);y3+=l3*(w-y3);s[i]=(y1-y2)*(.35+1.2*env)+(w-y3)*.03}
+    for(let k=0,N=Math.floor(m/sr*3.5);k<N;k++)bub(s,_r()*(m-9000),_lg(140,380),.35+_r()*.3,.03+_r()*.04);
+  },post:(d,sr,n)=>{for(let i=0;i<n;i++){const t=i/sr;let h=0;for(let k=1;k<=12;k++)h+=Math.sin(6.2831853*100*k*t+k*.7)/k;d[i]+=(.07*h+.012*Math.sin(6.2831853*800*t))*(1+.1*Math.sin(6.2831853*5*t))}}}),
+  /* 洗手乳按壓：塑膠幫浦「喀」+ 乳液「噗啾」+ 彈簧回彈的吸氣聲與第二下「喀」 */
+  soap:()=>dspBuf({sec:.7,gen:(s,sr)=>{
+    burst(s,0,.003,.6,1500);modal(s,0,1400,.28,.02);modal(s,0,2600,.18,.01);
+    const l=_ca(700,sr);let y=0;for(let i=(.05*sr)|0;i<(.3*sr);i++){const t=i/sr,w=_r()*2-1;y+=l*(w-y);s[i]+=y*.9*Math.exp(-Math.pow((t-.14)/.06,2))}
+    [.07,.105,.14,.175,.21].forEach(t=>bub(s,t*sr,_lg(180,520),.22+_r()*.15,.016+_r()*.01));
+    [.09,.16,.22].forEach(t=>bub(s,t*sr,_lg(900,1800),.08,.006));
+    burst(s,.33*sr,.003,.38,1700);modal(s,.33*sr,1200,.18,.02);
+    const a=_ca(2500,sr),b=_ca(300,sr);let p=0,q=0;for(let i=(.34*sr)|0;i<(.46*sr);i++){const t=i/sr,w=_r()*2-1;p+=a*(w-p);q+=b*(w-q);s[i]+=(p-q)*.5*Math.sin(Math.PI*(t-.34)/.12)}
+    bub(s,.43*sr,500,.12,.012);
+  }}),
+  /* 沖水鈕/扳手：按鈕「喀」+ 水箱拉桿「咚」+ 鏈條輕響 */
+  lever:()=>dspBuf({sec:.4,gen:(s,sr)=>{
+    burst(s,0,.002,.55,3000);modal(s,0,1900,.2,.012);modal(s,.004*sr,130,.55,.05);modal(s,.004*sr,260,.2,.03);
+    [.14,.19,.25].forEach(t=>burst(s,t*sr,.002,.12+_r()*.08,2500));
+  }}),
+  /* 沖水：水箱閥門洩水「轟」→ 水流旋轉 → 排水咕嚕、最後「啵嚕嚕」吸乾 → 水箱補水「嘶～」（約 7.4 秒） */
+  flush:()=>dspBuf({sec:7.4,gen:(s,sr,m)=>{
+    let y1=0,y2=0,env=0,tg=0;const a2=_ca(110,sr),n1=Math.floor(sr/25);
+    for(let i=0;i<m;i++){
+      const t=i/sr;if(i%n1===0)tg=_r();env+=(tg-env)*.004;
+      const L=_sm(.02,.3,t)*(1-.7*_sm(1.9,2.8,t))*(1-_sm(2.8,3.2,t));if(L<=0)continue;
+      const fc=900+1500*_sm(.1,1.2,t)-900*_sm(1.9,2.7,t),w=_r()*2-1;
+      y1+=_ca(fc,sr)*(w-y1);y2+=a2*(w-y2);
+      const sw=1+.22*Math.sin(6.2831853*(2.2+.3*t)*t)*_sm(.3,.6,t)*(1-_sm(2,2.6,t));
+      s[i]+=(y1-y2)*L*sw*(.6+.8*env)*1.7;
+    }
+    modal(s,0,95,.5,.06);burst(s,0,.01,.3,600);
+    for(let k=0;k<140;k++)bub(s,(.3+_r()*2.5)*sr,_lg(140,700),.1+_r()*.2,.015+_r()*.025);
+    [2.35,2.6,2.78,2.92,3.04,3.15].forEach(t=>bub(s,(t+_r()*.04)*sr,_lg(75,150),.45+_r()*.15,.08));
+    let lo=0,bd=0;for(let i=(2.5*sr)|0;i<(3.3*sr)|0;i++){const t=i/sr,fc=350+1100*_sm(2.5,3.1,t),f=2*Math.sin(Math.PI*fc/sr),hi=(_r()*2-1)-lo-.3*bd;bd+=f*hi;lo+=f*bd;const e=Math.sin(Math.PI*(t-2.5)/.8);s[i]+=bd*.45*e*e}
+    for(let k=0;k<10;k++)bub(s,(3.05+k*.045+_r()*.02)*sr,_lg(250,500),.15+_r()*.1,.03);
+    let r1=0,l1=0,b1=0;for(let i=(3.3*sr)|0;i<Math.min(m,(7*sr)|0);i++){
+      const t=i/sr,R=_sm(3.3,3.75,t)*(1-_sm(6.1,6.9,t))*(.85+.15*Math.sin(t*3)),w=_r()*2-1;
+      r1+=_ca(2300,sr)*(w-r1);const f=2*Math.sin(Math.PI*(2900+700*_sm(3.3,6.2,t))/sr),hi=w-l1-.25*b1;b1+=f*hi;l1+=f*b1;
+      s[i]+=R*((w-r1)*.22+b1*.07);
+    }
+    bub(s,3.35*sr,220,.3,.05);
+    for(let k=0;k<18;k++)bub(s,(3.4+_r()*1.9)*sr,_lg(350,900),.08+_r()*.1,.02);
+    burst(s,6.95*sr,.004,.15,2000);
+  }}),
+  /* 木門關上：門板撞門框的低頻悶響 + 木板共振 + 鎖舌「喀」入扣板「搭」+ 五金輕微震動（每次略有不同） */
+  doorC:()=>dspBuf({sec:1.5,gen:(s,sr)=>{
+    const dv=.94+_r()*.12;
+    let ph=0;for(let j=0;j<.25*sr;j++){const t=j/sr;ph+=6.2831853*(52+48*Math.exp(-t/.035))/sr;s[j]+=.85*Math.exp(-t/.07)*Math.sin(ph)}
+    const l=_ca(650,sr);let y=0;for(let j=0;j<.12*sr;j++){y+=l*((_r()*2-1)-y);s[j]+=.55*y*Math.exp(-j/sr/.025)}
+    [[158,.34,.2],[231,.3,.15],[347,.24,.11],[489,.17,.085],[672,.11,.06],[921,.07,.045]].forEach(a=>modal(s,0,a[0]*dv,a[1],a[2]));
+    modal(s,0,48*dv,.35,.22);
+    const A=(.014*sr)|0;burst(s,A,.004,.5,2500);[2300,3700,5400].forEach((f,i)=>modal(s,A,f*(.97+_r()*.06),.2/(i+1)+.05,.02-i*.005));
+    const B=((.062+_r()*.01)*sr)|0;burst(s,B,.003,.3,1800);modal(s,B,1700,.15,.03);modal(s,B,2900,.1,.02);
+    for(let k=0;k<4;k++)burst(s,(.12+_r()*.3)*sr,.002,.05+_r()*.05,3000);
+  }}),
+  /* 開門：把手鎖舌縮回的「喀」+ 門扇劃過空氣的輕微風聲 */
+  doorO:()=>dspBuf({sec:.7,gen:(s,sr)=>{
+    burst(s,0,.003,.4,2000);modal(s,0,1200,.2,.012);modal(s,0,2600,.1,.01);modal(s,.03*sr,420,.12,.02);
+    const a=_ca(700,sr),b=_ca(150,sr);let p=0,q=0;for(let i=(.08*sr)|0;i<(.55*sr);i++){const t=i/sr,w=_r()*2-1;p+=a*(w-p);q+=b*(w-q);s[i]+=(p-q)*.12*Math.sin(Math.PI*(t-.08)/.47)}
+  }}),
+  /* 水龍頭關掉後的滴水聲 */
+  drip:()=>dspBuf({sec:.35,gen:(s,sr)=>{bub(s,0,2400,.5,.012);bub(s,.002*sr,1500,.25,.02)}})
+};
+function rb(k){ac();return SB[k]||(SB[k]=SBGEN[k]())}
+let sfxWarmed=false;
+function sfxWarm(){if(sfxWarmed)return;sfxWarmed=true;ac();const ks=Object.keys(SBGEN);let i=0;(function nx(){if(i<ks.length){rb(ks[i++]);setTimeout(nx,60)}})()}   // 第一次互動後在背景預先算好，避免第一次播放時卡頓
+['pointerdown','keydown'].forEach(e=>addEventListener(e,()=>setTimeout(sfxWarm,1200),{once:true}));
+function playBuf(b,v,rate,lp){
+  if(muted)return null;
+  try{ac();const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;if(rate)s.playbackRate.value=rate;g.gain.value=v;let n=s;
+    if(lp){const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=lp;s.connect(f);n=f}
+    n.connect(g);g.connect(AC.destination);s.start();return{s,g}}catch(e){return null}
+}
+/* 飲料/冰淇淋/玉米湯「裝填中」：持續循環的聲音，隨進度改變容器共鳴（杯子越滿音調越高），離開或完成就淡出 */
+const BEVS={},BEVC={drink:{b:'drink',g:.2,f0:700,f1:2600,q:3.5,pg:8},soup:{b:'soup',g:.2,f0:230,f1:800,q:2,pg:6},ice:{b:'soft',g:.22}};
+function bevStart(k){
+  ac();const c=BEVC[k],t=AC.currentTime,s=AC.createBufferSource(),g=AC.createGain();
+  s.buffer=rb(c.b);s.loop=true;s.playbackRate.value=.97+Math.random()*.06;
+  let n=s,pk=null;
+  if(c.f0){pk=AC.createBiquadFilter();pk.type='peaking';pk.Q.value=c.q;pk.gain.value=c.pg;pk.frequency.value=c.f0;s.connect(pk);n=pk}
+  const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=k==='ice'?4500:10000;n.connect(lp);lp.connect(g);g.connect(AC.destination);
+  g.gain.setValueAtTime(.0001,t);s.start(t,Math.random()*1.5);
+  return{on:true,last:0,set(v,p){const n=AC.currentTime;this.last=performance.now();g.gain.setTargetAtTime(v*c.g,n,.06);if(pk)pk.frequency.setTargetAtTime(c.f0+(c.f1-c.f0)*p,n,.12)},
+    stop(){this.on=false;try{const n=AC.currentTime;g.gain.setTargetAtTime(.0001,n,.05);s.stop(n+.4)}catch(e){}}};
+}
+function bevSet(k,on,vol,p){
+  let s=BEVS[k];
+  if(!on||muted){if(s&&s.on)s.stop();return}
+  try{if(!s||!s.on)s=BEVS[k]=bevStart(k);s.set(vol,p)}catch(e){}
+}
+setInterval(()=>{const n=performance.now();for(const k in BEVS){const s=BEVS[k];if(s.on&&n-s.last>600)s.stop()}},400);   // 安全閥：更新停了就自動關聲音
+/* 洗手乳、沖水鈕 */
+function soapPump(){playBuf(rb('soap'),.5,.97+Math.random()*.06)}
+function leverClick(){playBuf(rb('lever'),.5,.97+Math.random()*.06)}
+/* 室內門：關上時門板撞門框＋鎖舌喀搭；依距離變小聲、變悶（隔著牆） */
+function doorSnd(d,k,v,r){
+  if(muted||mode!=='play')return;
+  const dist=Math.hypot(pl.x-d.x,pl.z-d.z),vol=Math.max(0,1.1-dist/16);if(vol<.03)return;
+  const bs=SB[k]||rb(k),b=Array.isArray(bs)?bs[Math.random()*bs.length|0]:bs;
+  playBuf(b,v*vol,r*(.95+Math.random()*.1),Math.max(900,9000/(1+dist*.4)));
+}
+function doorClose(d){doorSnd(d,'doorC',.75,1)}
+function doorOpen(d){doorSnd(d,'doorO',.6,1)}
 /* ===== MQTT 3.1.1 over WebSocket ===== */
 const enc=new TextEncoder(),dec=new TextDecoder();
 const sb=s=>{const b=enc.encode(s);return[b.length>>8,b.length&255,...b]};
@@ -2965,9 +3117,10 @@ function updateDoor(dt){
   DOORS.forEach(d=>{
     const near=Math.hypot(pl.x-d.x,pl.z-d.z)<1.5;
     d.idle=near?0:d.idle+dt;
-    if(d.t!==0&&d.idle>1){d.t=0;SFX.drop()}
+    if(d.t!==0&&d.idle>1)d.t=0;
     d.a+=(d.t-d.a)*Math.min(1,dt*5);
     if(Math.abs(d.t-d.a)<.01)d.a=d.t;
+    if(d.t!==0)d.op=1;else if(d.op&&Math.abs(d.a)<.05){d.op=0;doorClose(d)}   // 門快關到底：撞上門框＋鎖舌喀搭
     d.g.rotation.y=d.a;
   });
 }
@@ -3381,7 +3534,7 @@ function updateStations(){
     if(BEV[k]){
       for(let i=0;i<st.ns;i++){const t=slotT(k,i),s=stState(k,t);sts.push(s);progs.push(s===1?Math.min(1,t/st.cook):0);if(k==='drink')v.slots[i].position.x=-7.9+DSP(i,drinkCap);v.slots[i].upd(t,s,tt,k==='ice'&&S.ik?S.ik[i]:null)}
       drawStLabel(k,sts,progs);
-      if(mode==='play'&&Math.hypot(st.x-pl.x,-4.7-pl.z)<9&&sts.includes(1)&&tt-bevFx[k]>.3){bevFx[k]=tt;pour(POURF[k],k==='ice'?.03:.05)}
+      {const dd=Math.hypot(st.x-pl.x,-4.7-pl.z);let pm=0;for(let i=0;i<sts.length;i++)if(sts[i]===1)pm=Math.max(pm,progs[i]);bevSet(k,mode==='play'&&dd<9&&sts.includes(1),Math.max(.25,1-dd/9),pm)}   // 持續的倒液體聲：隨進度、距離變化
       continue;
     }
     for(let i=0;i<st.ns;i++){
@@ -3849,38 +4002,26 @@ function dayLight(){
 /* ===== 廁所互動：洗手台（擠洗手乳→搓出泡泡→沖水→洗乾淨）、馬桶（開蓋→沖水旋轉排水→補水→關蓋），含動畫與聲音 ===== */
 let NB=null;
 function noiseBuf(sec){const sr=AC.sampleRate,b=AC.createBuffer(1,sr*sec|0,sr),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b}
-/* 流水聲：白噪音過濾成「嘩～」，加一點慢速起伏的水花感 */
+/* 流水聲：預先合成的水柱循環（寬頻紊流＋大量小氣泡），搓泡泡時疊上泡沫摩擦聲，關水後有滴水 */
 function waterStart(vol){
   if(muted)return null;
   try{
-    ac();NB=NB||noiseBuf(2);const t=AC.currentTime;
-    const sr=AC.createBufferSource();sr.buffer=NB;sr.loop=true;sr.playbackRate.value=.9+Math.random()*.2;
-    const hp=AC.createBiquadFilter(),pk=AC.createBiquadFilter(),lp=AC.createBiquadFilter(),g=AC.createGain();
-    hp.type='highpass';hp.frequency.value=650;pk.type='peaking';pk.frequency.value=3300;pk.Q.value=.6;pk.gain.value=6;lp.type='lowpass';lp.frequency.value=8500;
-    g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+.18);
-    const o=AC.createOscillator(),og=AC.createGain();o.frequency.value=8;og.gain.value=vol*.22;o.connect(og);og.connect(g.gain);o.start(t);
-    sr.connect(hp);hp.connect(pk);pk.connect(lp);lp.connect(g);g.connect(AC.destination);sr.start(t);
-    return{stop(){try{const n=AC.currentTime;g.gain.cancelScheduledValues(n);g.gain.setValueAtTime(Math.max(.0002,g.gain.value),n);g.gain.linearRampToValueAtTime(.0001,n+.25);sr.stop(n+.3);o.stop(n+.3)}catch(e){}}};
+    ac();const t=AC.currentTime,s=AC.createBufferSource(),g=AC.createGain(),hp=AC.createBiquadFilter();
+    s.buffer=rb('water');s.loop=true;s.playbackRate.value=.96+Math.random()*.08;
+    hp.type='highpass';hp.frequency.value=260;s.connect(hp);hp.connect(g);g.connect(AC.destination);
+    g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol*1.5,t+.12);s.start(t,Math.random()*2);
+    const r=AC.createBufferSource(),rg=AC.createGain();r.buffer=rb('rub');r.loop=true;r.connect(rg);rg.connect(AC.destination);rg.gain.value=.0001;r.start(t,Math.random());
+    let ron=false;
+    return{rub(on){if(on===ron)return;ron=on;rg.gain.setTargetAtTime(on?vol*2.2:.0001,AC.currentTime,.12)},
+      stop(){try{const n=AC.currentTime;g.gain.setTargetAtTime(.0001,n,.07);rg.gain.setTargetAtTime(.0001,n,.05);s.stop(n+.5);r.stop(n+.5);setTimeout(()=>playBuf(rb('drip'),.12,.95+Math.random()*.1),280)}catch(e){}}};
   }catch(e){return null}
 }
-/* 沖水聲：水箱洩水轟～、旋轉排水、咕嚕嚕，最後水箱補水嘶～ */
+/* 沖水聲：水箱洩水轟～、旋轉排水、咕嚕嚕吸乾，最後水箱補水嘶～（預先合成） */
 function flushSound(){
   if(muted)return null;
   try{
-    ac();NB=NB||noiseBuf(2);const t=AC.currentTime,gs=[];
-    const s1=AC.createBufferSource();s1.buffer=NB;s1.loop=true;
-    const bp=AC.createBiquadFilter(),g=AC.createGain();bp.type='bandpass';bp.Q.value=.8;
-    bp.frequency.setValueAtTime(220,t);bp.frequency.exponentialRampToValueAtTime(1300,t+1);bp.frequency.exponentialRampToValueAtTime(420,t+2.6);bp.frequency.exponentialRampToValueAtTime(2600,t+3.4);
-    g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.34,t+.5);g.gain.setValueAtTime(.34,t+1.6);g.gain.linearRampToValueAtTime(.2,t+2.6);g.gain.linearRampToValueAtTime(.05,t+3.3);g.gain.linearRampToValueAtTime(.0001,t+3.9);
-    s1.connect(bp);bp.connect(g);g.connect(AC.destination);s1.start(t);s1.stop(t+4);gs.push(g);
-    const o=AC.createOscillator(),og=AC.createGain(),lf=AC.createOscillator(),lg=AC.createGain();
-    o.type='sine';o.frequency.setValueAtTime(190,t+2.4);o.frequency.exponentialRampToValueAtTime(70,t+3.5);lf.frequency.value=14;lg.gain.value=18;lf.connect(lg);lg.connect(o.frequency);
-    og.gain.setValueAtTime(.0001,t+2.4);og.gain.linearRampToValueAtTime(.09,t+2.9);og.gain.linearRampToValueAtTime(.0001,t+3.6);
-    o.connect(og);og.connect(AC.destination);o.start(t+2.4);o.stop(t+3.7);lf.start(t+2.4);lf.stop(t+3.7);gs.push(og);
-    const s2=AC.createBufferSource();s2.buffer=NB;s2.loop=true;const hp=AC.createBiquadFilter(),g2=AC.createGain();hp.type='highpass';hp.frequency.value=3200;
-    g2.gain.setValueAtTime(.0001,t+3.2);g2.gain.linearRampToValueAtTime(.035,t+3.6);g2.gain.linearRampToValueAtTime(.0001,t+5.2);
-    s2.connect(hp);hp.connect(g2);g2.connect(AC.destination);s2.start(t+3.2);s2.stop(t+5.3);gs.push(g2);
-    return{stop(){try{const n=AC.currentTime;gs.forEach(x=>{x.gain.cancelScheduledValues(n);x.gain.setValueAtTime(Math.max(.0002,x.gain.value),n);x.gain.linearRampToValueAtTime(.0001,n+.15)})}catch(e){}}};
+    const r=playBuf(rb('flush'),.55,.98+Math.random()*.04);if(!r)return null;
+    return{stop(){try{const n=AC.currentTime;r.g.gain.setTargetAtTime(.0001,n,.06);r.s.stop(n+.4)}catch(e){}}};
   }catch(e){return null}
 }
 const REST={t:-1,k:'',w:null,fl:null,w2:0};
@@ -3908,8 +4049,8 @@ const RV=(function(){
 function restroomAct(k){
   if(REST.t>=0)return;
   REST.k=k;REST.t=0;REST.w=null;REST.fl=null;REST.w2=0;
-  if(k==='sink'){toast('擠洗手乳…','info');snd(1100,.04,'square',.05);setTimeout(()=>{snd(650,.08,'triangle',.06,-300);pour(1800,.05)},60);setTimeout(()=>{snd(1100,.04,'square',.04);pour(1500,.04)},330)}
-  else{toast('按下沖水鈕','info');snd(260,.05,'square',.05);setTimeout(()=>snd(180,.07,'triangle',.05,-60),70)}
+  if(k==='sink'){toast('擠洗手乳…','info');soapPump()}
+  else{toast('按下沖水鈕','info');leverClick()}
 }
 function restReset(cancel){
   RV.stream.visible=false;RV.drops.forEach(d=>d.visible=false);RV.ripple.visible=false;RV.foam.visible=false;
@@ -3929,6 +4070,7 @@ function updateRest(dt,tt){
     fp.position.y+=.13*up;fp.position.z-=.05*up;fp.rotation.x=-.3*up;fp.rotation.z=Math.sin(t*15)*.08*up*rub;
     const on=t>=.55&&t<4.1;
     if(on&&!R.w&&!R.w2){R.w=waterStart(.13);R.w2=1}
+    if(R.w&&R.w.rub)R.w.rub(t>.85&&t<3.8);
     if(!on&&R.w){R.w.stop();R.w=null}
     RV.stream.visible=on;
     if(on)RV.stream.scale.set(1+Math.sin(tt*50)*.12,.17,1+Math.cos(tt*43)*.12);
@@ -4049,7 +4191,7 @@ function tryMove(dx,dz){
   const nx=pl.x+dx,nz=pl.z+dz;
   if(hit(nx,nz))return;
   const bd=doorBlock(nx,nz);
-  if(bd){doorPush=true;if(Math.abs(bd.t)<.1){bd.t=pl.x>bd.x?1.55:-1.55;SFX.drop()}return}   // 撞到關著的門＝推門
+  if(bd){doorPush=true;if(Math.abs(bd.t)<.1){bd.t=pl.x>bd.x?1.55:-1.55;doorOpen(bd)}return}   // 撞到關著的門＝推門
   pl.x=nx;pl.z=nz;
 }
 addEventListener('keydown',e=>{
