@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>得來速大作戰 DRIVE-THRU RUSH</title>
+<title>漢堡城忙翻天 BURGER TOWN RUSH</title>
 <style>
 :root{--red:#d62d20;--dred:#8e1a12;--yel:#ffc72c;--dyel:#c9921a;--ink:#2a1a12;--cream:#fff3d6}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -41,6 +41,35 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b0f0a;color:#fff;fon
 .rl{font:inherit;font-size:12px;font-weight:900;border:2px solid var(--ink);background:#eee;color:var(--ink);border-radius:9px;padding:5px 7px;cursor:pointer}
 .rl.on{background:var(--yel)}
 .rl[disabled]{cursor:default;opacity:.55}
+/* 首頁 */
+#menu{background:radial-gradient(ellipse at 50% -5%,rgba(255,199,44,.2),transparent 62%),linear-gradient(rgba(34,10,6,.42),rgba(34,10,6,.84))}
+.mwrap{min-height:100%;display:flex;flex-direction:column;justify-content:center;padding:4px 0 10px}
+.badge{width:76px;height:76px;margin:0 auto 8px;border-radius:50%;background:var(--red);border:4px solid var(--ink);box-shadow:0 5px 0 var(--ink),inset 0 -6px 0 #0003;display:grid;place-items:center}
+.badge svg{width:48px;height:48px}
+.tags{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.tags span{font-size:11.5px;font-weight:800;letter-spacing:1px;color:var(--cream);background:#0000004d;border:1.5px solid #ffffff40;border-radius:99px;padding:3px 10px}
+.play h3,.how2 h3{display:flex;align-items:center;gap:8px}
+.play h3::before,.how2 h3::before{content:'';width:8px;height:16px;border-radius:3px;background:var(--red)}
+.bgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.bgrid .gbtn{margin:0;font-size:19px;letter-spacing:2px;padding:10px 6px 8px}
+.gbtn small{display:block;font-size:11px;letter-spacing:1px;font-weight:800;opacity:.78;margin-top:2px}
+.hHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.hHead h3{margin:0}
+.hAll{font:inherit;font-size:12px;font-weight:900;color:var(--ink);background:#fff;border:2.5px solid var(--ink);border-radius:99px;padding:4px 12px;cursor:pointer;touch-action:manipulation}
+.hAll:active{transform:translateY(2px)}
+.ai{margin:9px 0}
+.ah{display:flex;align-items:center;gap:10px;width:100%;font:inherit;font-weight:900;font-size:15.5px;color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:14px;padding:9px 12px;cursor:pointer;text-align:left;box-shadow:0 3px 0 var(--ink);touch-action:manipulation;transition:background .15s}
+.ah:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.ai.open .ah{background:var(--yel)}
+.ah .ic{font-size:20px;line-height:1;flex:none}.ah .tt{flex:1}
+.ah i{width:9px;height:9px;border-right:3px solid var(--ink);border-bottom:3px solid var(--ink);transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s;flex:none}
+.ai.open .ah i{transform:rotate(-135deg) translate(-1px,-1px)}
+.ap{display:grid;grid-template-rows:0fr;transition:grid-template-rows .25s ease}
+.ai.open .ap{grid-template-rows:1fr}
+.pi{overflow:hidden;min-height:0}
+.pt{margin:8px 2px 2px;padding:10px 12px;background:#fffaf0;border:2px dashed #cbb98f;border-radius:12px;font-size:13.5px;line-height:1.75}
+.pt b{color:var(--dred)}
+.pt kbd{font:inherit;font-weight:900;background:var(--ink);color:var(--yel);border-radius:6px;padding:0 6px}
+.pt p{margin:0 0 6px}.pt p:last-child{margin:0}
 /* HUD */
 #hud{position:fixed;inset:0;pointer-events:none;display:none;z-index:5;--gl:rgba(14,16,22,.66);--ln:rgba(255,255,255,.16)}
 #hud.on{display:block}
@@ -238,19 +267,61 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b0f0a;color:#fff;fon
 <body>
 <canvas id="c"></canvas><div id="vig"></div>
 
-<div id="menu" class="scr on"><div class="wrap">
-  <div class="logo"><h1>得來速大作戰</h1><small>DRIVE-THRU RUSH</small></div>
-  <div class="card">
+<div id="menu" class="scr on"><div class="wrap mwrap">
+  <div class="logo">
+    <div class="badge"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 28c0-11 10-18 22-18s22 7 22 18z" fill="#ffc72c" stroke="#2a1a12" stroke-width="3" stroke-linejoin="round"/><ellipse cx="22" cy="20" rx="2.4" ry="1.3" fill="#fff3d6"/><ellipse cx="32" cy="16" rx="2.4" ry="1.3" fill="#fff3d6"/><ellipse cx="42" cy="20" rx="2.4" ry="1.3" fill="#fff3d6"/><path d="M8 31q4 5 8 0t8 0t8 0t8 0t8 0t8 0v3H8z" fill="#5fb246" stroke="#2a1a12" stroke-width="2.5" stroke-linejoin="round"/><rect x="9" y="35" width="46" height="8" rx="4" fill="#6b3a1e" stroke="#2a1a12" stroke-width="3"/><path d="M10 46h44c0 6-4 9-9 9H19c-5 0-9-3-9-9z" fill="#ffc72c" stroke="#2a1a12" stroke-width="3" stroke-linejoin="round"/></svg></div>
+    <h1>漢堡城忙翻天</h1><small>BURGER TOWN RUSH</small>
+    <div class="tags"><span>1～4 人連線</span><span>分工合作</span><span>經營餐廳</span></div>
+  </div>
+  <div class="card play">
+    <h3>開始上班</h3>
     <div class="fld"><label>暱稱<input id="nick" maxlength="8" placeholder="店員" autocomplete="off"></label><label>房號（4 位數）<input id="rcode" maxlength="4" inputmode="numeric" placeholder="1234" autocomplete="off"></label></div>
-    <button class="gbtn" id="bCreate">建立房間</button>
-    <button class="gbtn red" id="bJoin">加入房間</button>
+    <div class="bgrid">
+      <button class="gbtn" id="bCreate">建立房間<small>房號可留空</small></button>
+      <button class="gbtn red" id="bJoin">加入房間<small>輸入房號</small></button>
+    </div>
   </div>
   <div class="msg" id="mmsg"></div>
-  <div class="card how"><h3>上班須知</h3>
-    <b>窗口</b>：客人點完餐後，先到窗口亭裡的 <b>POS 機</b>（按 E）選訂單、按<b>結帳</b>，訂單才會出現在畫面上方；之後把餐點交給車上的客人。<b>漢堡薯條</b>：<b>做漢堡</b>要先從<b>冷凍庫</b>拿冷凍肉排放進<b>自動煎肉機</b>（每片肉一個抽屜，初始 4 個、可升級增加，要等它煎熟），再到北側檯面拿<b>漢堡盒</b>放上中島的<b>組裝檯</b>，依序放<b>麵包→肉排→生菜→沙拉醬→麵包</b>，最後再按 E <b>合上漢堡盒</b>才能出餐。<b>炸物</b>：油炸鍋（薯條、雞塊要先從<b>冷凍庫</b>拿，放進油鍋，炸好嗶嗶響就取出放到<b>濾油網</b>，再用<b>薯條盒／雞塊袋</b>裝起來，沒取出會焦掉）。<b>飲料甜點</b>：<b>飲料</b>要先到<b>杯架</b>拿<b>杯子</b>，放到飲料機的出水嘴下面，等飲料裝滿再取出；<b>冰淇淋</b>要先拿<b>甜筒</b>，插到冰淇淋機的支架上，等螺旋冰淇淋擠完再取出；<b>玉米湯</b>要先拿<b>湯杯</b>，放到湯鍋的出湯口下面，等裝滿再取出。杯子、甜筒、湯杯也會用完，要到辦公室採購。<b>完成區</b>最多放 6 份（不分種類，可升級擴充）；薯條盒、雞塊袋、杯子也會用完要補貨；廁所的洗手台與馬桶可以互動。<b>機動</b>：哪裡缺人去哪裡。<br>
-    <b>移動</b>：WASD / 方向鍵（手機用左下搖桿）。<b>E</b>：操作 / 放入 / 取出。<b>F</b>：在完成區補拿餐點。要丟掉手上的東西，請走到廚房西側的<b>垃圾桶</b>按 E。<br>
-    手上最多拿 3 樣。廚房做好的餐點可以放到中間的完成區，讓窗口同事拿取。油炸太久會燒焦！<br>
-    1 到 4 人連線，不滿人時其他位置自己跑。前櫃檯目前休息。<br><b>辦公室</b>：從廚房西牆的門走進辦公室，用電腦<b>開始營業／關閉營業</b>並<b>採購食材</b>。沒有倒數計時，營業到你關店為止；每道餐點都會消耗庫存，缺料就做不出來。<br><b>升級</b>：電腦的「店面升級」可花錢提升<b>出餐速度</b>、<b>客人耐心</b>，並解鎖新餐點：<b>雙層牛肉堡</b>（組裝時疊兩片肉排）、<b>聖代</b>（湯杯放進冰淇淋機）、<b>草莓奶昔</b>（杯子放進冰淇淋機）。「結束今日」不會清空：現金、庫存、升級與天數由房主保留，下次進房會接著玩。
+  <div class="card how2">
+    <div class="hHead"><h3>上班須知</h3><button class="hAll" id="hAll" type="button">全部展開</button></div>
+    <div class="ai"><button class="ah" type="button" aria-expanded="false"><span class="ic">🪟</span><span class="tt">窗口與結帳</span><i></i></button><div class="ap"><div class="pi"><div class="pt">
+      <p>客人點完餐後，先到窗口亭裡的 <b>POS 機</b>（按 <kbd>E</kbd>）選訂單、按<b>結帳</b>，訂單才會出現在畫面上方。</p>
+      <p>之後把餐點交給車上的客人。</p>
+    </div></div></div></div>
+    <div class="ai"><button class="ah" type="button" aria-expanded="false"><span class="ic">🍔</span><span class="tt">做漢堡</span><i></i></button><div class="ap"><div class="pi"><div class="pt">
+      <p>先從<b>冷凍庫</b>拿冷凍肉排放進<b>自動煎肉機</b>（每片肉一個抽屜，初始 4 個、可升級增加，要等它煎熟）。</p>
+      <p>再到北側檯面拿<b>漢堡盒</b>放上中島的<b>組裝檯</b>，依序放：<b>麵包→肉排→生菜→沙拉醬→麵包</b>。</p>
+      <p>最後再按 <kbd>E</kbd> <b>合上漢堡盒</b>才能出餐。</p>
+    </div></div></div></div>
+    <div class="ai"><button class="ah" type="button" aria-expanded="false"><span class="ic">🍟</span><span class="tt">炸物</span><i></i></button><div class="ap"><div class="pi"><div class="pt">
+      <p>薯條、雞塊要先從<b>冷凍庫</b>拿，放進<b>油炸鍋</b>，炸好嗶嗶響就取出放到<b>濾油網</b>，再用<b>薯條盒／雞塊袋</b>裝起來。</p>
+      <p>沒取出會焦掉，油炸太久也會燒焦！</p>
+    </div></div></div></div>
+    <div class="ai"><button class="ah" type="button" aria-expanded="false"><span class="ic">🥤</span><span class="tt">飲料・甜點</span><i></i></button><div class="ap"><div class="pi"><div class="pt">
+      <p><b>飲料</b>：先到<b>杯架</b>拿<b>杯子</b>，放到飲料機的出水嘴下面，等飲料裝滿再取出。</p>
+      <p><b>冰淇淋</b>：先拿<b>甜筒</b>，插到冰淇淋機的支架上，等螺旋冰淇淋擠完再取出。</p>
+      <p><b>玉米湯</b>：先拿<b>湯杯</b>，放到湯鍋的出湯口下面，等裝滿再取出。</p>
+      <p>杯子、甜筒、湯杯也會用完，要到辦公室採購。</p>
+    </div></div></div></div>
+    <div class="ai"><button class="ah" type="button" aria-expanded="false"><span class="ic">📦</span><span class="tt">完成區・補貨・丟棄</span><i></i></button><div class="ap"><div class="pi"><div class="pt">
+      <p>手上最多拿 <b>3 樣</b>。廚房做好的餐點可以放到中間的<b>完成區</b>，讓窗口同事拿取；完成區最多放 6 份（不分種類，可升級擴充）。</p>
+      <p>薯條盒、雞塊袋、杯子也會用完，要補貨。</p>
+      <p>要丟掉手上的東西，請走到廚房西側的<b>垃圾桶</b>按 <kbd>E</kbd>。</p>
+    </div></div></div></div>
+    <div class="ai"><button class="ah" type="button" aria-expanded="false"><span class="ic">🎮</span><span class="tt">操作與連線</span><i></i></button><div class="ap"><div class="pi"><div class="pt">
+      <p><b>移動</b>：WASD ／方向鍵（手機用左下搖桿）。</p>
+      <p><kbd>E</kbd>：操作／放入／取出。<kbd>F</kbd>：在完成區補拿餐點。</p>
+      <p>廚房與餐區各有<b>電燈開關</b>，廁所的洗手台與馬桶也可以互動。</p>
+      <p>1 到 4 人連線，不滿人時其他位置自己跑；<b>機動</b>就是哪裡缺人去哪裡。前櫃檯目前休息。</p>
+    </div></div></div></div>
+    <div class="ai"><button class="ah" type="button" aria-expanded="false"><span class="ic">🖥️</span><span class="tt">辦公室・開店與採購</span><i></i></button><div class="ap"><div class="pi"><div class="pt">
+      <p>從廚房西牆的門走進<b>辦公室</b>，用電腦<b>開始營業／關閉營業</b>並<b>採購食材</b>。</p>
+      <p>沒有倒數計時，營業到你關店為止；每道餐點都會消耗庫存，缺料就做不出來。</p>
+    </div></div></div></div>
+    <div class="ai"><button class="ah" type="button" aria-expanded="false"><span class="ic">⭐</span><span class="tt">店面升級與存檔</span><i></i></button><div class="ap"><div class="pi"><div class="pt">
+      <p>電腦的「店面升級」可花錢提升<b>出餐速度</b>、<b>客人耐心</b>，並解鎖新餐點：<b>雙層牛肉堡</b>（組裝時疊兩片肉排）、<b>聖代</b>（湯杯放進冰淇淋機）、<b>草莓奶昔</b>（杯子放進冰淇淋機）。</p>
+      <p>「結束今日」不會清空：現金、庫存、升級與天數由房主保留，下次進房會接著玩。</p>
+    </div></div></div></div>
   </div>
 </div></div>
 
@@ -396,6 +467,8 @@ const STN={
   shelf:{n:'完成區',x:-2,z:-2.2,sx:-2,sz:-1.05},
   sink:{n:'洗手台',x:-13.95,z:-4.4,sx:-13.95,sz:-4.85},   // 廁所：洗手台（只在本機播動畫與聲音）
   toilet:{n:'馬桶',x:-14.5,z:-6.0,sx:-14.5,sz:-5.5},
+  swK:{n:'廚房電燈開關',x:6.75,z:-1.55,sx:6.75,sz:-1.55},   // 廚房東牆、倉庫門旁
+  swD:{n:'餐區電燈開關',x:6.75,z:.55,sx:6.75,sz:.55},        // 餐區東牆、廁所門旁
   pc:{n:'辦公室電腦',x:-12.9,z:-2.95}   // 辦公室在廚房西側（門開在廚房西牆）
 };
 // 漢堡疊法：麵包 → 肉 → 生菜 → 沙拉醬 → 麵包（代號同手上物品）
@@ -599,6 +672,14 @@ function toMenu(m){
   ['bCreate','bJoin'].forEach(b=>$(b).disabled=false);
 }
 $('bCreate').onclick=()=>createRoom(0);
+/* 首頁「上班須知」：按鈕折疊／展開 */
+(function(){
+  const items=[...document.querySelectorAll('#menu .ai')],all=$('hAll');
+  const sync=()=>{all.textContent=items.every(i=>i.classList.contains('open'))?'全部收合':'全部展開'};
+  const set=(it,o)=>{it.classList.toggle('open',o);it.firstElementChild.setAttribute('aria-expanded',o)};
+  items.forEach(it=>it.firstElementChild.onclick=()=>{set(it,!it.classList.contains('open'));sync()});
+  all.onclick=()=>{const o=!items.every(i=>i.classList.contains('open'));items.forEach(i=>set(i,o));sync()};
+})();
 function createRoom(tries){
   me.name=myName();
   let code=$('rcode').value.trim();
@@ -760,7 +841,7 @@ function newGame(){
   G={ph:'play',t:0,dur:300,M:0,D:0,L:0,cars:[],cid:0,spawn:2.5,endAcc:0,snapAcc:0,saveAcc:0,open:false,openT:0,
      cash:sv?sv.cash:500,spent:0,stock:sv?Object.assign({},stock0,sv.stock):stock0,
      up:sv?Object.assign({spd:0,pat:0,menu:0,shelf:0,grill:0,drink:0},sv.up):{spd:0,pat:0,menu:0,shelf:0,grill:0,drink:0},day:sv?sv.day:1,
-     st:{},sh:Array(SHMAX).fill(null),hd:{},fk:[null,null,null],rk:[],as:[{L:[],b:0,c:0},{L:[],b:0,c:0}],ik:[null,null]};
+     st:{},sh:Array(SHMAX).fill(null),hd:{},fk:[null,null,null],rk:[],as:[{L:[],b:0,c:0},{L:[],b:0,c:0}],ik:[null,null],lt:{k:1,d:1}};
   applyUp(G.up);
   for(const k in STN)if(STN[k].ns)G.st[k]=Array(STN[k].ns).fill(-1);
   lob.p.forEach(p=>G.hd[p.i]=[]);
@@ -956,6 +1037,11 @@ function bevAct(pid,H,s){
 function hostAct(pid,k,s){
   if(!G||G.ph!=='play')return;
   const H=G.hd[pid],st=STN[s];if(!H||!st||s==='pc'||s==='pos')return;
+  if(s==='swK'||s==='swD'){   // 電燈開關：狀態存在房主端，快照同步給所有人
+    if(k==='F')return;
+    const z=s==='swK'?'k':'d';G.lt=G.lt||{k:1,d:1};G.lt[z]=G.lt[z]?0:1;
+    ev(pid,(z==='k'?'廚房':'餐區')+'電燈：'+(G.lt[z]?'開':'關'),'info','sw');bcSnap();return;
+  }
   if(k==='F'){
     if(s==='shelf')shelfTake(pid,H);
     else if(s==='trash')trashAct(pid,H);
@@ -984,7 +1070,7 @@ function snapObj(){
   return{t:'snap',ph:G.ph,T:+G.t.toFixed(1),dur:G.dur,op:G.open?1:0,C:G.cash,OT:Math.round(G.openT),stk:G.stock,M:G.M,D:G.D,L:G.L,np:lob.p.length,
     cars:G.cars.map(c=>({i:c.id,x:+c.x.toFixed(2),k:c.k,v:c.v,s:c.s,o:c.ord})),
     st:Object.fromEntries(Object.entries(G.st).map(([k,a])=>[k,a.map(t=>t<0?-1:+t.toFixed(1))])),
-    sh:G.sh,hd:G.hd,fk:G.fk,rk:G.rk,as:G.as,ik:G.ik,up:G.up,day:G.day};
+    sh:G.sh,hd:G.hd,fk:G.fk,rk:G.rk,as:G.as,ik:G.ik,up:G.up,day:G.day,lt:G.lt};
 }
 function bcSnap(){const o=snapObj();send(o);applySnap(JSON.parse(JSON.stringify(o)))}
 
@@ -1045,10 +1131,11 @@ function doAct(k){
   if(near==='pc'){if(k==='E')openPC();return}
   if(near==='pos'){if(k==='E')openPOS();return}
   if(near==='sink'||near==='toilet'){if(k==='E')restroomAct(near);return}
+  if((near==='swK'||near==='swD')&&!holdFirst)return;   // 電燈開關只在按下的那一下切換，按住不連跳
   if(isHost)hostAct(me.id,k,near);else send({t:'act',k,s:near});
 }
-let holdT=null;
-function holdStart(k){doAct(k);clearInterval(holdT);holdT=setInterval(()=>doAct(k),360)}
+let holdT=null,holdFirst=false;
+function holdStart(k){holdFirst=true;doAct(k);holdFirst=false;clearInterval(holdT);holdT=setInterval(()=>doAct(k),360)}
 function holdStop(){clearInterval(holdT)}
 addEventListener('keydown',e=>{
   if(e.target.tagName==='INPUT')return;
@@ -1472,6 +1559,7 @@ const GLASS=new SM({color:'#cfe9f7',transparent:true,opacity:.13,roughness:.04,m
 const GLASS2=new SM({color:'#9fc6dc',transparent:true,opacity:.28,roughness:.05,metalness:.1,envMapIntensity:1.4,depthWrite:false});
 const LAMP=new THREE.MeshBasicMaterial({color:'#fff3cf'});
 const LED=new THREE.MeshBasicMaterial({color:'#fffdf2'});
+const LEDK=LED.clone(),LEDD=LED.clone(),LEDON=LED.color.clone();   // 廚房／餐區燈具發光面（各自可開關）
 const OAKM=new SM({map:TX.oak,roughness:.42,envMapIntensity:.5});
 TX.oak.wrapS=TX.oak.wrapT=THREE.RepeatWrapping;
 const WOOD_D=new SM({color:'#4a3020',roughness:.5});
@@ -1506,8 +1594,9 @@ const hemi=new THREE.HemisphereLight(LC('#e6eef7'),LC('#a99b88'),.55);scene.add(
 const sun=new THREE.DirectionalLight(LC('#fff0d6'),1.55);sun.position.set(-10,22,12);sun.castShadow=true;
 sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0004;sun.shadow.normalBias=.04;
 Object.assign(sun.shadow.camera,{left:-22,right:22,top:20,bottom:-20,near:1,far:70});sun.shadow.camera.updateProjectionMatrix();scene.add(sun);
+const LGT={k:[],d:[]};   // 可開關的室內燈：k＝廚房、d＝餐區
 [[-8,2.75,-3.2],[-3,2.75,-3.2],[2.5,2.75,-3.2],[6,2.75,-3.2],[-7,2.75,2],[-2,2.75,2],[3.5,2.75,2],[-5,2.75,5.2],[2,2.75,5.2]].forEach(p=>{
-  const l=new THREE.PointLight(LC('#ffefd8'),.42,8.5,2);l.position.set(...p);scene.add(l);
+  const l=new THREE.PointLight(LC('#ffefd8'),.42,8.5,2);l.position.set(...p);scene.add(l);(p[2]<0?LGT.k:LGT.d).push(l);
 });
 /* 環境反射（讓不鏽鋼、玻璃、地磚有真實的反光） */
 safe('env',()=>{
@@ -1630,7 +1719,7 @@ safe('storefront',()=>{
 safe('ceiling',()=>{
   const cm=new SM({map:rep(TX.ceil,LW/.6,12/.6),bumpMap:rep(TX.ceilB,LW/.6,12/.6),bumpScale:.6,roughness:.95,envMapIntensity:.25});
   const ceil=new THREE.Mesh(new THREE.PlaneGeometry(LW,12),cm);ceil.rotation.x=Math.PI/2;ceil.position.set(CX,WALLH-.02,.5);ceil.receiveShadow=true;ceil.castShadow=true;scene.add(ceil);reg(ceil);
-  const trof=(x,z)=>{box(1.26,.035,.66,ALU,x,WALLH-.045,z,scene,false);box(1.16,.012,.56,LED,x,WALLH-.065,z,scene,false)};
+  const trof=(x,z)=>{box(1.26,.035,.66,ALU,x,WALLH-.045,z,scene,false);box(1.16,.012,.56,z<0?LEDK:LEDD,x,WALLH-.065,z,scene,false)};
   [-8,-4.5,-1,2.5,6].forEach(x=>[-3.4,-1.4].forEach(z=>trof(x,z)));
   [-8.5,-5.7,-2.9,-.1,2.7,5.5].forEach(x=>[1.4,3.5,5.5].forEach(z=>trof(x,z)));
   // 紅色天花板樑（廚房／餐區分界）＋洞燈
@@ -1685,8 +1774,8 @@ safe('counter',()=>{
   box(.36,.05,.2,'#2b2d33',.0,.065,.09,pg);   // 刷卡／錢櫃
   box(1.9,.05,.3,ALU,-1,1.075,-7.15);                                           // 窗外窗台
   plane2(2.0,1.5,new SM({map:rep(TX.kit,1.7,1.3),roughness:.45}),-1,-6.25,.012);
-  box(1.0,.02,.4,LED,-1,2.69,-6.4,scene,false);
-  const bl=new THREE.PointLight(LC('#fff0d8'),.55,4,2);bl.position.set(-1,2.45,-6.3);scene.add(bl);
+  box(1.0,.02,.4,LEDK,-1,2.69,-6.4,scene,false);
+  const bl=new THREE.PointLight(LC('#fff0d8'),.55,4,2);bl.position.set(-1,2.45,-6.3);scene.add(bl);LGT.k.push(bl);
 });
 safe('island',()=>{
   // 中島廚房：組裝檯＋油炸鍋放在走道中間（不靠牆），上方集氣罩
@@ -1699,7 +1788,7 @@ safe('island',()=>{
   blob(cx,cz,w+.6,d+1.6);
   box(5.9,.55,1.6,STEEL,cx,2.5,cz);box(5.9,.04,1.6,STEEL_D,cx,2.2,cz);
   for(let i=0;i<11;i++)box(.5,.03,1.4,'#5b6166',cx-2.5+i*.5,2.17,cz,scene,false);
-  box(5.6,.03,.03,LED,cx,2.18,cz+.7,scene,false);
+  box(5.6,.03,.03,LEDK,cx,2.18,cz+.7,scene,false);
   for(let i=0;i<4;i++)cyl(.012,.012,.3,CHROME,cx-2.1+i*1.4,2.05,cz+.7,scene,6);
 });
 safe('prep',()=>{
@@ -2098,7 +2187,7 @@ safe('bar',()=>{
     const hh=.3+(i%2)*.14,px=cx+dx,pz=cz-.3,py=2.55-(i%2)*.07;
     cyl(.005,.005,.5,BLACK,px,2.8,pz,scene,4);
     cyl(.055,.055,hh,MINT,px,py,pz,scene,20);
-    cyl(.045,.045,.01,LED,px,py-hh/2-.004,pz,scene,16);
+    cyl(.045,.045,.01,LEDD,px,py-hh/2-.004,pz,scene,16);
   });
 });
 safe('kiosk',()=>{
@@ -2525,6 +2614,31 @@ safe('storage',()=>{
 });
 safe('merge',()=>{mergeStatic()});
 STAT=false;
+
+/* ===== 電燈開關：廚房（東牆、倉庫門旁）、餐區（東牆、廁所門旁）；真的控制該區的燈具與光源 ===== */
+const SWV={},LV={k:1,d:1};
+SFX.sw=()=>{snd(2000,.025,'square',.04);setTimeout(()=>snd(1300,.035,'square',.04),35)};
+safe('switches',()=>{
+  [['k',-1.55,'廚房'],['d',.55,'餐區']].forEach(([key,z,name])=>{
+    const g=new THREE.Group();g.position.set(7.275,1.3,z);scene.add(g);
+    box(.02,.14,.09,'#f2f1ec',0,0,0,g,false);                                   // 面板
+    const rk=box(.014,.06,.05,'#e4e3dc',-.012,0,0,g,false);                    // 蹺蹺板按鍵
+    const led=new THREE.Mesh(new THREE.SphereGeometry(.007,8,6),new THREE.MeshBasicMaterial({color:'#7dff8a'}));led.position.set(-.012,.052,0);g.add(led);   // 指示燈：綠＝亮、紅＝關
+    panel(.16,.055,7.268,1.43,z,-Math.PI/2,ctex(128,48,(c,W,H)=>{c.fillStyle='#2a1a12';c.fillRect(0,0,W,H);c.fillStyle='#fff';c.font='900 28px '+FONT;c.textAlign='center';c.textBaseline='middle';c.fillText(name,W/2,H/2+2)}));
+    SWV[key]={rk,led};
+  });
+});
+function updateLights(dt){
+  const lt=S&&S.lt;
+  [['k',LGT.k,LEDK],['d',LGT.d,LEDD]].forEach(([z,ls,mt])=>{
+    const t=!lt||lt[z]?1:0,v=LV[z]+(t-LV[z])*Math.min(1,dt*9);
+    LV[z]=Math.abs(t-v)<.003?t:v;
+    ls.forEach(l=>{if(l.userData.b===undefined)l.userData.b=l.intensity;l.intensity=l.userData.b*LV[z]});
+    mt.color.copy(LEDON).multiplyScalar(.1+.9*LV[z]);
+    const w=SWV[z];if(w){w.rk.rotation.z=t?.22:-.22;w.led.material.color.set(t?'#7dff8a':'#ff4a3a')}
+  });
+  hemi.intensity=hemiBase*(1-.18*(1-LV.k)-.18*(1-LV.d));   // 室內沒燈時整體也跟著暗一點
+}
 
 /* ===== 室內門（辦公室、休息室、廁所）：要推開才進得去（從哪邊推就往另一邊開），人離開後自動關上 ===== */
 const DOORS=[];
@@ -3385,10 +3499,10 @@ function drawSign(op){
 drawSign(0);
 (function(){const m=new THREE.Mesh(new THREE.PlaneGeometry(.6,.3),new THREE.MeshBasicMaterial({map:signTex}));m.position.set(.85,1.75,-5.48);scene.add(m);
   const o=new THREE.Mesh(new THREE.PlaneGeometry(.72,.36),new THREE.MeshBasicMaterial({map:signTex}));o.position.set(-1,2.5,-7.012);o.rotation.y=Math.PI;scene.add(o)})();
-let dayAcc=99;
+let dayAcc=99,hemiBase=.55;
 function dayLight(){
   const d=new Date(),h=d.getHours()+d.getMinutes()/60,f=Math.max(0,Math.sin((h-6)/12*Math.PI)),q=Math.pow(f,.6);
-  sun.intensity=1.55*f;hemi.intensity=.2+.35*f;
+  sun.intensity=1.55*f;hemiBase=.2+.35*f;
   if(skyMesh)skyMesh.material.color.setRGB(.05+.95*q,.07+.93*q,.15+.85*q);
   const fc=LC('#d3e1ea');scene.fog.color.setRGB(.03+(fc.r-.03)*q,.04+(fc.g-.04)*q,.07+(fc.b-.07)*q);
 }
@@ -3572,7 +3686,7 @@ function moveLocal(dt){
   let mx=0,mz=0,sp=(keys.shift?7.2:4.8)*dt;
   if(l>.1){const c=Math.cos(LK.yaw),s=Math.sin(LK.yaw);mx=(ix*c+iz*s)*sp;mz=(-ix*s+iz*c)*sp;PATH=null;PACT=false}
   else if(PATH&&PATH.length){const w=PATH[0],dx=w.x-pl.x,dz=w.z-pl.z,d=Math.hypot(dx,dz);
-    if(d<.1){PATH.shift();if(!PATH.length){PATH=null;if(PACT){PACT=false;const tg=PTGT;setTimeout(()=>{if(tg)near=tg;doAct('E')},0)}}}
+    if(d<.1){PATH.shift();if(!PATH.length){PATH=null;if(PACT){PACT=false;const tg=PTGT;setTimeout(()=>{if(tg)near=tg;holdFirst=true;doAct('E');holdFirst=false},0)}}}
     else{const st=Math.min(sp,d);mx=dx/d*st;mz=dz/d*st;
       let ty=Math.atan2(-mx,-mz),dy=ty-LK.yaw;while(dy>Math.PI)dy-=2*Math.PI;while(dy<-Math.PI)dy+=2*Math.PI;LK.yaw+=dy*Math.min(1,dt*6);LK.pitch+=(-.12-LK.pitch)*Math.min(1,dt*3)}}
   const ox=pl.x,oz=pl.z;doorPush=false;
@@ -3616,7 +3730,7 @@ function frame(ts){
   const dt=Math.min(.05,(ts-lt)/1000||.016);lt=ts;
   try{
     dayAcc+=dt;if(dayAcc>20){dayAcc=0;dayLight()}
-    updateWin(dt);updateDoor(dt);
+    updateWin(dt);updateDoor(dt);updateLights(dt);
     renderer.clear();
     if(mode==='play'){
       const mv=moveLocal(dt);updateAvatars(dt);updateCars(dt);updateStations();updateFP();camUpdate(dt,mv);updateRest(dt,ts/1000);
@@ -3639,6 +3753,7 @@ function promptFor(s){
   if(s==='pc')return 'E 使用電腦（開關店・採購）';
   if(s==='pos'){const n=S.cars.filter(c=>c.s!=='leave'&&c.o&&!c.o.paid).length;return n?'E 使用 POS 機結帳（待結帳 '+n+' 單）':'E 使用 POS 機（目前沒有待結帳的客人）'}
   if(s==='shelf'){const tot=(S.sh||[]).filter(x=>x).length,cap=capOf('shelf',S.up);return H.length?(tot>=cap?'完成區滿了（'+tot+'/'+cap+'）　F 補拿':'E 放上完成區（'+tot+'/'+cap+'）　F 補拿'):tot?'E 從完成區取餐（'+tot+'/'+cap+'）':'完成區是空的（0/'+cap+'）'}
+  if(s==='swK'||s==='swD'){const on=!S.lt||S.lt[s==='swK'?'k':'d'];return 'E '+(on?'關':'開')+(s==='swK'?'廚房':'餐區')+'電燈'}
   if(s==='sink')return REST.t>=0?'洗手中…':'E 洗手';
   if(s==='toilet')return REST.t>=0?'沖水中…':'E 沖水';
   if(s==='window'){const c=S.cars.filter(c=>c.s!=='leave')[0];return c&&c.o&&Math.abs(c.x-SLOT[0])<.4?(!c.o.paid?'客人還沒結帳，先到 POS 機結帳':H.length?'E 出餐給客人':'窗口有客人，先備餐'):(S.op?'等待客人到窗口':'休息中，窗戶關閉（到辦公室電腦開店）')}
