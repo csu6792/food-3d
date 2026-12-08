@@ -761,14 +761,12 @@ const SBGEN={
     burst(s,6.95*sr,.004,.15,2000);
   }}),
   /* 木門關上：門板撞門框的低頻悶響 + 木板共振 + 鎖舌「喀」入扣板「搭」+ 五金輕微震動（每次略有不同） */
-  doorC:()=>dspBuf({sec:1.6,gen:(s,sr)=>{
+  doorC:()=>dspBuf({sec:.4,gen:(s,sr)=>{
     // 1) 門板撞到門擋：悶的低頻「咚」（低通噪音撞擊 + 很短的低頻下滑），起音略軟，不是純正弦
     let ph=0,y=0;const la=_ca(900,sr);
     for(let j=0;j<.3*sr;j++){const t=j/sr,at=Math.min(1,j/(.0025*sr));
       if(t<.12){y+=la*((_r()*2-1)-y);s[j]+=.9*at*y*Math.exp(-t/.022)}
       ph+=6.2831853*(62+34*Math.exp(-t/.02))/sr;s[j]+=.5*at*Math.exp(-t/.085)*Math.sin(ph)}
-    // 2) 木門板/門框大量不規則共振（很多個、衰減各異，聽起來是「木頭」而不是「鐘」）
-    for(let k=0;k<18;k++){const f=_lg(105,1500),w=Math.pow(150/f,.6);modal(s,0,f,.3*w*(.5+_r()),Math.min(.2,.03+.12*Math.pow(150/f,.5)*(.6+_r()*.8)))}
   }}),
   /* 開門：把手鎖舌縮回的「喀」+ 門扇劃過空氣的輕微風聲 */
   doorO:()=>dspBuf({sec:.7,gen:(s,sr)=>{
