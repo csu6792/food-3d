@@ -674,7 +674,7 @@ function dspBuf(o){
   return b;
 }
 /* 氣泡：頻率隨時間略升的衰減正弦（水聲的基本單位）；modal：固定頻率衰減正弦（共振）；burst：高通噪音短脈衝（喀嗒/撞擊） */
-function bub(s,at,f0,amp,dec){at|=0;if(at<0||at>=s.length)return;const sr=AC.sampleRate,L=Math.min(s.length-at,Math.floor(dec*sr*5)),w=6.2831853/sr;let ph=0;for(let j=0;j<L;j++){const t=j/sr;ph+=w*f0*(1+.4*Math.min(1,t/dec));s[at+j]+=amp*Math.exp(-t/dec)*Math.min(1,j/12)*Math.sin(ph)}}
+function bub(s,at,f0,amp,dec,rise){rise=rise==null?.4:rise;at|=0;if(at<0||at>=s.length)return;const sr=AC.sampleRate,L=Math.min(s.length-at,Math.floor(dec*sr*5)),w=6.2831853/sr;let ph=0;for(let j=0;j<L;j++){const t=j/sr;ph+=w*f0*(1+rise*Math.min(1,t/dec));s[at+j]+=amp*Math.exp(-t/dec)*Math.min(1,j/12)*Math.sin(ph)}}
 function modal(s,at,f,amp,dec){at|=0;if(at<0||at>=s.length)return;const sr=AC.sampleRate,L=Math.min(s.length-at,Math.floor(dec*sr*6)),w=6.2831853*f/sr;for(let j=0;j<L;j++)s[at+j]+=amp*Math.exp(-j/sr/dec)*Math.sin(w*j)}
 function burst(s,at,len,amp,hpf){at|=0;if(at<0||at>=s.length)return;const sr=AC.sampleRate,L=Math.min(s.length-at,Math.floor(len*sr*5)),a=_ca(hpf,sr);let y=0;for(let j=0;j<L;j++){const w=_r()*2-1;y+=a*(w-y);s[at+j]+=amp*(w-y)*Math.exp(-j/sr/len)}}
 
@@ -700,26 +700,26 @@ const SBGEN={
     for(let i=0;i<m;i++){const w=_r()*2-1;y1+=l1*(w-y1);y2+=l2*(w-y2);s[i]=(y1-y2)*env(i/sr)*.5}
     for(let k=0,N=Math.floor(m/sr*900),c=0;c<N*6&&k<N;c++){const at=_r()*(m-1500)|0;if(_r()<env(at/sr)){bub(s,at,_lg(2500,7500),.08+_r()*.17,.0004+_r()*.0008);k++}}
   }}),
-  /* 汽水機倒飲料：水柱 + 碳酸細小氣泡 */
-  drink:()=>dspBuf({sec:3.1,loop:1,rms:.2,gen:(s,sr,m)=>{
-    const l1=_ca(7000,sr),l2=_ca(600,sr);let y1=0,y2=0,env=0,tg=0;
-    for(let i=0;i<m;i++){if(i%Math.floor(sr/45)===0)tg=_r();env+=(tg-env)*.003;const w=_r()*2-1;y1+=l1*(w-y1);y2+=l2*(w-y2);s[i]=(y1-y2)*(.65+.7*env)}
-    for(let k=0,N=Math.floor(m/sr*1100);k<N;k++)bub(s,_r()*(m-2000),_lg(4500,9500),.04+_r()*.1,.0006+_r()*.0009);
-    for(let k=0,N=Math.floor(m/sr*170);k<N;k++)bub(s,_r()*(m-3000),_lg(1800,4500),.08+_r()*.12,.003+_r()*.003);
+  /* 汽水機倒飲料：液柱打進杯中的水聲 = 大量氣泡（Minnaert 氣泡：頻率 f、振幅 ∝ 1/f、衰減隨頻率變快），不加刺耳的白噪音 */
+  drink:()=>dspBuf({sec:3.4,loop:1,rms:.18,gen:(s,sr,m)=>{
+    const l1=_ca(3200,sr),l2=_ca(250,sr);let y1=0,y2=0,env=0,tg=0;
+    for(let i=0;i<m;i++){if(i%Math.floor(sr/18)===0)tg=_r();env+=(tg-env)*.0012;const w=_r()*2-1;y1+=l1*(w-y1);y2+=l2*(w-y2);s[i]=(y1-y2)*(.5+.8*env)*.35}   // 只留一點低頻水流底噪
+    for(let k=0,N=Math.floor(m/sr*900);k<N;k++){const f=_lg(450,5000),d=1.5/(.043*f+.0014*Math.pow(f,1.5));bub(s,_r()*(m-4000),f,.9*(1000/f)*(.3+_r()),d,.15)}
+    for(let k=0,N=Math.floor(m/sr*22);k<N;k++)bub(s,_r()*(m-9000),_lg(220,520),.35+_r()*.3,.02+_r()*.02,.2);   // 偶爾較大的「咕」
   }}),
-  /* 玉米濃湯：稠稠的液柱 + 低沉的「咕嚕」大氣泡 + 幫浦低頻 */
-  soup:()=>dspBuf({sec:3.2,loop:1,rms:.16,gen:(s,sr,m)=>{
-    const l1=_ca(900,sr),l2=_ca(120,sr);let y1=0,y2=0,env=0,tg=0;
-    for(let i=0;i<m;i++){if(i%Math.floor(sr/14)===0)tg=_r();env+=(tg-env)*.0015;const w=_r()*2-1;y1+=l1*(w-y1);y2+=l2*(w-y2);s[i]=(y1-y2)*(.6+.8*env)}
-    for(let k=0,N=Math.floor(m/sr*7);k<N;k++)bub(s,_r()*(m-9000),_lg(110,450),.9+_r()*.9,.025+_r()*.035);
-    for(let k=0,N=Math.floor(m/sr*25);k<N;k++)bub(s,_r()*(m-3000),_lg(600,1400),.25+_r()*.3,.006+_r()*.006);
-  },post:(d,sr,n)=>{for(let i=0;i<n;i++)d[i]+=.03*Math.sin(6.2831853*62.5*i/sr)}}),
-  /* 霜淇淋機：馬達嗡嗡（整數週期 → 無縫） + 冰淇淋被擠出的悶濕聲與低頻氣泡 */
+  /* 玉米濃湯：黏稠的液流，頻率偏低、氣泡慢慢冒出破掉 */
+  soup:()=>dspBuf({sec:3.6,loop:1,rms:.14,gen:(s,sr,m)=>{
+    const l1=_ca(500,sr),l2=_ca(80,sr);let y1=0,y2=0,env=0,tg=0;
+    for(let i=0;i<m;i++){if(i%Math.floor(sr/10)===0)tg=_r();env+=(tg-env)*.0008;const w=_r()*2-1;y1+=l1*(w-y1);y2+=l2*(w-y2);s[i]=(y1-y2)*(.5+.9*env)}
+    for(let k=0,N=Math.floor(m/sr*260);k<N;k++){const f=_lg(150,1400);bub(s,_r()*(m-9000),f,.5*(300/f)*(.3+_r()),.008+.03*Math.min(1,250/f)*(.5+_r()),.2)}
+    for(let k=0,N=Math.floor(m/sr*5);k<N;k++)bub(s,_r()*(m-14000),_lg(110,230),.25+_r()*.2,.05+_r()*.04,.25);   // 稀疏的大泡「波」
+  }}),
+  /* 霜淇淋機：低沉馬達聲（只有少數低次諧波 + 轉速造成的噪音起伏）+ 軟冰淇淋被擠出的悶濕聲 */
   soft:()=>dspBuf({sec:2.4,loop:1,rms:.1,gen:(s,sr,m)=>{
-    const l1=_ca(380,sr),l2=_ca(60,sr),l3=_ca(2500,sr);let y1=0,y2=0,y3=0,env=0,tg=0;
-    for(let i=0;i<m;i++){if(i%Math.floor(sr/9)===0)tg=_r();env+=(tg-env)*.0012;const w=_r()*2-1;y1+=l1*(w-y1);y2+=l2*(w-y2);y3+=l3*(w-y3);s[i]=(y1-y2)*(.35+1.2*env)+(w-y3)*.03}
-    for(let k=0,N=Math.floor(m/sr*3.5);k<N;k++)bub(s,_r()*(m-9000),_lg(140,380),.35+_r()*.3,.03+_r()*.04);
-  },post:(d,sr,n)=>{for(let i=0;i<n;i++){const t=i/sr;let h=0;for(let k=1;k<=12;k++)h+=Math.sin(6.2831853*100*k*t+k*.7)/k;d[i]+=(.07*h+.012*Math.sin(6.2831853*800*t))*(1+.1*Math.sin(6.2831853*5*t))}}}),
+    const l1=_ca(300,sr),l2=_ca(50,sr);let y1=0,y2=0,env=0,tg=0;
+    for(let i=0;i<m;i++){if(i%Math.floor(sr/7)===0)tg=_r();env+=(tg-env)*.001;const w=_r()*2-1;y1+=l1*(w-y1);y2+=l2*(w-y2);s[i]=(y1-y2)*(.4+1.1*env)}
+    for(let k=0,N=Math.floor(m/sr*45);k<N;k++)bub(s,_r()*(m-9000),_lg(110,320),.12+_r()*.15,.02+_r()*.03,.2);   // 稠冰在管內擠壓的細小氣泡聲
+  },post:(d,sr,n)=>{for(let i=0;i<n;i++){const t=i/sr,rip=1+.4*Math.sin(6.2831853*25*t);let h=0;for(let k=1;k<=4;k++)h+=Math.sin(6.2831853*50*k*t+k)/(k*k);d[i]+=.06*h*rip}}}),
   /* 洗手乳按壓：塑膠幫浦「喀」+ 乳液「噗啾」+ 彈簧回彈的吸氣聲與第二下「喀」 */
   soap:()=>dspBuf({sec:.7,gen:(s,sr)=>{
     burst(s,0,.003,.6,1500);modal(s,0,1400,.28,.02);modal(s,0,2600,.18,.01);
@@ -785,16 +785,19 @@ function playBuf(b,v,rate,lp){
     n.connect(g);g.connect(AC.destination);s.start();return{s,g}}catch(e){return null}
 }
 /* 飲料/冰淇淋/玉米湯「裝填中」：持續循環的聲音，隨進度改變容器共鳴（杯子越滿音調越高），離開或完成就淡出 */
-const BEVS={},BEVC={drink:{b:'drink',g:.2,f0:700,f1:2600,q:3.5,pg:8},soup:{b:'soup',g:.2,f0:230,f1:800,q:2,pg:6},ice:{b:'soft',g:.22}};
+const BEVS={},BEVC={drink:{b:'drink',g:.16,lp:6500,f0:600,f1:2000,q:2,pg:5},soup:{b:'soup',g:.17,lp:3500,f0:220,f1:650,q:1.5,pg:4},ice:{b:'soft',g:.2,lp:2500}};
 function bevStart(k){
-  ac();const c=BEVC[k],t=AC.currentTime,s=AC.createBufferSource(),g=AC.createGain();
-  s.buffer=rb(c.b);s.loop=true;s.playbackRate.value=.97+Math.random()*.06;
-  let n=s,pk=null;
-  if(c.f0){pk=AC.createBiquadFilter();pk.type='peaking';pk.Q.value=c.q;pk.gain.value=c.pg;pk.frequency.value=c.f0;s.connect(pk);n=pk}
-  const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=k==='ice'?4500:10000;n.connect(lp);lp.connect(g);g.connect(AC.destination);
-  g.gain.setValueAtTime(.0001,t);s.start(t,Math.random()*1.5);
-  return{on:true,last:0,set(v,p){const n=AC.currentTime;this.last=performance.now();g.gain.setTargetAtTime(v*c.g,n,.06);if(pk)pk.frequency.setTargetAtTime(c.f0+(c.f1-c.f0)*p,n,.12)},
-    stop(){this.on=false;try{const n=AC.currentTime;g.gain.setTargetAtTime(.0001,n,.05);s.stop(n+.4)}catch(e){}}};
+  ac();const c=BEVC[k],t=AC.currentTime,g=AC.createGain(),srcs=[];
+  let head=g,pk=null;
+  if(c.f0){pk=AC.createBiquadFilter();pk.type='peaking';pk.Q.value=c.q;pk.gain.value=c.pg;pk.frequency.value=c.f0}
+  const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=c.lp;
+  const mix=AC.createGain();mix.gain.value=.7;
+  if(pk){mix.connect(pk);pk.connect(lp)}else mix.connect(lp);
+  lp.connect(g);g.connect(AC.destination);
+  [.96,1.04].forEach(r=>{const s=AC.createBufferSource();s.buffer=rb(c.b);s.loop=true;s.playbackRate.value=r*(.99+Math.random()*.02);s.connect(mix);s.start(t,Math.random()*3);srcs.push(s)});   // 兩層不同速度/起點疊加，聽不出循環
+  g.gain.setValueAtTime(.0001,t);
+  return{on:true,last:0,set(v,p){const n=AC.currentTime;this.last=performance.now();g.gain.setTargetAtTime(v*c.g,n,.08);if(pk)pk.frequency.setTargetAtTime(c.f0+(c.f1-c.f0)*p,n,.15)},
+    stop(){this.on=false;try{const n=AC.currentTime;g.gain.setTargetAtTime(.0001,n,.06);srcs.forEach(s=>s.stop(n+.5))}catch(e){}}};
 }
 function bevSet(k,on,vol,p){
   let s=BEVS[k];
