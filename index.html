@@ -347,11 +347,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b0f0a;color:#fff;fon
       <p>最後再按 <kbd>E</kbd> <b>合上漢堡盒</b>才能出餐。</p>
     </div></div></div></div>
     <div class="ai"><button class="ah" type="button" aria-expanded="false"><span class="tt">炸物</span><i></i></button><div class="ap"><div class="pi"><div class="pt">
-      <p>薯條、雞塊要先從<b>冷凍冰箱</b>拿，放進<b>油炸鍋</b>，炸好嗶嗶響就按一下撈起，會自動放到<b>濾油網</b>，再用<b>薯條盒／雞塊袋</b>裝起來。</p>
+      <p>薯條、雞塊要先從<b>冷凍冰箱</b>拿，放進<b>油炸鍋</b>，炸好嗶嗶響就按一下撈起，會自動放到<b>濾油網</b>，再用<b>薯條盒／雞塊袋</b>裝起來。<b>炸油</b>每炸 12 籃就要換：油鍋清空後按 <kbd>E</kbd> 換新油（要先到電腦採購炸油）。</p>
       <p>沒取出會焦掉，油炸太久也會燒焦！</p>
     </div></div></div></div>
     <div class="ai"><button class="ah" type="button" aria-expanded="false"><span class="tt">飲料・甜點</span><i></i></button><div class="ap"><div class="pi"><div class="pt">
-      <p><b>飲料</b>：先到<b>杯架</b>拿<b>杯子</b>，放到飲料機的出水嘴下面，等飲料裝滿再取出。</p>
+      <p><b>飲料</b>：先到<b>杯架</b>拿<b>杯子</b>，放到飲料機的出水嘴下面，等飲料裝滿再取出，還要拿到<b>冰塊機</b>按 <kbd>E</kbd> 加冰塊，加好冰才能出餐。</p>
       <p><b>冰淇淋</b>：先拿<b>甜筒</b>，插到冰淇淋機的支架上，等螺旋冰淇淋擠完再取出。</p>
       <p><b>玉米湯</b>：先拿<b>湯杯</b>，放到湯鍋的出湯口下面，等裝滿再取出。</p>
       <p>杯子、甜筒、湯杯也會用完，要到辦公室採購。</p>
@@ -372,7 +372,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b0f0a;color:#fff;fon
       <p>沒有倒數計時，營業到你關店為止；每道餐點都會消耗庫存，缺料就做不出來。</p>
     </div></div></div></div>
     <div class="ai"><button class="ah" type="button" aria-expanded="false"><span class="tt">店面升級與存檔</span><i></i></button><div class="ap"><div class="pi"><div class="pt">
-      <p>電腦的「店面升級」可花錢提升<b>出餐速度</b>、<b>客人耐心</b>，並解鎖新餐點：<b>雙層牛肉堡</b>（組裝時疊兩片肉排）、<b>聖代</b>（湯杯放進冰淇淋機）、<b>草莓奶昔</b>（杯子放進冰淇淋機）。</p>
+      <p>電腦的「店面升級」可花錢提升<b>出餐速度</b>、<b>客人耐心</b>，並解鎖新餐點：<b>雙層牛肉堡</b>（組裝時疊兩片肉排）、<b>聖代</b>（湯杯放進冰淇淋機）、<b>草莓奶昔</b>（杯子放進冰淇淋機）、<b>搖搖薯條</b>（薯條裝好後到<b>海苔粉架</b>撒海苔粉）。</p>
       <p>「結束今日」不會清空：現金、庫存、升級與天數由房主保留，下次進房會接著玩。</p>
     </div></div></div></div>
   </div>
@@ -494,16 +494,16 @@ const rnd=(a,b)=>a+Math.random()*(b-a);
 const now=()=>Date.now();
 const WS_URL='wss://mqttgo.io:8084/mqtt';
 const ITEMS={burger:{n:'漢堡',c:'#8d5524',p:72},fries:{n:'薯條',c:'#d99a00',p:40},nugget:{n:'雞塊',c:'#c77a1e',p:50},drink:{n:'飲料',c:'#2b7de9',p:30},icecream:{n:'冰淇淋',c:'#e0558f',p:25},soup:{n:'玉米湯',c:'#e07b00',p:35},
-  dburger:{n:'雙層堡',c:'#8e1a12',p:110},sundae:{n:'聖代',c:'#8d4a2b',p:55},shake:{n:'奶昔',c:'#e0558f',p:65}};
+  dburger:{n:'雙層堡',c:'#8e1a12',p:110},sundae:{n:'聖代',c:'#8d4a2b',p:55},shake:{n:'奶昔',c:'#e0558f',p:65},sfries:{n:'搖搖薯條',c:'#2e7d4f',p:65}};
 const IKEYS=Object.keys(ITEMS);
 // 手上還沒完成的半成品（冷凍→炸好→裝盒）
 const HI=Object.assign({},ITEMS,{
   fz_f:{n:'冷凍薯條',c:'#5aa6d6'},fz_n:{n:'冷凍雞塊',c:'#5aa6d6'},
   hot_f:{n:'炸好薯條',c:'#e0a000'},hot_n:{n:'炸好雞塊',c:'#b8691a'},
   box_f:{n:'薯條盒',c:'#d62d20'},bag_n:{n:'雞塊袋',c:'#c9a050'},
-  cup:{n:'空杯',c:'#8fa3b0'},cone:{n:'甜筒',c:'#d6a35c'},bowl:{n:'空湯杯',c:'#9a9a8c'},bx:{n:'漢堡盒',c:'#e0a800'},bn:{n:'麵包',c:'#c9843c'},pz:{n:'冷凍肉排',c:'#5aa6d6'},pt:{n:'煎好肉排',c:'#6b3a1e'},lt:{n:'生菜',c:'#4a9a3a'},sc:{n:'沙拉醬',c:'#c9a93a'}});
+  cup:{n:'空杯',c:'#8fa3b0'},cone:{n:'甜筒',c:'#d6a35c'},bowl:{n:'空湯杯',c:'#9a9a8c'},bx:{n:'漢堡盒',c:'#e0a800'},sfries:{n:'搖搖薯',c:'#2e7d4f'},dn:{n:'未加冰',c:'#4a90d9'},bn:{n:'麵包',c:'#c9843c'},pz:{n:'冷凍肉排',c:'#5aa6d6'},pt:{n:'煎好肉排',c:'#6b3a1e'},lt:{n:'生菜',c:'#4a9a3a'},sc:{n:'沙拉醬',c:'#c9a93a'}});
 const FZ={fz_f:'f',fz_n:'n'},HOT={hot_f:'f',hot_n:'n'};
-const ING={bun:{n:'麵包',p:4},patty:{n:'冷凍肉排',p:17},lettuce:{n:'生菜',p:6},sauce:{n:'沙拉醬',p:4},bbox:{n:'漢堡盒',p:3},potato:{n:'冷凍薯條',p:11},nug:{n:'冷凍雞塊',p:14},syrup:{n:'飲料糖漿',p:6},icemix:{n:'冰淇淋粉',p:7},corn:{n:'玉米湯料',p:11},cup:{n:'飲料杯',p:3},cone:{n:'甜筒',p:3},scup:{n:'湯杯',p:3},fbox:{n:'薯條盒',p:3},nbag:{n:'雞塊袋',p:3}};
+const ING={bun:{n:'麵包',p:4},patty:{n:'冷凍肉排',p:17},lettuce:{n:'生菜',p:6},sauce:{n:'沙拉醬',p:4},bbox:{n:'漢堡盒',p:3},potato:{n:'冷凍薯條',p:11},nug:{n:'冷凍雞塊',p:14},syrup:{n:'飲料糖漿',p:6},icemix:{n:'冰淇淋粉',p:7},corn:{n:'玉米湯料',p:11},cup:{n:'飲料杯',p:3},cone:{n:'甜筒',p:3},scup:{n:'湯杯',p:3},fbox:{n:'薯條盒',p:3},nbag:{n:'雞塊袋',p:3},oil:{n:'炸油',p:30},nori:{n:'海苔粉',p:5},ice:{n:'冰塊',p:1}};
 const REC={drink:{syrup:1},icecream:{icemix:1},soup:{corn:1},sundae:{icemix:1,syrup:1},shake:{icemix:1,syrup:1}};
 const STN={
   // 自動煎肉機：抽屜式 8 格，冷凍肉排要時間煎熟；burn:0＝機器自動保溫不會烤焦（想要會焦就改成秒數，例如 30）
@@ -521,6 +521,8 @@ const STN={
   drain:{n:'濾油網',x:3.85,z:-2.2,sx:3.85,sz:-3.3},
   // 飲料／冰淇淋／玉米湯：要先拿容器（杯子／甜筒／湯杯），放到機台出口下面才會開始裝填；ct＝需要的容器
   drink:{n:'飲料機',it:'drink',ns:5,cook:3,burn:0,x:-7.9,z:-3.9,sx:-7.9,sz:-3.3,nth:1,ct:'cup',nd:'先到杯架拿杯子',pu:'E 把杯子放到出水嘴下接飲料'},
+  icem:{n:'冰塊機',x:-6.99,z:-3.9,sx:-6.99,sz:-3.3,nth:1},
+  nori:{n:'海苔粉架',x:.3,z:-3.9,sx:.3,sz:-3.3,nth:1},
   cupS:{n:'飲料杯',x:-9.0,z:-3.9,sx:-9.0,sz:-3.3,nth:1},
   ice:{n:'冰淇淋機',it:'icecream',ns:2,cook:4,burn:0,x:-6.1,z:-3.9,sx:-6.1,sz:-3.3,nth:1,ct:'cone',nd:'先到甜筒架拿甜筒',pu:'E 把甜筒插到支架上擠冰淇淋'},
   coneS:{n:'甜筒',x:-5.1,z:-3.9,sx:-5.1,sz:-3.3,nth:1},
@@ -564,7 +566,7 @@ if(touch)document.body.classList.add('touch');
 const UPG={
   spd:{n:'出餐加速',max:5,cost:[200,400,650,950,1300],d:l=>'烹調時間 -'+l*12+'%'},
   pat:{n:'客人耐心',max:5,cost:[200,400,700,1100,1600],d:l=>'等候時間 +'+l*15+'%'},
-  menu:{n:'新菜單',max:3,cost:[400,800,1300]},
+  menu:{n:'新菜單',max:4,cost:[400,800,1300,1800]},
   hand:{n:'手拿容量',max:2,cost:[1500,3500],d:l=>'一次拿 '+(3+l)+' 樣'},
   asm:{n:'漢堡組裝檯',max:2,cost:[350,800],d:l=>'組裝檯 '+(2+l)+' 個'},
   shelf:{n:'完成區擴充',max:4,cost:[300,600,1000,1500],d:l=>'容量 '+(6+l*2)+' 份'},
@@ -572,12 +574,12 @@ const UPG={
   drink:{n:'飲料機出水口',max:3,cost:[150,300,500],d:l=>'出水口 '+(2+l)+' 個'}
 };
 const CAPF={grill:l=>4+l,drink:l=>2+l,shelf:l=>6+2*l};   // 各設備目前可用的容量（依升級等級）
-const SHMAX=14;
+const SHMAX=14,OILMAX=12;   // OILMAX：一桶炸油可以炸幾籃
 const handCap=u=>3+((u&&u.hand)||0),asmCap=u=>2+((u&&u.asm)||0);
-const asmLocked=(k,u)=>/^asm\d$/.test(k)&&+k[3]>=asmCap(u);
+const asmLocked=(k,u)=>(/^asm\d$/.test(k)&&+k[3]>=asmCap(u))||(k==='nori'&&((u&&u.menu)||0)<4);   // 尚未開通／解鎖的站點
 const capOf=(k,u)=>CAPF[k]?CAPF[k]((u&&u[k])||0):STN[k].ns;
-const MENU_NAMES=['','雙層牛肉堡','聖代','草莓奶昔'];
-const MENU_HINT=['','（組裝時疊兩片肉排）','（湯杯放進冰淇淋機）','（杯子放進冰淇淋機）'];
+const MENU_NAMES=['','雙層牛肉堡','聖代','草莓奶昔','搖搖薯條'];
+const MENU_HINT=['','（組裝時疊兩片肉排）','（湯杯放進冰淇淋機）','（杯子放進冰淇淋機）','（薯條裝好後，到海苔粉架撒海苔粉搖一搖）'];
 const ICE_K={cone:'icecream',bowl:'sundae',cup:'shake'},ICE_U={cone:0,bowl:2,cup:3};   // 冰淇淋機：容器 → 成品／解鎖等級
 const cookMult=l=>1-.12*l,patMult=l=>1+.15*l;
 for(const k in STN)if(STN[k].ns)STN[k].c0=STN[k].cook;
@@ -1139,11 +1141,11 @@ $('bAgain').onclick=()=>{if(!isHost)return;newGame();enterPlay();bcSnap()};
 /* ===== 房主：遊戲邏輯 ===== */
 function newGame(){
   const sv=loadSave();
-  const stock0={bun:40,patty:24,lettuce:24,sauce:24,bbox:24,potato:20,nug:20,syrup:20,icemix:15,corn:15,cup:30,cone:20,scup:20,fbox:30,nbag:30};
+  const stock0={bun:40,patty:24,lettuce:24,sauce:24,bbox:24,potato:20,nug:20,syrup:20,icemix:15,corn:15,cup:30,cone:20,scup:20,fbox:30,nbag:30,oil:6,ice:60,nori:30};
   G={ph:'play',t:0,dur:300,M:0,D:0,L:0,cars:[],cid:0,spawn:2.5,endAcc:0,snapAcc:0,saveAcc:0,open:false,openT:0,
      cash:sv?sv.cash:500,spent:0,stock:sv?Object.assign({},stock0,sv.stock):stock0,
      up:sv?Object.assign({spd:0,pat:0,menu:0,shelf:0,grill:0,drink:0,hand:0,asm:0},sv.up):{spd:0,pat:0,menu:0,shelf:0,grill:0,drink:0,hand:0,asm:0},day:sv?sv.day:1,
-     st:{},sh:Array(SHMAX).fill(null),hd:{},fk:[null,null,null],rk:[],as:[0,1,2,3].map(()=>({L:[],b:0,c:0})),ik:[null,null],lt:{k:1,d:1}};
+     st:{},sh:Array(SHMAX).fill(null),hd:{},fk:[null,null,null],rk:[],as:[0,1,2,3].map(()=>({L:[],b:0,c:0})),oil:OILMAX,ik:[null,null],lt:{k:1,d:1}};
   applyUp(G.up);
   for(const k in STN)if(STN[k].ns)G.st[k]=Array(STN[k].ns).fill(-1);
   lob.p.forEach(p=>G.hd[p.i]=[]);
@@ -1151,7 +1153,7 @@ function newGame(){
 }
 function wpick(){
   const m=G.up.menu,W=[['burger',30],['fries',20],['nugget',12],['drink',17],['icecream',11],['soup',10]];
-  if(m>=1)W.push(['dburger',14]);if(m>=2)W.push(['sundae',10]);if(m>=3)W.push(['shake',10]);
+  if(m>=1)W.push(['dburger',14]);if(m>=2)W.push(['sundae',10]);if(m>=3)W.push(['shake',10]);if(m>=4)W.push(['sfries',12]);
   let r=Math.random()*W.reduce((a,x)=>a+x[1],0);
   for(const x of W){r-=x[1];if(r<=0)return x[0]}
   return 'burger';
@@ -1251,9 +1253,18 @@ function deliver(pid,H){
 /* ===== 油炸流程：冷凍冰箱 → 油炸鍋 → 濾油網 → 薯條盒／雞塊袋 ===== */
 function fryerAct(pid,H){
   const a=G.st.fryer,fk=G.fk;
+  // 炸油用完（每放一籃扣 1）且油鍋是空的 → 按 E 換新油（消耗庫存 1 桶）
+  if(G.oil<=0&&a.every(t=>t<0)){
+    if((G.stock.oil||0)<1){ev(pid,'缺料：炸油，請到辦公室採購','bad','bad');return}
+    G.stock.oil--;G.oil=OILMAX;ev(pid,'已換上新的炸油！','ok','done');return;
+  }
   // 一次按鍵只做一件事：手上有生料且有空籃 → 放一份；否則取出一份
   const fi=H.findIndex(t=>FZ[t]),ei=a.indexOf(-1);
-  if(fi>=0&&ei>=0){fk[ei]=FZ[H[fi]];H.splice(fi,1);a[ei]=0;ev(pid,null,null,'start');return}
+  if(fi>=0&&ei>=0&&G.oil>0){
+    fk[ei]=FZ[H[fi]];H.splice(fi,1);a[ei]=0;G.oil--;
+    if(G.oil===3)ev(null,'炸油快用完了（剩 3 籃）','bad','bad');
+    ev(pid,G.oil<=0?'這是最後一籃，炸完要換油':null,G.oil<=0?'info':null,'start');return;
+  }
   const di=a.findIndex(t=>stState('fryer',t)===2);
   if(di>=0&&G.rk.length<4){   // 取出後直接上濾油網，不佔手
     G.rk.push(fk[di]==='n'?'n':'f');a[di]=-1;fk[di]=null;
@@ -1262,6 +1273,7 @@ function fryerAct(pid,H){
   const bi=a.findIndex(t=>stState('fryer',t)===3);
   if(bi>=0){a[bi]=-1;fk[bi]=null;ev(pid,'清掉燒焦的餐點','info','burn');return}
   if(di>=0)ev(pid,'濾油網滿了，先把上面的裝起來','bad','bad');
+  else if(fi>=0&&G.oil<=0)ev(pid,'炸油用完了，等油鍋清空後按 E 換油','bad','bad');
   else if(fi>=0)ev(pid,'油鍋都在忙','info','bad');
   else ev(pid,a.some(t=>t>=0)?'油炸中…':'先到冷凍冰箱拿冷凍薯條或雞塊','info','bad');
 }
@@ -1342,12 +1354,24 @@ function bevAct(pid,H,s){
   // 否則取出一個裝好的
   if(di>=0&&H.length<handCap(G.up)){
     a[di]=-1;
-    if(ice){H.push(ICE_K[G.ik[di]||'cone']);G.ik[di]=null}else H.push(st.it);
+    if(ice){H.push(ICE_K[G.ik[di]||'cone']);G.ik[di]=null}else H.push(s==='drink'?'dn':st.it);
     ev(pid,null,null,'pick');return;
   }
   if(di>=0)ev(pid,'手滿了','bad','bad');
   else if(hi>=0)ev(pid,'位子都滿了','info','bad');
   else ev(pid,a.some(t=>t>=0)?st.n+'裝填中…':(ice&&G.up.menu>=2?'先拿甜筒（聖代用湯杯'+(G.up.menu>=3?'、奶昔用杯子':'')+'）':st.nd),'info','bad');
+}
+function noriAct(pid,H){
+  const i=H.indexOf('fries');
+  if(i<0){ev(pid,H.includes('sfries')?'這份已經撒好海苔粉了':'先拿裝好的薯條，再來撒海苔粉','info','bad');return}
+  if((G.stock.nori||0)<1){ev(pid,'缺料：海苔粉，請到辦公室採購','bad','bad');return}
+  G.stock.nori--;H[i]='sfries';ev(pid,'撒好海苔粉、搖一搖！','info','done');
+}
+function iceAct(pid,H){
+  const i=H.indexOf('dn');
+  if(i<0){ev(pid,H.includes('drink')?'這杯已經加過冰了':'先拿做好的飲料再來加冰塊','info','bad');return}
+  if((G.stock.ice||0)<1){ev(pid,'缺料：冰塊，請到辦公室採購','bad','bad');return}
+  G.stock.ice--;H[i]='drink';ev(pid,'加好冰塊，可以出餐了','info','done');
 }
 function hostAct(pid,k,s){
   if(!G||G.ph!=='play')return;
@@ -1373,6 +1397,8 @@ function hostAct(pid,k,s){
     if(H.length>=handCap(G.up))ev(pid,'手滿了','bad','bad');
     else{H.push(s==='boxF'?'box_f':'bag_n');ev(pid,null,null,'pick')}
   }
+  else if(s==='icem')iceAct(pid,H);
+  else if(s==='nori'){if(!asmLocked(s,G.up))noriAct(pid,H)}
   else if(st.ct)bevAct(pid,H,s);
   bcSnap();
 }
@@ -1380,7 +1406,7 @@ function snapObj(){
   return{t:'snap',ph:G.ph,T:+G.t.toFixed(1),dur:G.dur,op:G.open?1:0,C:G.cash,OT:Math.round(G.openT),stk:G.stock,M:G.M,D:G.D,L:G.L,np:lob.p.length,
     cars:G.cars.map(c=>({i:c.id,x:+c.x.toFixed(2),k:c.k,v:c.v,s:c.s,o:c.ord})),
     st:Object.fromEntries(Object.entries(G.st).map(([k,a])=>[k,a.map(t=>t<0?-1:+t.toFixed(1))])),
-    sh:G.sh,hd:G.hd,fk:G.fk,rk:G.rk,as:G.as,ik:G.ik,up:G.up,day:G.day,lt:G.lt};
+    sh:G.sh,oil:G.oil,hd:G.hd,fk:G.fk,rk:G.rk,as:G.as,ik:G.ik,up:G.up,day:G.day,lt:G.lt};
 }
 function bcSnap(){const o=snapObj();send(o);applySnap(JSON.parse(JSON.stringify(o)))}
 
@@ -2317,6 +2343,10 @@ safe('counter',()=>{
   const bl=new THREE.PointLight(LC('#fff0d8'),.55,4,2);bl.position.set(-1,2.45,-6.3);scene.add(bl);LGT.k.push(bl);
 });
 const asmMats=[];
+let noriG=null;
+const oilMs=[],OIL_NEW=LC('#c88a16'),OIL_OLD=LC('#1f1006');
+function updateOil(){
+  if(noriG)noriG.visible=((S&&S.up&&S.up.menu)||0)>=4;const r=Math.max(0,Math.min(1,(S&&S.oil!=null?S.oil:OILMAX)/OILMAX));oilMs.forEach(m=>m.material.color.copy(OIL_OLD).lerp(OIL_NEW,Math.pow(r,.7)))}
 const frzDoors=[];let frzAng=0;
 function updateFrz(dt){
   frzAng+=((typeof frzOpen!=='undefined'&&frzOpen?1.75:0)-frzAng)*Math.min(1,dt*7);
@@ -2399,7 +2429,7 @@ safe('fryer',()=>{
     panel(.28,.05,vx,.328,.584,0,ctex(160,32,(c,W,H)=>{c.fillStyle='#0b2a22';c.fillRect(0,0,W,H);c.fillStyle='#5dffb0';c.font='900 22px monospace';c.textAlign='center';c.textBaseline='middle';c.fillText('0:00',W/2,H/2+1)}),g);   // 計時器顯示
     [-.2,.2].forEach(d=>cyl(.014,.014,.016,CHROME,vx+d,.3,.588,g,12).rotation.x=Math.PI/2);          // 旋鈕
     rbox(.56,.2,.012,.012,'#aeb4ba',vx,.14,.556,g,false);cyl(.008,.008,.24,CHROME,vx,.2,.575,g,8).rotation.z=Math.PI/2;   // 下方櫃門與把手
-    box(.54,.012,.85,'#c88a16',vx,.56,-.02,g,false);
+    {const om=box(.54,.012,.85,'#c88a16',vx,.56,-.02,g,false);om.material=om.material.clone();oilMs.push(om)}
     box(.58,.03,.04,STEEL_D,vx,.56,.43,g);box(.58,.03,.04,STEEL_D,vx,.56,-.47,g);box(.04,.03,.9,STEEL_D,vx-.29,.56,-.02,g);box(.04,.03,.9,STEEL_D,vx+.29,.56,-.02,g);
     for(let k=0;k<3;k++)sph(.012,'#44ff66',vx-.12+k*.12,.3,.585,g);
   }
@@ -2495,6 +2525,33 @@ safe('stockRacks',()=>{
       for(let i=0;i<4;i++){const c=cyl(.07,.046,.17,cartonM,cx,y0+.11+i*.047,z0,scene,4);c.rotation.y=Math.PI/4}
     });
   }
+});
+safe('iceMachine',()=>{
+  // ===== 冰塊機：不鏽鋼櫃體＋透明冰塊倉＋出冰口＋藍色招牌＋滴水盤（放在飲料機與冰淇淋機之間）=====
+  const g=new THREE.Group();g.position.set(-6.99,.99,-5.0);scene.add(g);
+  rbox(.52,1.05,.46,.03,STEEL,0,.525,-.14,g);
+  box(.5,.05,.44,STEEL_D,0,.06,-.14,g,false);
+  rbox(.54,.12,.48,.03,'#2b7de9',0,1.1,-.14,g);
+  panel(.4,.09,0,1.14,.105,0,ctex(256,60,(c,W,H)=>{c.fillStyle='#0d2f5e';c.fillRect(0,0,W,H);c.fillStyle='#e8f6ff';c.font='900 36px '+FONT;c.textAlign='center';c.textBaseline='middle';c.fillText('冰塊機',W/2,H/2+2)}),g);
+  box(.38,.36,.014,new THREE.MeshBasicMaterial({color:'#bfe6fb'}),0,.78,.098,g,false);          // 冰塊倉（發亮的藍白）
+  for(let i=0;i<26;i++){const q=box(.05,.05,.04,'#f4fcff',(Math.random()-.5)*.32,.62+Math.random()*.3,.108,g,false);q.rotation.set(Math.random()*3,Math.random()*3,Math.random()*3)}
+  box(.4,.4,.02,GLASS,0,.78,.112,g,false);box(.4,.02,.024,CHROME,0,.98,.112,g,false);box(.4,.02,.024,CHROME,0,.58,.112,g,false);
+  box(.2,.1,.16,STEEL_D,0,.46,.1,g);box(.12,.05,.1,'#111',0,.4,.12,g,false);                    // 出冰口
+  box(.1,.03,.03,CHROME,0,.35,.14,g,false);                                                    // 出冰桿
+  box(.36,.025,.22,STEEL_D,0,.14,.1,g);for(let k=0;k<5;k++)box(.3,.006,.01,'#222',0,.157,.02+k*.04,g,false);   // 滴水盤
+  const lb=textSprite('冰塊機','#2a1a12cc','#ffc72c',1.0,.26,30);lb.position.set(-6.99,2.4,-4.4);scene.add(lb);
+});
+safe('noriRack',()=>{
+  // ===== 海苔粉架（解鎖搖搖薯條才出現）：透明大罐裝海苔粉＋黑色搖粉蓋＋疊著的搖搖杯 =====
+  const g=noriG=new THREE.Group();g.position.set(.3,.99,-4.5);g.visible=false;scene.add(g);
+  box(.5,.02,.4,STEEL_D,0,.01,0,g);
+  cyl(.115,.115,.34,GLASS,-.1,.19,0,g,20);
+  cyl(.105,.105,.27,'#1d3f2b',-.1,.155,0,g,20);
+  cyl(.12,.12,.05,'#17181b',-.1,.385,0,g,20);
+  for(let i=0;i<7;i++){const a=i*Math.PI*2/7;cyl(.006,.006,.008,'#555',-.1+Math.cos(a)*.05,.412,Math.sin(a)*.05,g,6)}
+  panel(.16,.13,-.1,.2,.118,0,ctex(160,128,(c,W,H)=>{c.fillStyle='#f4efe3';c.fillRect(0,0,W,H);c.fillStyle='#1d3f2b';c.fillRect(0,0,W,34);c.fillStyle='#fff';c.font='900 24px '+FONT;c.textAlign='center';c.textBaseline='middle';c.fillText('漢堡城',W/2,18);c.fillStyle='#1d3f2b';c.font='900 40px '+FONT;c.fillText('海苔粉',W/2,80)}),g);
+  for(let i=0;i<4;i++){cyl(.07,.055,.13,'#f4efe3',.16,.075+i*.04,.0,g,16);cyl(.0705,.0555,.03,'#2e7d4f',.16,.045+i*.04,.0,g,16)}
+  const lb=textSprite('海苔粉架','#2a1a12cc','#ffc72c',1.0,.26,30);lb.position.set(.3,1.95,-4.4);lb.visible=true;g.add(lb);lb.position.set(0,.96,.1);
 });
 safe('pattyMachine',()=>{
   // ===== 自動煎肉機：中島上、組裝檯旁邊（抽屜朝南，兩個抽屜各放 4 片）=====
@@ -3542,10 +3599,11 @@ function itemMesh(t){
     add(new THREE.CylinderGeometry(.08,.08,.035,18),M('#d62d20',{roughness:.4}),.19);
     for(let i=0;i<14;i++){const a=i*Math.PI*2/14;add(new THREE.BoxGeometry(.008,.03,.008),M('#a81f14'),.19,Math.cos(a)*.081,Math.sin(a)*.081)}
     add(new THREE.CylinderGeometry(.06,.06,.006,16),M('#e84a3a',{roughness:.3}),.209);
-  }else if(t==='fries'||t==='box_f'){
+  }else if(t==='fries'||t==='box_f'||t==='sfries'){
     // 薯條盒：紅色斜口紙盒；薯條細長金黃、高高探出盒口
     friCarton(g);
-    if(t==='fries')friesIn(g,64);
+    if(t==='fries'||t==='sfries')friesIn(g,64);
+    if(t==='sfries'){const nm=M('#1c4a2a',{roughness:.9});for(let i=0;i<90;i++){const q=new THREE.Mesh(new THREE.BoxGeometry(.012,.004,.01),nm);q.position.set((R()-.5)*.17,.17+R()*.1,(R()-.5)*.09);q.rotation.set(R()*3,R()*3,R()*3);g.add(q)}}
   }else if(t==='fz_f'||t==='fz_n'){
     // 冷凍包：塑膠枕袋，上下封口、正面印刷、表面有霜
     const tk=t==='fz_f'?'fzf':'fzn';
@@ -3585,10 +3643,10 @@ function itemMesh(t){
       const nm=nugMat('#e0a24a');
       for(let i=0;i<6;i++){const n=nugMesh(i,nm);n.scale.setScalar(.95);n.position.set(((i%3)-1)*.058,.285+(i>3?.04:0),(i%2?.012:-.012));n.rotation.set((R()-.5)*.5,R()*6.28,(R()-.5)*.5);g.add(n)}
     }
-  }else if(t==='drink'||t==='cup'){
+  }else if(t==='drink'||t==='cup'||t==='dn'){
     // 飲料杯：空杯（cup）／裝滿、蓋上杯蓋插吸管的飲料（drink）
     const P=drinkCup(g);
-    if(t==='drink'){setDrink(P,.235);P.lid.visible=true}else setDrink(P,0);
+    if(t==='drink'){setDrink(P,.235);P.lid.visible=true}else if(t==='dn'){setDrink(P,.235);P.noIce=true}else setDrink(P,0);
   }else if(t==='icecream'||t==='cone'){
     // 甜筒：空甜筒（cone）／擠好螺旋冰淇淋（icecream）
     coneParts(g);
@@ -4373,7 +4431,7 @@ function frame(ts){
   const dt=Math.min(.05,(ts-lt)/1000||.016);lt=ts;
   try{
     dayAcc+=dt;if(dayAcc>20){dayAcc=0;dayLight()}
-    updateWin(dt);updateDoor(dt);updateLights(dt);updateFrz(dt);
+    updateWin(dt);updateDoor(dt);updateLights(dt);updateFrz(dt);updateOil();
     renderer.clear();
     if(mode==='play'){
       const mv=moveLocal(dt);updateAvatars(dt);updateCars(dt);updateStations();updateFP();camUpdate(dt,mv);updateRest(dt,ts/1000);
@@ -4392,6 +4450,11 @@ requestAnimationFrame(frame);
 
 /* ===== HUD ===== */
 function promptFor(s){
+  const r=promptFor0(s);
+  if(s==='fryer'){const o=S.oil==null?OILMAX:S.oil;return r+'（炸油 '+o+'/'+OILMAX+'）'}
+  return r;
+}
+function promptFor0(s){
   const H=(S.hd&&S.hd[me.id])||[],st=STN[s];
   if(/^lk\d$/.test(s))return 'E 打開置物櫃（換裝）';
   if(s==='pc')return 'E 使用電腦（開關店・採購）';
@@ -4410,6 +4473,8 @@ function promptFor(s){
     return rk.length?'拿薯條盒／雞塊袋來裝（網上：薯條 '+nf+'・雞塊 '+nn+'）':'濾油網是空的';
   }
   if(s==='trash')return H.length?'E 把手上的東西丟進垃圾桶':'垃圾桶（手上沒有東西）';
+  if(s==='icem'){const v=(S.stk&&S.stk.ice)||0;return H.includes('dn')?(v<1?'缺貨！到辦公室採購冰塊':'E 加冰塊（庫存 '+v+'）'):H.includes('drink')?'這杯已經加過冰了':'先拿做好的飲料，再到這裡加冰塊'}
+  if(s==='nori'){const v=(S.stk&&S.stk.nori)||0;return H.includes('fries')?(v<1?'缺貨！到辦公室採購海苔粉':'E 撒海苔粉搖一搖（庫存 '+v+'）'):H.includes('sfries')?'這份已經撒好海苔粉了':'先拿裝好的薯條，再來撒海苔粉'}
   if(PK[s]){const c=PK[s],nm=ING[c[1]].n,v=(S.stk&&S.stk[c[1]])||0;return (H.length>=handCap(S.up)?'手滿了':v<1?'缺貨！到辦公室採購':'E 拿'+nm+'（庫存 '+v+'）')+(H.includes(c[0])?'　F 放回':'')}
   if(/^asm\d$/.test(s)){
     const ai=+s[3],a=(S.as||[])[ai]||{L:[],b:0,c:0},tag=st.n+'：';
@@ -4445,6 +4510,7 @@ function promptFor(s){
   }
   const sts=S.st[s].map((t,i)=>stState(s,slotT(s,i)));
   if(s==='fryer'){
+    if((S.oil==null?1:S.oil)<=0&&sts.every(x=>x===0))return ((S.stk&&S.stk.oil)||0)>0?'E 更換炸油（庫存 '+S.stk.oil+'）':'炸油用完了！到辦公室採購';
     const hasFz=H.some(t=>FZ[t]);
     if(hasFz&&sts.includes(0))return 'E 放入油鍋';
     if(sts.includes(2))return (S.rk||[]).length>=4?'濾油網滿了，先把上面的裝起來':'E 撈起炸好的（自動放上濾油網）';
@@ -4548,7 +4614,7 @@ function pcRender(){
   const lg=PCLOG.slice(0,12).map(e=>`<tr><td class="mono mu">${e.t}</td><td><span class="bdg ${e.k==='bad'?'er':e.k==='ok'?'ok':''}">${e.k==='bad'?'警示':e.k==='ok'?'完成':'資訊'}</span></td><td>${esc(e.m)}</td></tr>`).join('')||'<tr><td colspan="3" class="c mu">尚無事件</td></tr>';
   if(lg!==pcRender.lg){pcRender.lg=lg;$('pcLog').innerHTML=lg}
   $('pcEnd').style.display=isHost?'inline-block':'none';
-  $('pcDay').textContent=S.day||1;$('pcMn').textContent=((S.up&&S.up.menu)||0)+' / 3';
+  $('pcDay').textContent=S.day||1;$('pcMn').textContent=((S.up&&S.up.menu)||0)+' / 4';
   const uh=Object.keys(UPG).map(k=>{
     const u=UPG[k],lv=(S.up&&S.up[k])||0,mx=lv>=u.max,cost=mx?0:u.cost[lv];
     const eff=k==='menu'?(lv?'已解鎖：'+MENU_NAMES.slice(1,lv+1).join('、'):'尚未解鎖新餐點')+(mx?'':'　下一級：'+MENU_NAMES[lv+1]+MENU_HINT[lv+1]):u.d(lv)+(mx?'':' → '+u.d(lv+1));
