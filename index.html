@@ -1578,15 +1578,17 @@ function pkgTex(k){
   if(k==='carton')t=ctex(256,256,(g,W,H)=>{
     g.fillStyle='#d62d20';g.fillRect(0,0,W,H);
     g.fillStyle='#ffc72c';g.fillRect(0,34,W,118);g.fillStyle='#e8ae10';g.fillRect(0,146,W,6);
-    emblem(g,W/2,93,42);
+    ICO.fries(g,W/2,110,2.1);
     g.fillStyle='#fff';g.font='900 38px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText('黃金薯條',W/2,204);
   },[4,1]);
   else if(k==='bag')t=ctex(200,270,(g,W,H)=>{
-    g.fillStyle='#d9b878';g.fillRect(0,0,W,H);dots(g,W,H,500,2,['#ffffff14','#00000014']);
-    g.fillStyle='#d62d20';g.fillRect(0,0,W,52);g.fillStyle='#ffc72c';g.fillRect(0,52,W,6);
-    g.fillStyle='#fff';g.font='900 30px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText('漢堡城',W/2,28);
-    emblem(g,W/2,130,46);
-    g.fillStyle='#9b1c12';g.font='900 36px '+FONT;g.fillText('酥脆雞塊',W/2,212);
+    // 白色牛皮紙雞塊袋：上方紅色印刷帶、中間雞塊圖、底部黃色細條
+    g.fillStyle='#f4efe3';g.fillRect(0,0,W,H);dots(g,W,H,500,2,['#00000010','#ffffff30']);
+    g.fillStyle='#d62d20';g.fillRect(0,0,W,70);g.fillStyle='#ffc72c';g.fillRect(0,70,W,7);
+    g.fillStyle='#fff';g.font='900 32px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText('漢堡城',W/2,36);
+    ICO.nug(g,W/2,150,2.1);
+    g.fillStyle='#b3261a';g.font='900 34px '+FONT;g.fillText('酥脆雞塊',W/2,226);
+    g.fillStyle='#ffc72c';g.fillRect(0,H-12,W,12);
   });
   else if(k==='fzf'||k==='fzn')t=ctex(200,280,(g,W,H)=>{
     const f=k==='fzf',gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,f?'#3a8fd4':'#e09a3a');gr.addColorStop(1,f?'#1d5fa0':'#a8571a');
@@ -1610,10 +1612,12 @@ function pkgTex(k){
     g.fillStyle='#8e1a12';g.font='900 38px '+FONT;g.fillText('沙拉醬',W/2,70);
   });
   else t=ctex(256,224,(g,W,H)=>{
-    g.fillStyle='#f2c230';g.fillRect(0,0,W,H);
-    g.strokeStyle='#d62d20';g.lineWidth=10;g.strokeRect(10,10,W-20,H-20);
-    emblem(g,W/2,92,48);
-    g.fillStyle='#8e1a12';g.font='900 40px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText('漢堡城',W/2,178);
+    // 漢堡盒蓋：奶油白紙板、紅色雙框、漢堡圖
+    g.fillStyle='#f3ecdc';g.fillRect(0,0,W,H);dots(g,W,H,300,2,['#00000010','#ffffff30']);
+    g.strokeStyle='#d62d20';g.lineWidth=9;g.strokeRect(10,10,W-20,H-20);
+    g.strokeStyle='#ffc72c';g.lineWidth=4;g.strokeRect(22,22,W-44,H-44);
+    ICO.burger(g,W/2,92,1.7);
+    g.fillStyle='#b3261a';g.font='900 38px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText('漢堡城',W/2,176);
   });
   return TXC[k]=t;
 }
@@ -1702,7 +1706,7 @@ function foodTex(k){
     t=ctex(256,200,(g,W,H)=>{
       g.fillStyle='#d62d20';g.fillRect(0,0,W,H);
       g.fillStyle='#ffc72c';g.beginPath();g.moveTo(0,H);g.quadraticCurveTo(W*.5,H*.58,W,H);g.fill();
-      emblem(g,W/2,76,46);
+      ICO.fries(g,W/2,86,1.9);
       g.fillStyle='#8e1a12';g.font='900 26px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText('黃金薯條',W/2,166);
     });
   }else if(k==='straw'){
@@ -1766,6 +1770,8 @@ function friCarton(g){
   g.add(quadMesh([[-hw,0,-.045],[-hw,0,.045],[-tw,.14,.075],[-bw,.22,-.065]],m.r));            // 左側片（斜口）
   g.add(quadMesh([[hw,0,.045],[hw,0,-.045],[bw,.22,-.065],[tw,.14,.075]],m.r));                // 右側片
   g.add(quadMesh([[-hw,.003,-.045],[hw,.003,-.045],[hw,.003,.045],[-hw,.003,.045]],m.i));      // 盒內底
+  g.add(quadMesh([[-bw,.22,-.065],[bw,.22,-.065],[bw*.92,.245,-.1],[-bw*.92,.245,-.1]],m.r));   // 後片上緣向外折的小翻口
+  g.add(quadMesh([[-tw,.14,.075],[tw,.14,.075],[tw*.95,.135,.095],[-tw*.95,.135,.095]],m.f));   // 前片上緣微捲
 }
 function friesIn(g,n){
   const fm=friMats();
@@ -2414,7 +2420,7 @@ safe('stockRacks',()=>{
     box(.46,.3,.02,STEEL,x,y0+.16,z0-.19);
     box(.02,.26,.4,STEEL,x-.23,y0+.14,z0);box(.02,.26,.4,STEEL,x+.23,y0+.14,z0);
     box(.46,.05,.02,STEEL,x,y0+.045,z0+.19);
-    for(let i=0;i<6;i++){box(.4,.04,.32,'#f2c230',x,y0+.04+i*.042,z0);box(.406,.028,.11,REDP,x,y0+.04+i*.042,z0)}
+    for(let i=0;i<6;i++){box(.4,.04,.32,'#f3ecdc',x,y0+.04+i*.042,z0);box(.406,.028,.11,REDP,x,y0+.04+i*.042,z0)}
     plane2(.34,.26,new SM({map:pkgTex('lid'),roughness:.6}),x,z0,y0+.04+5*.042+.0225);
   }
 
@@ -2472,8 +2478,8 @@ safe('stockRacks',()=>{
     box(.36,.36,.014,STEEL,0,.18,-.13,g);
     box(.014,.24,.28,STEEL,-.18,.12,-.0,g);box(.014,.24,.28,STEEL,.18,.12,-.0,g);
     for(let i=0;i<6;i++){const zi=-.1+i*.03;
-      box(.25,.3,.026,'#e4c07e',0,.17,zi,g);
-      box(.25,.012,.028,'#b99556',0,.318,zi,g,false);}      // 袋口折邊
+      box(.25,.3,.026,'#f4efe3',0,.17,zi,g);
+      box(.25,.04,.028,'#d62d20',0,.30,zi,g,false);}      // 袋口折邊
     const f=new THREE.Mesh(new THREE.PlaneGeometry(.23,.28),bagFaceM);f.position.set(0,.17,.0825);g.add(f);reg(f);
   }
 
@@ -3469,16 +3475,16 @@ function itemMesh(t){
   const add=(geo,m,y,x,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x||0,y,z||0);g.add(o);return o};
   if(t==='burger'){
     // 包好的漢堡 = 合上的漢堡盒
-    add(new THREE.BoxGeometry(.34,.1,.3),M('#f2c230',{roughness:.6}),.05);
-    add(new THREE.BoxGeometry(.352,.05,.312),M('#f2c230',{roughness:.6}),.125);
+    add(new THREE.BoxGeometry(.34,.1,.3),M('#f3ecdc',{roughness:.6}),.05);
+    add(new THREE.BoxGeometry(.352,.05,.312),M('#f3ecdc',{roughness:.6}),.125);
     add(new THREE.BoxGeometry(.354,.008,.314),M('#a8791a',{roughness:.8}),.1);
     add(new THREE.BoxGeometry(.356,.03,.1),M('#d62d20',{roughness:.6}),.125);
     const lp=add(new THREE.PlaneGeometry(.32,.28),M('#ffffff',{map:pkgTex('lid'),roughness:.6}),.1512);lp.rotation.x=-Math.PI/2;
     add(new THREE.BoxGeometry(.1,.02,.02),M('#d62d20',{roughness:.6}),.112,0,.16);
   }else if(t==='dburger'){
     // 雙層牛肉堡：比一般漢堡盒更厚，紅褐色橫帶
-    add(new THREE.BoxGeometry(.34,.17,.3),M('#f2c230',{roughness:.6}),.085);
-    add(new THREE.BoxGeometry(.352,.05,.312),M('#f2c230',{roughness:.6}),.195);
+    add(new THREE.BoxGeometry(.34,.17,.3),M('#f3ecdc',{roughness:.6}),.085);
+    add(new THREE.BoxGeometry(.352,.05,.312),M('#f3ecdc',{roughness:.6}),.195);
     add(new THREE.BoxGeometry(.354,.008,.314),M('#a8791a',{roughness:.8}),.17);
     add(new THREE.BoxGeometry(.356,.03,.1),M('#8e1a12',{roughness:.6}),.195);
     add(new THREE.BoxGeometry(.346,.05,.1),M('#d62d20',{roughness:.6}),.09);
@@ -3512,10 +3518,10 @@ function itemMesh(t){
     const lb=add(new THREE.PlaneGeometry(.18,.1),M('#ffffff',{map:pkgTex('fzp'),roughness:.5}),.082);lb.rotation.x=-Math.PI/2;
     for(let i=0;i<8;i++)add(new THREE.SphereGeometry(.008,5,4),M('#ffffff'),.075+Math.random()*.005,(Math.random()-.5)*.24,(Math.random()-.5)*.24);
   }else if(t==='bx'){
-    add(new THREE.BoxGeometry(.34,.04,.3),M('#f2c230',{roughness:.6}),.02);
+    add(new THREE.BoxGeometry(.34,.04,.3),M('#f3ecdc',{roughness:.6}),.02);
     add(new THREE.BoxGeometry(.31,.004,.27),M('#f6f1e4',{roughness:.9}),.042);
     add(new THREE.BoxGeometry(.344,.026,.1),M('#d62d20',{roughness:.6}),.02);
-    const ld=add(new THREE.BoxGeometry(.34,.02,.28),M('#f2c230',{roughness:.6}),.11,0,-.2);ld.rotation.x=.9;
+    const ld=add(new THREE.BoxGeometry(.34,.02,.28),M('#f3ecdc',{roughness:.6}),.11,0,-.2);ld.rotation.x=.9;
   }else if(t==='bn'){
     // 芝麻麵包：烤成金褐色、表面有芝麻的圓頂＋較扁的底層
     g.add(bunBottom());const tb=bunTop();tb.position.y=.036;g.add(tb);
@@ -3559,15 +3565,19 @@ function itemMesh(t){
       }
     }
   }else if(t==='bag_n'||t==='nugget'){
-    add(new THREE.BoxGeometry(.2,.27,.085),M('#d9b878',{roughness:.9}),.135);
-    add(new THREE.PlaneGeometry(.196,.266),M('#ffffff',{map:pkgTex('bag'),roughness:.9}),.135,0,.0432);
+    // 白色紙袋：袋口向外折一道、兩側有收褶
+    add(new THREE.BoxGeometry(.2,.25,.082),M('#f4efe3',{roughness:.92}),.125);
+    add(new THREE.PlaneGeometry(.196,.246),M('#ffffff',{map:pkgTex('bag'),roughness:.9}),.125,0,.0422);
+    [-1,1].forEach(d=>{const sd=add(new THREE.BoxGeometry(.012,.2,.07),M('#e6dfcf',{roughness:.95}),.15,d*.098,0);sd.rotation.z=-d*.06});
     if(t==='bag_n'){
-      add(new THREE.BoxGeometry(.2,.035,.09),M('#c9a560',{roughness:.9}),.285);
-      add(new THREE.BoxGeometry(.202,.004,.092),M('#8a6d3a',{roughness:.9}),.268);
+      add(new THREE.BoxGeometry(.2,.03,.088),M('#d62d20',{roughness:.8}),.265);
+      add(new THREE.BoxGeometry(.202,.004,.09),M('#9c1d14',{roughness:.9}),.249);
+      add(new THREE.BoxGeometry(.2,.008,.084),M('#e6dfcf',{roughness:.9}),.282);
     }else{
-      add(new THREE.BoxGeometry(.19,.004,.075),M('#3a2a14',{roughness:.9}),.272);
+      add(new THREE.BoxGeometry(.19,.004,.07),M('#3a2a14',{roughness:.9}),.252);
+      add(new THREE.BoxGeometry(.2,.03,.088),M('#d62d20',{roughness:.8}),.248).rotation.x=-.12;
       const nm=nugMat('#e0a24a');
-      for(let i=0;i<6;i++){const n=nugMesh(i,nm);n.scale.setScalar(.95);n.position.set(((i%3)-1)*.058,.295+(i>3?.04:0),(i%2?.012:-.012));n.rotation.set((R()-.5)*.5,R()*6.28,(R()-.5)*.5);g.add(n)}
+      for(let i=0;i<6;i++){const n=nugMesh(i,nm);n.scale.setScalar(.95);n.position.set(((i%3)-1)*.058,.285+(i>3?.04:0),(i%2?.012:-.012));n.rotation.set((R()-.5)*.5,R()*6.28,(R()-.5)*.5);g.add(n)}
     }
   }else if(t==='drink'||t==='cup'){
     // 飲料杯：空杯（cup）／裝滿、蓋上杯蓋插吸管的飲料（drink）
@@ -3834,13 +3844,13 @@ const BSY=[.067,.11,.14,.165,.175];   // 各層高度（麵包、肉、生菜、
     const x=STN['asm'+i].x,az=STN['asm'+i].z,g=new THREE.Group();g.position.set(x,.993,az);g.scale.setScalar(.9);if(i>=2)g.rotation.y=Math.PI;scene.add(g);
     const add=(geo,m,y,px,pz,p)=>{const o=new THREE.Mesh(geo,m);o.position.set(px||0,y,pz||0);(p||g).add(o);return o};
     const open=new THREE.Group();open.rotation.y=Math.PI;g.add(open);
-    add(new THREE.BoxGeometry(.38,.04,.34),M('#f2c230',{roughness:.6}),.02,0,0,open);
+    add(new THREE.BoxGeometry(.38,.04,.34),M('#f3ecdc',{roughness:.6}),.02,0,0,open);
     add(new THREE.BoxGeometry(.386,.026,.12),M('#d62d20',{roughness:.6}),.02,0,0,open);
     const lid=new THREE.Group();lid.position.set(0,.04,-.17);lid.rotation.x=-2.05;open.add(lid);
-    add(new THREE.BoxGeometry(.38,.025,.3),M('#f2c230',{roughness:.6}),0,0,.15,lid);
+    add(new THREE.BoxGeometry(.38,.025,.3),M('#f3ecdc',{roughness:.6}),0,0,.15,lid);
     add(new THREE.BoxGeometry(.386,.02,.1),M('#d62d20',{roughness:.6}),0,0,.15,lid);
     const closed=new THREE.Group();g.add(closed);
-    add(new THREE.BoxGeometry(.38,.17,.34),M('#f2c230',{roughness:.6}),.085,0,0,closed);
+    add(new THREE.BoxGeometry(.38,.17,.34),M('#f3ecdc',{roughness:.6}),.085,0,0,closed);
     add(new THREE.BoxGeometry(.388,.16,.1),M('#d62d20',{roughness:.6}),.085,0,0,closed);
     const cl=add(new THREE.PlaneGeometry(.34,.3),M('#ffffff',{map:pkgTex('lid'),roughness:.6}),.1712,0,0,closed);cl.rotation.x=-Math.PI/2;
     const L=[];
