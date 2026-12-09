@@ -342,7 +342,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b0f0a;color:#fff;fon
       <p>之後把餐點交給車上的客人。</p>
     </div></div></div></div>
     <div class="ai"><button class="ah" type="button" aria-expanded="false"><span class="tt">做漢堡</span><i></i></button><div class="ap"><div class="pi"><div class="pt">
-      <p>先從<b>冷凍冰箱</b>拿冷凍肉排放進<b>自動煎肉機</b>（每片肉一個抽屜，初始 4 個、可升級增加，要等它煎熟）。</p>
+      <p>先從<b>冷凍冰箱</b>拿冷凍肉排放進<b>自動煎肉機</b>（每片肉一個抽屜，初始 4 個、可升級增加，要等它煎熟）。拿多了的肉排可以按 <kbd>F</kbd> <b>放回煎肉機</b>保溫，煎好的、還在煎的都能取回。</p>
       <p>再到北側檯面拿<b>漢堡盒</b>放上中島的<b>組裝檯</b>，依序放：<b>麵包→肉排→生菜→沙拉醬→麵包</b>。</p>
       <p>最後再按 <kbd>E</kbd> <b>合上漢堡盒</b>才能出餐。</p>
     </div></div></div></div>
@@ -370,6 +370,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b0f0a;color:#fff;fon
     <div class="ai"><button class="ah" type="button" aria-expanded="false"><span class="tt">辦公室・開店與採購</span><i></i></button><div class="ap"><div class="pi"><div class="pt">
       <p>從廚房西牆的門走進<b>辦公室</b>，用電腦<b>開始營業／關閉營業</b>並<b>採購食材</b>。</p>
       <p>沒有倒數計時，營業到你關店為止；每道餐點都會消耗庫存，缺料就做不出來。</p>
+      <p>餐廳會播放背景音樂，在辦公室電腦的「營業管理」可以關閉、切換下一首或調整音量。</p>
     </div></div></div></div>
     <div class="ai"><button class="ah" type="button" aria-expanded="false"><span class="tt">店面升級與存檔</span><i></i></button><div class="ap"><div class="pi"><div class="pt">
       <p>電腦的「店面升級」可花錢提升<b>出餐速度</b>、<b>客人耐心</b>，並解鎖新餐點：<b>雙層牛肉堡</b>（組裝時疊兩片肉排）、<b>聖代</b>（湯杯放進冰淇淋機）、<b>草莓奶昔</b>（杯子放進冰淇淋機）、<b>搖搖薯條</b>（薯條裝好後到<b>海苔粉架</b>撒海苔粉）、<b>咖啡</b>（咖啡杯放到<b>咖啡機</b>出杯口，在廚房南牆邊）。</p>
@@ -432,6 +433,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b0f0a;color:#fff;fon
       <section class="pane" id="pane_ops">
         <h2 class="eH">營業管理<small>OPERATIONS</small></h2>
         <div class="panel"><div class="pH">營業開關</div><div class="pB"><p>使用右上角的「開始營業／關閉營業」切換。沒有倒數計時，營業到你關店為止；每道餐點都會消耗庫存，缺料就做不出來。</p></div></div>
+        <div class="panel"><div class="pH">餐廳背景音樂</div><div class="pB"><p>餐廳裡的背景音樂（天花板喇叭，音量很小，以操作音效為主）。在辦公室裡聽起來會比較悶、比較小聲，不想聽可以在這裡直接關掉；設定只影響你自己，會記在這台裝置上。</p><p class="mu" id="pcMusT"></p><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="eb" id="pcMus">關閉背景音樂</button><button class="eb" id="pcMusN">下一首</button><label style="display:flex;gap:6px;align-items:center;font-size:12px">音量 <input type="range" id="pcMusV" min="0" max="100" step="5"><b id="pcMusVn" style="min-width:36px"></b></label></div></div></div>
         <div class="panel"><div class="pH">日結作業</div><div class="pB"><p>「結束今日」不會清空：現金、庫存、升級與天數由房主保留，下次進房會接著玩。</p><button class="eb er" id="pcEnd">結束今日（僅房主）</button></div></div>
       </section>
     </main>
@@ -1324,11 +1326,18 @@ function grillAct(pid,H){
   else if(H.includes('pz'))ev(pid,'煎肉機放滿了，等肉煎好','info','bad');
   else ev(pid,a.some(t=>t>=0)?'煎肉中…':'先到冷凍冰箱拿冷凍肉排','info','bad');
 }
-/* F：把還在煎的（還沒煎熟）肉排從抽屜取回，變回冷凍肉排；煎熟的不能放回 */
+/* F：手上有煎好的肉排 → 放回煎肉機；手上沒有 → 把還在煎的肉排取回變回冷凍肉排（煎熟的用 E 取出） */
 function grillBack(pid,H){
   const a=G.st.grill,cap=capOf('grill',G.up);
+  // 手上拿著煎好的肉排 → 放回空抽屜（直接當作「已煎熟」，不用重煎；burn>0 的設定下會從熟的狀態重新計算焦掉時間）
+  const pi=H.lastIndexOf('pt');
+  if(pi>=0){
+    const ei=a.slice(0,cap).indexOf(-1);
+    if(ei<0){ev(pid,'煎肉機放滿了','info','bad');return}
+    a[ei]=STN.grill.cook;H.splice(pi,1);ev(pid,'已把煎好的肉排放回去','info','drop');return;
+  }
   let bi=-1;for(let i=0;i<cap;i++)if(stState('grill',a[i])===1&&(bi<0||a[i]<a[bi]))bi=i;
-  if(bi<0){ev(pid,a.slice(0,cap).some(t=>t>=0)?'煎熟的肉排不能放回去':'抽屜裡沒有肉排','info','bad');return}
+  if(bi<0){ev(pid,a.slice(0,cap).some(t=>t>=0)?'煎熟的肉排用 E 取出':'抽屜裡沒有肉排','info','bad');return}
   if(H.length>=handCap(G.up)){ev(pid,'手滿了','bad','bad');return}
   a[bi]=-1;H.push('pz');ev(pid,'已把肉排取回','info','pick');
 }
@@ -4625,10 +4634,11 @@ function promptFor0(s){
   if(s==='grill'){
     const gs=S.st.grill.map((t,i)=>stState('grill',slotT('grill',i))).slice(0,capOf('grill',S.up));
     const free=gs.filter(x=>x===0).length,rdy=gs.filter(x=>x===2).length,cooking=gs.filter(x=>x===1).length;
-    const bk=cooking?'　F 取回還沒熟的':'';
+    const bk=H.includes('pt')?(free?'　F 放回煎好的肉排':''):cooking?'　F 取回還沒熟的':'';
     if(H.includes('pz')&&free)return 'E 放入煎肉機（空位 '+free+'）'+bk;
     if(rdy)return (H.length>=handCap(S.up)?'手滿了':'E 取出 1 片肉排（已熟 '+rdy+' 片）')+bk;
     if(H.includes('pz'))return '煎肉機放滿了';
+    if(H.includes('pt')&&free)return 'F 把煎好的肉排放回煎肉機（空位 '+free+'）';
     return cooking?'煎肉中…（'+cooking+' 片）'+bk:'先到冷凍冰箱拿冷凍肉排';
   }
   if(st.ct){
@@ -4693,6 +4703,80 @@ function updateHud(){
 }
 (function(){const w=$('stkw');$('stkh').onclick=()=>w.classList.toggle('min');if(touch)w.classList.add('min')})();
 setInterval(updateHud,120);
+
+
+/* ===== 餐廳背景音樂：把 music1.mp3 ～ music5.mp3 放在 index.html 同一個資料夾（要改檔名就改下面 RM_FILES）。
+   只在餐廳內播放（首頁仍是 bgm.mp3）。音樂走「天花板喇叭」的處理：砍掉極低頻與刺耳高頻、混入一點空間殘響，音量刻意壓低，
+   還會依位置變化——餐區最清楚、廚房隔著隔間牆較悶、辦公室／休息室更小聲更悶。辦公室電腦可以關閉、換下一首、調音量。 ===== */
+const RM_FILES=['music1.mp3','music2.mp3','music3.mp3','music4.mp3','music5.mp3'];
+const RM_BASE=.2;   // 整體基準音量（遠低於音效）；想再小聲就調這個
+let rmOn=true,rmVol=50;try{rmOn=localStorage.getItem('dtr_music')!=='0';const v=localStorage.getItem('dtr_musicv');if(v!==null&&v!==''&&isFinite(+v))rmVol=Math.max(0,Math.min(100,+v))}catch(e){}
+let rmEl=null,rmQ=[],rmCur=-1,rmFail=0,rmChain=null,rmTry=0;
+function rmSave(){try{localStorage.setItem('dtr_music',rmOn?'1':'0');localStorage.setItem('dtr_musicv',String(rmVol))}catch(e){}}
+function rmIR(){   // 合成一個約 2 秒的「中型餐廳」殘響：越後面越悶，左右聲道各自隨機
+  const sr=AC.sampleRate,len=Math.floor(sr*2.1),b=AC.createBuffer(2,len,sr),pre=Math.floor(sr*.018);
+  for(let c=0;c<2;c++){const d=b.getChannelData(c);let lp=0;
+    for(let i=pre;i<len;i++){const t=(i-pre)/sr,k=.55-.4*Math.min(1,t/1.6);lp+=(Math.random()*2-1-lp)*k;d[i]=lp*Math.exp(-t*3.1)*(1-Math.exp(-t*90))}}
+  return b;
+}
+function rmNext(){
+  if(!rmEl)return;
+  if(!rmQ.length){rmQ=RM_FILES.map((_,i)=>i).sort(()=>Math.random()-.5);if(rmQ[0]===rmCur&&rmQ.length>1)rmQ.push(rmQ.shift())}   // 5 首洗牌輪播，不連續重複
+  rmCur=rmQ.shift();rmEl.src=RM_FILES[rmCur];
+  const p=rmEl.play();if(p&&p.catch)p.catch(()=>{});rmLabel();
+}
+function rmInit(){
+  if(rmEl)return true;
+  try{
+    rmEl=new Audio();rmEl.preload='auto';
+    rmEl.addEventListener('ended',()=>{rmFail=0;rmNext()});
+    rmEl.addEventListener('error',()=>{if(++rmFail>=RM_FILES.length){rmEl.pause();rmLabel();return}rmNext()});   // 少一首就跳過；全部找不到就放棄
+    if(location.protocol!=='file:'){   // 直接開本機檔案時瀏覽器不讓 WebAudio 讀取 mp3，退回單純小聲播放（沒有空間感處理）
+      ac();const src=AC.createMediaElementSource(rmEl),hp=AC.createBiquadFilter(),mid=AC.createBiquadFilter(),lp=AC.createBiquadFilter(),
+        dry=AC.createGain(),wet=AC.createGain(),cv=AC.createConvolver(),out=AC.createGain(),mono=AC.createGain();
+      hp.type='highpass';hp.frequency.value=170;hp.Q.value=.6;
+      mid.type='peaking';mid.frequency.value=1100;mid.Q.value=.8;mid.gain.value=2.5;
+      lp.type='lowpass';lp.frequency.value=3600;lp.Q.value=.5;
+      cv.buffer=rmIR();dry.gain.value=.7;wet.gain.value=.5;out.gain.value=0;
+      src.connect(hp);hp.connect(mid);mid.connect(lp);lp.connect(dry);lp.connect(cv);cv.connect(wet);dry.connect(out);wet.connect(out);out.connect(AC.destination);
+      rmChain={lp,out};
+    }
+    rmEl.volume=rmChain?1:0;
+    return true;
+  }catch(e){rmEl=null;rmChain=null;return false}
+}
+function rmLabel(){
+  const a=$('pcMusT'),b=$('pcMus');if(!a||!b)return;
+  b.textContent=rmOn?'關閉背景音樂':'開啟背景音樂';b.className='eb'+(rmOn?'':' er');
+  a.textContent=rmFail>=RM_FILES.length?'找不到音樂檔（請放入 music1.mp3～music5.mp3）':!rmOn?'已關閉':rmCur>=0?'播放中：第 '+(rmCur+1)+' 首（'+RM_FILES[rmCur]+'）':'準備中…';
+}
+function rmZone(){   // 依玩家所在位置決定音量與悶度
+  if(pl.x<-9.95)return{v:.3,lp:650};          // 辦公室／休息室／廁所：隔著牆，小聲又悶
+  if(pl.z<-.3)return{v:.62,lp:2300};           // 廚房：隔著隔間牆
+  return{v:1,lp:3600};                          // 餐區：最清楚
+}
+function rmTick(){
+  const want=mode==='play'&&rmOn&&!muted&&rmFail<RM_FILES.length;
+  if(want){
+    if(!rmEl){if(!rmInit())return}
+    if(rmEl.paused&&performance.now()-rmTry>1500){rmTry=performance.now();if(!rmEl.src||rmEl.ended||rmEl.error)rmNext();else{const p=rmEl.play();if(p&&p.catch)p.catch(()=>{})}}
+    const z=rmZone(),g=RM_BASE*z.v*(rmVol/50);
+    if(rmChain){const n=AC.currentTime;rmChain.out.gain.setTargetAtTime(g,n,1.1);rmChain.lp.frequency.setTargetAtTime(z.lp,n,.35)}
+    else rmEl.volume=Math.min(1,g*.9);
+  }else if(rmEl){
+    if(rmChain)rmChain.out.gain.setTargetAtTime(0,AC.currentTime,.25);else rmEl.volume=Math.max(0,rmEl.volume-.1);
+    if(!rmEl.paused&&(rmChain?rmChain.out.gain.value<.002:rmEl.volume<=.01))rmEl.pause();
+  }
+}
+setInterval(rmTick,200);
+['pointerdown','keydown','touchstart'].forEach(e=>addEventListener(e,()=>{rmTry=0},{passive:true}));
+(function(){
+  const b=$('pcMus'),nx=$('pcMusN'),v=$('pcMusV');if(!b)return;
+  b.onclick=()=>{rmOn=!rmOn;rmSave();if(rmOn){rmFail=0;rmTry=0;if(rmEl&&!rmEl.src)rmNext()}else if(rmEl)rmEl.pause();rmLabel();rmTick()};
+  nx.onclick=()=>{if(!rmOn){rmOn=true;rmSave()}rmFail=0;if(rmInit())rmNext();rmLabel()};
+  v.value=rmVol;v.oninput=()=>{rmVol=+v.value;$('pcMusVn').textContent=rmVol+'%';rmSave()};$('pcMusVn').textContent=rmVol+'%';
+  rmLabel();
+})();
 
 /* ===== 辦公室電腦介面 ===== */
 const clock=()=>new Date().toLocaleTimeString('zh-TW',{hour12:false,hour:'2-digit',minute:'2-digit'});
