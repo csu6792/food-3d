@@ -1159,7 +1159,8 @@ function newGame(){
   G={ph:'play',t:0,dur:300,M:0,D:0,L:0,cars:[],cid:0,spawn:2.5,endAcc:0,snapAcc:0,saveAcc:0,open:false,openT:0,
      cash:sv?sv.cash:500,spent:0,stock:sv?Object.assign({},stock0,sv.stock):stock0,
      up:sv?Object.assign({spd:0,pat:0,menu:0,shelf:0,grill:0,drink:0,hand:0,asm:0},sv.up):{spd:0,pat:0,menu:0,shelf:0,grill:0,drink:0,hand:0,asm:0},day:sv?sv.day:1,
-     st:{},sh:Array(SHMAX).fill(null),hd:{},fk:[null,null,null],rk:[],as:[0,1,2,3].map(()=>({L:[],b:0,c:0})),oil:OILMAX,ik:[null,null],lt:{k:1,d:1}};
+     st:{},sh:Array(SHMAX).fill(null),hd:{},fk:[null,null,null],rk:[],as:[0,1,2,3].map(()=>({L:[],b:0,c:0})),oil:OILMAX,ik:[null,null],lt:{k:1,d:1},dn:[],dnId:0,dnT:3,wc:[0,0]};
+  DSEAT.forEach(x=>x.o=0);
   applyUp(G.up);
   for(const k in STN)if(STN[k].ns)G.st[k]=Array(STN[k].ns).fill(-1);
   lob.p.forEach(p=>G.hd[p.i]=[]);
@@ -1204,8 +1205,112 @@ function hostTick(){
   G.cars=G.cars.filter(c=>c.x>-46);
   // 不計時：沒有「待結帳」的車（POS 結完帳）才來下一台；車道最多 3 台
   if(G.open&&liveCars().length<3&&!liveCars().some(c=>!c.ord||!c.ord.paid))spawnCar();
+  dnTick(dt);
   G.snapAcc+=dt;if(G.snapAcc>=.2){G.snapAcc=0;bcSnap()}
   G.saveAcc+=dt;if(G.saveAcc>=8){G.saveAcc=0;saveProg()}
+}
+
+/* ===== 用餐客人（NPC）：只在房主端模擬，位置／姿勢跟著快照同步給所有人。
+   客人從大門進來 → 找桌椅坐下聊天 → 有時起身走動或去餐區廁所 → 離開。暫時不結帳、也不會進廚房（走路範圍限制在餐區）。 ===== */
+const DSEAT=[];
+(function(){
+  [[-6.2,2.65],[-2.6,2.65],[.6,2.65],[3.2,2.65]].forEach((t,ti)=>[[0,1],[0,-1],[1,0],[-1,0]].forEach(a=>{
+    const x=t[0]+a[0]*.68,z=t[1]+a[1]*.68;
+    DSEAT.push({tb:ti,x,z,a:Math.atan2(t[0]-x,t[1]-z),ap:[x+a[0]*.9,z+a[1]*.9],via:[],o:0});
+  }));
+  DSEAT.push({tb:4,x:-1.4,z:4.67,a:0,ap:[-1.4,3.85],via:[],o:0},{tb:4,x:-1.4,z:5.93,a:Math.PI,ap:[-.35,5.93],via:[],o:0});
+  [[5,2.85],[6,4.75]].forEach(([tb,z])=>{
+    [-.22,.22].forEach(dz=>DSEAT.push({tb,x:5.5,z:z+dz,a:Math.atan2(.7,-dz),ap:[4.5,z+dz],via:[],o:0}));          // 卡座對面的薄荷綠椅
+    [-.22,.22].forEach(dz=>DSEAT.push({tb,x:6.95,z:z+dz,a:Math.atan2(-.75,-dz),ap:[4.5,3.8],via:[[6.2,3.8]],o:0})); // 橘色長條卡座
+  });
+})();
+const DN_MAX=8,DN_SPD=1.25;
+const dnFree=(x,z)=>z>.55&&z<6.2&&x>-9.4&&x<6.9&&!hit(x,z);   // 客人只能走餐區（z>.55 擋住隔間牆與取餐口，進不了廚房）
+function dnLos(ax,az,bx,bz){const n=Math.ceil(Math.hypot(bx-ax,bz-az)/.1);for(let k=1;k<n;k++){const t=k/n;if(!dnFree(ax+(bx-ax)*t,az+(bz-az)*t))return false}return true}
+function dnPath(sx,sz,tx,tz){
+  const fr=(i,j)=>i>=0&&j>=0&&i<NX&&j<NZ&&dnFree(X0+i*GS,Z0+j*GS);
+  const nc=(x,z)=>{let b=null,bd=1e9;const ci=gi(x),cj=gj(z);for(let r=0;r<12&&!b;r++)for(let i=ci-r;i<=ci+r;i++)for(let j=cj-r;j<=cj+r;j++){if(Math.max(Math.abs(i-ci),Math.abs(j-cj))!==r||!fr(i,j))continue;const d=(i-ci)**2+(j-cj)**2;if(d<bd){bd=d;b=[i,j]}}return b};
+  const s=nc(sx,sz),t=nc(tx,tz);if(!s||!t)return[[tx,tz]];
+  const id=(i,j)=>i*NZ+j,g=new Map([[id(s[0],s[1]),0]]),from=new Map(),cl=new Set(),open=[[s[0],s[1],0]],h=(i,j)=>Math.hypot(i-t[0],j-t[1]);
+  let ok=false;
+  while(open.length){
+    let bi=0;for(let k=1;k<open.length;k++)if(open[k][2]<open[bi][2])bi=k;
+    const [ci,cj]=open.splice(bi,1)[0],cid=id(ci,cj);
+    if(cl.has(cid))continue;cl.add(cid);
+    if(ci===t[0]&&cj===t[1]){ok=true;break}
+    for(let di=-1;di<=1;di++)for(let dj=-1;dj<=1;dj++){
+      if(!di&&!dj)continue;const ni=ci+di,nj=cj+dj,nid=id(ni,nj);
+      if(!fr(ni,nj)||cl.has(nid)||(di&&dj&&(!fr(ci+di,cj)||!fr(ci,cj+dj))))continue;
+      const ng=g.get(cid)+Math.hypot(di,dj);
+      if(!g.has(nid)||ng<g.get(nid)){g.set(nid,ng);from.set(nid,cid);open.push([ni,nj,ng+h(ni,nj)])}
+    }
+  }
+  if(!ok)return[[tx,tz]];
+  const pts=[];let c=id(t[0],t[1]);while(c!==undefined){pts.unshift([X0+Math.floor(c/NZ)*GS,Z0+(c%NZ)*GS]);c=from.get(c)}
+  const out=[];let cx=sx,cz=sz,k=0;
+  while(k<pts.length){let far=k;for(let m=pts.length-1;m>=k;m--)if(dnLos(cx,cz,pts[m][0],pts[m][1])){far=m;break}out.push(pts[far]);cx=pts[far][0];cz=pts[far][1];k=far+1}
+  out.push([tx,tz]);return out;
+}
+const dnOut=st=>st.via.slice().reverse().concat([st.ap]);                                   // 從座位走到走道
+const dnIn=(x,z,st)=>dnPath(x,z,st.ap[0],st.ap[1]).concat(st.via.map(v=>v.slice()),[[st.x,st.z]]);   // 從走道走到座位
+const dnW=p=>({k:'w',p});
+function dnSit(d,t){const st=DSEAT[d.seat];return{k:'sit',x:st.x,z:st.z,a:st.a,s:1,t}}
+function dnSpawn(){
+  const D=G.dn;if(D.length>=DN_MAX)return;
+  const n=Math.min(1+(Math.random()*3|0),DN_MAX-D.length);
+  const free=DSEAT.map((_,i)=>i).filter(i=>!DSEAT[i].o);if(!free.length)return;
+  const by={};free.forEach(i=>(by[DSEAT[i].tb]=by[DSEAT[i].tb]||[]).push(i));
+  const tbs=Object.keys(by).filter(k=>by[k].length>=Math.min(n,2)&&by[k].length>=n);
+  const shuf=a=>a.slice().sort(()=>Math.random()-.5);
+  const picks=tbs.length?shuf(by[tbs[Math.random()*tbs.length|0]]).slice(0,n):shuf(free).slice(0,n);
+  const sx=1.6+Math.random()*.8;
+  picks.forEach((si,k)=>{
+    const d={i:++G.dnId,x:sx+(k?(Math.random()-.5)*.5:0),z:8.6+k*1.1,a:Math.PI,s:0,o:[1+(Math.random()*7|0),0,Math.random()*8|0],sk:Math.random()*5|0,hr:Math.random()*6|0,fem:Math.random()<.5,
+      q:[],seat:si,vis:0,mx:1+(Math.random()*3|0),wc:0};
+    DSEAT[si].o=d.i;
+    d.q.push(dnW([[d.x,6.9],[2.02,5.7]].concat(dnIn(2.02,5.7,DSEAT[si]))),dnSit(d,25+Math.random()*45));
+    D.push(d);
+  });
+}
+function dnDecide(d){
+  const st=DSEAT[d.seat];d.vis++;
+  if(!G.open||d.vis>d.mx){   // 離開：走到大門 → 走出去
+    d.q.push(dnW(dnOut(st).concat(dnPath(st.ap[0],st.ap[1],2.02,5.7),[[2.02,6.9],[2.0,9.8]])),{k:'fn',f:d=>{st.o=0;d.gone=1}});return;
+  }
+  const r=Math.random(),k=d.wc?-1:G.wc.indexOf(0);
+  if(r<.4&&k>=0){   // 去餐區廁所：進門 → 上廁所 → 洗手 → 回座位
+    d.wc=1;G.wc[k]=d.i;
+    const T=k===0?{in:[[8.3,2.6],[8.45,3.4]],x:8.45,out:[[8.45,3.3],[8.9,2.6],[9.3,2.05]]}:{in:[[8.8,2.5],[9.3,3.0],[9.55,3.45]],x:9.55,out:[[9.55,3.3],[9.3,2.6],[9.3,2.05]]};
+    d.q.push(dnW(dnOut(st).concat(dnPath(st.ap[0],st.ap[1],6.6,1.3),[[7.5,1.3],[8.2,1.5]],T.in,[[T.x,3.93]])),
+      {k:'sit',x:T.x,z:3.93,a:Math.PI,s:2,t:7+Math.random()*7},
+      {k:'fn',f:()=>{G.wc[k]=0}},
+      dnW(T.out),{k:'stand',a:Math.PI/2,s:4,t:4.5},
+      dnW([[8.3,1.6],[7.5,1.3],[6.6,1.3]].concat(dnIn(6.6,1.3,st))),dnSit(d,15+Math.random()*30));
+  }else if(r<.68){   // 起身逛逛、站著聊天
+    const pts=[];for(let n=0,t=0;n<2+(Math.random()*2|0)&&t<60;t++){const x=-8.8+Math.random()*15,z=.9+Math.random()*5;if(dnFree(x,z)){pts.push([x,z]);n++}}
+    let cx=st.ap[0],cz=st.ap[1];d.q.push(dnW(dnOut(st)));
+    pts.forEach(p=>{d.q.push(dnW(dnPath(cx,cz,p[0],p[1])),{k:'stand',a:Math.random()*6.28,s:3,t:3+Math.random()*4});cx=p[0];cz=p[1]});
+    d.q.push(dnW(dnIn(cx,cz,st)),dnSit(d,20+Math.random()*35));
+  }else d.q.push(dnSit(d,20+Math.random()*40));
+}
+function dnTick(dt){
+  if(!G.dn)return;
+  G.dnT-=dt;
+  if(G.open&&G.dnT<=0){G.dnT=7+Math.random()*10;dnSpawn()}
+  for(const d of G.dn){
+    const a=d.q[0];
+    if(!a){dnDecide(d);continue}
+    if(a.k==='w'){
+      d.s=0;const p=a.p[0],dx=p[0]-d.x,dz=p[1]-d.z,L=Math.hypot(dx,dz),stp=DN_SPD*dt;
+      if(L<=stp){d.x=p[0];d.z=p[1];a.p.shift();if(!a.p.length)d.q.shift()}
+      else{d.x+=dx/L*stp;d.z+=dz/L*stp;d.a=Math.atan2(dx,dz)}
+    }else if(a.k==='sit'||a.k==='stand'){
+      if(!a.on){a.on=1;if(a.k==='sit'){d.x=a.x;d.z=a.z}d.a=a.a;d.s=a.s}
+      if(!G.open&&a.k==='sit'&&a.s===1&&a.t>6)a.t=2+Math.random()*4;   // 打烊了：坐著的客人很快就離開
+      a.t-=dt;if(a.t<=0)d.q.shift();
+    }else if(a.k==='fn'){a.f(d);d.q.shift()}
+  }
+  if(G.dn.some(d=>d.gone))G.dn=G.dn.filter(d=>!d.gone);
 }
 setInterval(hostTick,50);
 function needList(){
@@ -1437,7 +1542,8 @@ function snapObj(){
   return{t:'snap',ph:G.ph,T:+G.t.toFixed(1),dur:G.dur,op:G.open?1:0,C:G.cash,OT:Math.round(G.openT),stk:G.stock,M:G.M,D:G.D,L:G.L,np:lob.p.length,
     cars:G.cars.map(c=>({i:c.id,x:+c.x.toFixed(2),k:c.k,v:c.v,s:c.s,o:c.ord})),
     st:Object.fromEntries(Object.entries(G.st).map(([k,a])=>[k,a.map(t=>t<0?-1:+t.toFixed(1))])),
-    sh:G.sh,oil:G.oil,hd:G.hd,fk:G.fk,rk:G.rk,as:G.as,ik:G.ik,up:G.up,day:G.day,lt:G.lt};
+    sh:G.sh,oil:G.oil,hd:G.hd,fk:G.fk,rk:G.rk,as:G.as,ik:G.ik,up:G.up,day:G.day,lt:G.lt,
+    dn:(G.dn||[]).map(d=>[d.i,+d.x.toFixed(2),+d.z.toFixed(2),+d.a.toFixed(2),d.s,d.o[0],d.o[1],d.o[2],d.sk,d.hr,d.fem?1:0])};
 }
 function bcSnap(){const o=snapObj();send(o);applySnap(JSON.parse(JSON.stringify(o)))}
 
@@ -2132,7 +2238,8 @@ function hit(x,z){
   const inL=(x>=-12.45&&x<=-10.95&&z>=-8.85&&z<=-4.35)||(x>=-14.8&&x<=-10.95&&z>=-8.85&&z<=-7.1);   // 休息室（擴建後 L 形）
   const inW=x>=-14.85&&x<=-13.2&&z>=-6.25&&z<=-4.3;     // 廁所
   const inM=x>=-13.2&&x<=-12.4&&z>=-5.85&&z<=-5.35;     // 休息室→廁所的門
-  if(!(inA||inB||inC||inD||inK||inL||inW||inM))return true;
+  const inE=x>=7.0&&x<=7.8&&z>=.9&&z<=1.7,inR=x>=7.75&&x<=10.0&&z>=.85&&z<=4.25;   // 餐區廁所：門洞與室內
+  if(!(inA||inB||inC||inD||inK||inL||inW||inM||inE||inR))return true;
   const r=.3;
   return BLK.some(b=>x>b.x0-r&&x<b.x1+r&&z>b.z0-r&&z<b.z1+r);
 }
@@ -2270,6 +2377,7 @@ safe('walls',()=>{
 });
 
 /* ===== 南側落地窗與大門 ===== */
+const SF=[];   // 大門兩扇門板（客人靠近時往室內打開）
 safe('storefront',()=>{
   const ZW=6.47;
   for(let i=0;i<6;i++){const x=-10.3+i*3.52;box(.11,2.92,.14,BRONZE,x,1.5,ZW);}
@@ -2288,15 +2396,17 @@ safe('storefront',()=>{
   // 雙開玻璃門（第 4 格）
   const dx=2.02;
   for(let s=-1;s<=1;s+=2){
-    const lx=dx+s*.46;
-    box(.07,2.2,.07,BRONZE,lx-.46*s+.0*s,1.1,ZW);   // 門框外立柱
-    box(.07,2.1,.07,BRONZE,lx+(-s*.0),1.15,ZW-.02);
-    const gl=box(.82,2.0,.02,GLASS,lx,1.2,ZW,scene,false);gl.castShadow=false;gl.receiveShadow=false;
-    box(.82,.12,.05,BRONZE,lx,.2,ZW);box(.82,.07,.05,BRONZE,lx,2.18,ZW);
-    box(.06,2.2,.05,BRONZE,lx-.41,1.1,ZW);box(.06,2.2,.05,BRONZE,lx+.41,1.1,ZW);
+    const lx=dx+s*.46,hx=lx+s*.41,lg=new THREE.Group();lg.position.set(hx,0,ZW);scene.add(lg);   // 鉸鏈在門板外緣
+    const X=v=>v-hx,Z=v=>v-ZW;
+    box(.07,2.2,.07,BRONZE,lx-.46*s,1.1,ZW);   // 中間立柱（固定）
+    box(.07,2.1,.07,BRONZE,X(lx),1.15,Z(ZW-.02),lg);
+    const gl=box(.82,2.0,.02,GLASS,X(lx),1.2,0,lg,false);gl.castShadow=false;gl.receiveShadow=false;
+    box(.82,.12,.05,BRONZE,X(lx),.2,0,lg);box(.82,.07,.05,BRONZE,X(lx),2.18,0,lg);
+    box(.06,2.2,.05,BRONZE,X(lx-.41),1.1,0,lg);box(.06,2.2,.05,BRONZE,X(lx+.41),1.1,0,lg);
     // 推把
-    cyl(.018,.018,.7,CHROME,lx-s*.3,1.0,ZW-.09,scene,10);
-    box(.04,.04,.04,CHROME,lx-s*.3,1.32,ZW-.06,scene,false);box(.04,.04,.04,CHROME,lx-s*.3,.68,ZW-.06,scene,false);
+    cyl(.018,.018,.7,CHROME,X(lx-s*.3),1.0,Z(ZW-.09),lg,10);
+    box(.04,.04,.04,CHROME,X(lx-s*.3),1.32,Z(ZW-.06),lg,false);box(.04,.04,.04,CHROME,X(lx-s*.3),.68,Z(ZW-.06),lg,false);
+    SF.push({g:lg,s,a:0});
   }
   box(1.9,.5,.06,BRONZE,dx,2.5,ZW);
   const dg=box(1.8,.5,.02,GLASS,dx,2.55,ZW-.03,scene,false);dg.castShadow=false;
@@ -3256,9 +3366,8 @@ safe('posExtra',()=>{
   box(.13,.1,.17,BLACK,-.3,.05,.08,g);box(.1,.012,.05,'#f4f4f4',-.3,.106,.12,g,false);box(.02,.012,.02,'#44ff66',-.3,.101,.0,g,false);
 });
 safe('wc2',()=>{
-  // ===== 餐區東側外加：第二間廁所（已蓋好，門先鎖著，暫不開放） =====
+  // ===== 餐區東側：第二間廁所（已開放：玩家與用餐客人都可以進去） =====
   // 室內 x 7.7~10.1、z 0.75~4.35；門在餐區東牆 z 0.85~1.75。
-  // 之後要開放：把這扇門改成 addDoor()，並在 hit() 加入室內範圍（x 7.7~10.1, z 0.75~4.35）與門洞即可。
   const X0=7.7,X1=10.1,Z0=.75,Z1=4.35,DZ=1.3,CXm=(X0+X1)/2,CZm=(Z0+Z1)/2;
   const STALL2=new SM({color:'#7fb5c9',roughness:.4,metalness:.1});
   const MIR2=new SM({color:'#cfe3ee',roughness:.04,metalness:.9,envMapIntensity:1.8});
@@ -3275,13 +3384,7 @@ safe('wc2',()=>{
   T(2.4,CXm,Z0+.01,0);T(2.4,CXm,Z1-.01,Math.PI);T(3.6,X1-.01,CZm,-Math.PI/2);T(2.6,X0+.01,3.05,Math.PI/2);T(.1,X0+.01,.8,Math.PI/2);
   // 門框與關著的門（餐區側）
   box(.4,2.1,.07,WOOD_D,7.5,1.05,.885);box(.4,2.1,.07,WOOD_D,7.5,1.05,1.715);box(.4,.07,.94,WOOD_D,7.5,2.07,DZ);
-  box(.05,2.0,.76,OAKM,7.5,1.0,DZ);box(.052,.22,.7,STEEL,7.5,.12,DZ);
-  cyl(.03,.03,.02,CHROME,7.465,1.0,1.58,scene,12).rotation.z=Math.PI/2;box(.03,.02,.12,CHROME,7.45,1.0,1.52);   // 喇叭鎖把手
-  // 門上「暫不開放」牌子與門楣上的廁所標示
-  panel(.5,.32,7.465,1.55,DZ,-Math.PI/2,ctex(256,160,(g,W,H)=>{
-    g.fillStyle='#ffd23a';g.fillRect(0,0,W,H);g.fillStyle='#2a1a12';
-    for(let i=-2;i<14;i++){[0,H-16].forEach(y=>{g.beginPath();g.moveTo(i*24,y);g.lineTo(i*24+12,y);g.lineTo(i*24-4,y+16);g.lineTo(i*24-16,y+16);g.closePath();g.fill()})}
-    g.textAlign='center';g.textBaseline='middle';g.font='900 46px '+FONT;g.fillText('暫不開放',W/2,H/2-10);g.font='800 26px '+FONT;g.fillText('CLOSED',W/2,H/2+34)}));
+  // 門楣上的廁所標示（門板在後面用 addDoor 建立，可推開）
   panel(.7,.2,7.275,2.45,DZ,-Math.PI/2,ctex(256,80,(g,W,H)=>{g.fillStyle='#1d3d6b';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.font='900 40px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText('廁所 WC',W/2,H/2+2)}));
   // 外牆標示（南側，從落地窗看得到）
   panel(.8,.22,9.0,2.45,4.56,0,ctex(256,70,(g,W,H)=>{g.fillStyle='#1d3d6b';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.font='900 36px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText('廁所 WC',W/2,H/2+2)}));
@@ -3301,6 +3404,9 @@ safe('wc2',()=>{
   box(.18,.4,.28,WHITEP,10.01,1.35,2.75);
   cyl(.13,.1,.33,'#2b2d33',9.9,.17,3.2,scene,14);
   panel(.4,.4,CXm,1.55,Z0+.015,0,ctex(128,128,(g,W,H)=>{g.fillStyle='#1d6fb8';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.font='900 26px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText('勤洗手',W/2,40);g.fillText('保衛生',W/2,80)}));
+  // 室內燈光與碰撞（馬桶、隔板、洗手台、烘手機、垃圾桶）
+  const wl=new THREE.PointLight(LC('#fff4e4'),.7,6.5,2);wl.position.set(8.9,2.7,2.5);scene.add(wl);
+  BLK.push({x0:8.25,x1:8.65,z0:3.8,z1:4.3},{x0:9.35,x1:9.75,z0:3.8,z1:4.3},{x0:8.97,x1:9.03,z0:3.28,z1:4.33},{x0:9.6,x1:10.1,z0:1.5,z1:2.5},{x0:9.92,x1:10.1,z0:2.6,z1:2.9},{x0:9.77,x1:10.03,z0:3.07,z1:3.33});
 });
 safe('storage',()=>{
   // ===== 廚房東側外加：倉庫（冰箱旁；已蓋好，門先鎖著，暫不開放） =====
@@ -3396,10 +3502,16 @@ function addDoor(o){
 const DOOR=addDoor({x:-10.5,z:-1.7,hz:-1.25,w:.86,blk:[-10.65,-10.35,-2.07,-1.33]});          // 辦公室
 addDoor({x:-10.5,z:-4.8,hz:-4.285,w:1.0,blk:[-10.65,-10.35,-5.15,-4.45]});                       // 休息室
 addDoor({x:-12.75,z:-5.6,hz:-5.135,w:.9,th:.04,blk:[-12.9,-12.6,-5.85,-5.35]});                // 休息室→廁所
+addDoor({x:7.5,z:1.3,hz:1.74,w:.83,blk:[7.35,7.65,.88,1.72]}).npc=1;                              // 餐區廁所（用餐客人進出時也會自動推開）
 function doorBlock(x,z){return DOORS.find(d=>Math.abs(d.a)<.9&&x>d.blk[0]&&x<d.blk[1]&&z>d.blk[2]&&z<d.blk[3])}
+function dinerNear(x,z,r){for(const id in dAv){const q=dAv[id].g.position;if(Math.hypot(q.x-x,q.z-z)<r)return q}return null}
 function updateDoor(dt){
+  const sfo=dinerNear(2.02,6.47,1.7)?1.5:0;   // 大門：有客人走近就往室內推開，離開後自動關上
+  SF.forEach(l=>{l.a+=(sfo-l.a)*Math.min(1,dt*4);l.g.rotation.y=-l.s*l.a});
   DOORS.forEach(d=>{
-    const near=Math.hypot(pl.x-d.x,pl.z-d.z)<1.5;
+    const dq=d.npc?dinerNear(d.x,d.z,1.2):null;
+    if(dq&&Math.abs(d.t)<.1){d.t=dq.x>d.x?1.55:-1.55;doorOpen(d)}
+    const near=dq||Math.hypot(pl.x-d.x,pl.z-d.z)<1.5;
     d.idle=near?0:d.idle+dt;
     if(d.t!==0&&d.idle>1)d.t=0;
     d.a+=(d.t-d.a)*Math.min(1,dt*5);
@@ -4182,9 +4294,9 @@ ring.rotation.x=-Math.PI/2;ring.position.y=.04;ring.visible=false;scene.add(ring
 
 /* ===== 玩家角色 ===== */
 const avatars={};
-function makeAvatar(col,o){
+function makeAvatar(col,o,npc){   // npc：用餐客人（{sk,hr,fem}），不戴帽、沒有制服標誌與腳下色圈
   o=validO(o);
-  const ci=Math.max(0,PCOL.indexOf(col)),skin=SKIN[(ci*2+1)%5],hair=HAIRC[[1,4,0,5][ci%4]],fem=ci%2===1;
+  const ci=Math.max(0,PCOL.indexOf(col)),skin=npc?SKIN[npc.sk%5]:SKIN[(ci*2+1)%5],hair=npc?HAIRC[npc.hr%6]:HAIRC[[1,4,0,5][ci%4]],fem=npc?!!npc.fem:ci%2===1;
   const shirt=SHIRT_PAL[o[0]][0],capc=SHIRT_PAL[o[1]][0],pants=PANT_PAL[o[2]][0];
   const g=new THREE.Group();
   const M=(geo,c,x,y,z,p,ro)=>{const m=new THREE.Mesh(geo,mat(c,{roughness:ro||.65}));m.position.set(x,y,z);m.castShadow=true;(p||g).add(m);return m};
@@ -4210,7 +4322,7 @@ function makeAvatar(col,o){
   // 領口、胸前標誌與名牌
   const cl=M(new THREE.TorusGeometry(.07,.018,8,18),'#f4f1e6',0,1.43,0);cl.rotation.x=Math.PI/2;
   const lg=M(new THREE.CylinderGeometry(.02,.02,.004,16),'#ffc72c',.09,1.3,.113,g,.4);lg.rotation.x=Math.PI/2;
-  M(new THREE.BoxGeometry(.055,.022,.004),'#ffffff',-.09,1.3,.113);
+  const plate=M(new THREE.BoxGeometry(.055,.022,.004),'#ffffff',-.09,1.3,.113);
   // 手臂：肩→短袖→上臂→手肘（可彎曲）→前臂→手掌與拇指
   const arm=s=>{
     const p=new THREE.Group();p.position.set(s*.235,1.4,0);g.add(p);
@@ -4231,6 +4343,7 @@ function makeAvatar(col,o){
   const bt=new THREE.Mesh(new THREE.SphereGeometry(.012,8,6),cm);bt.position.y=.152;hd.add(bt);
   const lp=new THREE.Mesh(new THREE.CircleGeometry(.022,16),mat('#ffc72c',{roughness:.5}));lp.position.set(0,.115,.113);lp.rotation.x=-.45;hd.add(lp);
   const rg=new THREE.Mesh(new THREE.RingGeometry(.42,.54,22),new THREE.MeshBasicMaterial({color:col,side:THREE.DoubleSide}));rg.rotation.x=-Math.PI/2;rg.position.y=.03;g.add(rg);
+  if(npc)[dome,brim,bt,lp,lg,plate,rg].forEach(m=>m.visible=false);
   const hands=new THREE.Group();hands.position.set(0,1.0,.55);g.add(hands);
   g.userData={legL:lL.p,legR:lR.p,knL:lL.kn,knR:lR.kn,armL:aL.p,armR:aR.p,elL:aL.el,elR:aR.el,hands,hk:'',walk:0,lx:0,lz:0};
   return g;
@@ -4247,6 +4360,46 @@ function buildPlayers(){
     scene.add(g);avatars[p.i]={g,name:p.n,c:p.c,ok};
     if(p.i!==me.id&&!remote[p.i])remote[p.i]={};
   });
+}
+
+/* ===== 用餐客人：用戶端顯示（位置平滑、坐下／走路／洗手姿勢、聊天泡泡） ===== */
+const dAv={},DBUB=['哈哈哈','好吃！','然後呢？','真的假的','這家不錯','今天好熱','嗯嗯','對啊！','好久不見','再來一份'],dbT={};
+function dbTex(t){return dbT[t]||(dbT[t]=ctex(256,64,(g,W,H)=>{g.fillStyle='#fffdf4';rrect(g,3,3,W-6,H-6,22);g.fill();g.lineWidth=4;g.strokeStyle='#2a1a12';g.stroke();g.fillStyle='#2a1a12';g.font='900 30px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText(t,W/2,H/2+2)}))}
+function updateDiners(dt){
+  const L=(mode==='play'&&S&&S.dn)||[],seen={},now2=performance.now()/1000;
+  for(const a of L){
+    const id=a[0];seen[id]=1;let v=dAv[id];
+    if(!v){
+      const g=makeAvatar(PCOL[0],[a[5],0,a[7]],{sk:a[8],hr:a[9],fem:a[10]});g.position.set(a[1],0,a[2]);g.rotation.y=a[3];scene.add(g);
+      const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:null,transparent:true,depthTest:false}));sp.scale.set(1.1,.275,1);sp.position.y=2.1;sp.renderOrder=10;sp.visible=false;g.add(sp);
+      v=dAv[id]={g,x:a[1],z:a[2],ang:a[3],sit:0,ph:Math.random()*9,bt:2+Math.random()*6,bub:0,sp};
+    }
+    v.tx=a[1];v.tz=a[2];v.ta=a[3];v.s=a[4];
+  }
+  for(const id in dAv)if(!seen[id]){scene.remove(dAv[id].g);delete dAv[id]}
+  const ids=Object.keys(dAv);
+  for(const id of ids){
+    const v=dAv[id],g=v.g,u=g.userData,k=Math.min(1,dt*9);
+    const ox=v.x,oz=v.z;v.x+=(v.tx-v.x)*k;v.z+=(v.tz-v.z)*k;
+    let da=v.ta-v.ang;while(da>Math.PI)da-=2*Math.PI;while(da<-Math.PI)da+=2*Math.PI;v.ang+=da*Math.min(1,dt*8);
+    const sitT=v.s===1||v.s===2?1:0;v.sit+=(sitT-v.sit)*Math.min(1,dt*6);const sa=v.sit;
+    const moving=v.s===0&&Math.hypot(v.x-ox,v.z-oz)/Math.max(dt,.001)>.35;
+    u.walk+=moving?dt*9:0;const sw=moving?Math.sin(u.walk)*.7:0;
+    // 聊天：同桌有人坐著就會比手畫腳＋偶爾冒泡泡
+    let talk=false;if(v.s===1)for(const o of ids)if(o!==id&&dAv[o].s===1&&Math.hypot(dAv[o].x-v.x,dAv[o].z-v.z)<1.8){talk=true;break}
+    const gest=talk?Math.max(0,Math.sin(now2*2.3+v.ph))*.55:0,wash=v.s===4?Math.sin(now2*9):0,idle=Math.sin(now2*1.3+v.ph)*.03;
+    u.legL.rotation.x=sw*(1-sa)-1.5*sa;u.legR.rotation.x=-sw*(1-sa)-1.5*sa;
+    u.knL.rotation.x=Math.max(0,-sw)*1.1*(1-sa)+1.5*sa;u.knR.rotation.x=Math.max(0,sw)*1.1*(1-sa)+1.5*sa;
+    u.armL.rotation.x=-sw*.8*(1-sa)-.8*sa-(v.s===4?.9+wash*.15:0)+idle;
+    u.armR.rotation.x=sw*.8*(1-sa)-.8*sa-(v.s===4?.9-wash*.15:0)-gest;
+    u.elL.rotation.x=(-.2-Math.abs(sw)*.35)*(1-sa)-.7*sa-(v.s===4?.6:0);
+    u.elR.rotation.x=(-.2-Math.abs(sw)*.35)*(1-sa)-.7*sa-(v.s===4?.6:0)-gest*.5;
+    g.position.set(v.x,(moving?Math.abs(Math.sin(u.walk))*.05:0)-.34*sa,v.z);g.rotation.y=v.ang;
+    v.bt-=dt;
+    if(v.bub>0){v.bub-=dt;if(v.bub<=0)v.sp.visible=false}
+    else if(v.bt<=0&&(talk||v.s===3)){v.bt=5+Math.random()*9;v.bub=2.4;v.sp.material.map=dbTex(DBUB[Math.random()*DBUB.length|0]);v.sp.material.needsUpdate=true;v.sp.visible=true}
+    else if(v.bt<=0)v.bt=3+Math.random()*5;
+  }
 }
 function updateAvatars(dt){
   if(lob.p.length!==Object.keys(avatars).length||lob.p.some(p=>!avatars[p.i]))buildPlayers();
@@ -4440,7 +4593,7 @@ function updateRest(dt,tt){
 
 /* ===== 路徑（點地板／設備自動走過去） ===== */
 
-const GS=.3,X0=-15.3,Z0=-9.1,NX=76,NZ=52;
+const GS=.3,X0=-15.3,Z0=-9.1,NX=90,NZ=52;
 const gfree=(i,j)=>i>=0&&j>=0&&i<NX&&j<NZ&&!hit(X0+i*GS,Z0+j*GS);
 const gi=x=>Math.max(0,Math.min(NX-1,Math.round((x-X0)/GS))),gj=z=>Math.max(0,Math.min(NZ-1,Math.round((z-Z0)/GS)));
 function nearFree(i,j){if(gfree(i,j))return[i,j];let b=null,bd=1e9;for(let a=0;a<NX;a++)for(let c=0;c<NZ;c++)if(gfree(a,c)){const d=(a-i)**2+(c-j)**2;if(d<bd){bd=d;b=[a,c]}}return b}
@@ -4577,12 +4730,12 @@ function frame(ts){
     updateWin(dt);updateDoor(dt);updateLights(dt);updateFrz(dt);updateOil();
     renderer.clear();
     if(mode==='play'){
-      const mv=moveLocal(dt);updateAvatars(dt);updateCars(dt);updateStations();updateFP();camUpdate(dt,mv);updateRest(dt,ts/1000);
+      const mv=moveLocal(dt);updateAvatars(dt);updateDiners(dt);updateCars(dt);updateStations();updateFP();camUpdate(dt,mv);updateRest(dt,ts/1000);
       if(near&&near!=='pc'&&S&&S.ph==='play'){const isA=near.indexOf('asm')===0||near==='grill';ring.visible=true;ring.position.set(STN[near].x,isA?1.0:.05,STN[near].z);const s=(1+Math.sin(ts/150)*.08)*(isA?(near==='grill'?.9:.62):1);ring.scale.set(s,s,s)}else ring.visible=false;
       renderer.render(scene,cam);
       renderer.clearDepth();renderer.render(fpScene,fpCam);
     }else{
-      ring.visible=false;updateCars(dt);updateStations();idleCam(ts/1000);renderer.render(scene,cam);
+      ring.visible=false;updateDiners(dt);updateCars(dt);updateStations();idleCam(ts/1000);renderer.render(scene,cam);
     }
   }catch(e){console.error(e)}
   requestAnimationFrame(frame);
