@@ -365,7 +365,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b0f0a;color:#fff;fon
       <p><b>移動</b>：WASD ／方向鍵（手機用左下搖桿）。</p>
       <p><kbd>E</kbd>：操作／放入機台／拿取。<kbd>F</kbd>：把東西放回架子或完成區。</p>
       <p>廚房與餐區各有<b>電燈開關</b>，廁所的洗手台與馬桶也可以互動。</p>
-      <p>1 到 4 人連線，不滿人時其他位置自己跑；<b>機動</b>就是哪裡缺人去哪裡。前櫃檯目前休息。</p>
+      <p>1 到 4 人連線，不滿人時其他位置自己跑；<b>機動</b>就是哪裡缺人去哪裡。<b>前櫃檯內用</b>可在辦公室電腦開放：客人到前櫃檯點餐（前櫃檯 POS 結帳）、入座等餐，做好的餐點放到<b>取餐區</b>；吃完的桌子要整理、餐區廁所要定期清潔。</p>
     </div></div></div></div>
     <div class="ai"><button class="ah" type="button" aria-expanded="false"><span class="tt">辦公室・開店與採購</span><i></i></button><div class="ap"><div class="pi"><div class="pt">
       <p>從廚房西牆的門走進<b>辦公室</b>，用電腦<b>開始營業／關閉營業</b>並<b>採購食材</b>。</p>
@@ -433,6 +433,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b0f0a;color:#fff;fon
       <section class="pane" id="pane_ops">
         <h2 class="eH">營業管理<small>OPERATIONS</small></h2>
         <div class="panel"><div class="pH">營業開關</div><div class="pB"><p>使用右上角的「開始營業／關閉營業」切換。沒有倒數計時，營業到你關店為止；每道餐點都會消耗庫存，缺料就做不出來。</p></div></div>
+        <div class="panel"><div class="pH">前櫃檯內用服務</div><div class="pB"><p>開放後會有客人進餐廳，到<b>前櫃檯</b>點餐（用前櫃檯 POS 結帳）、入座等餐；餐點做好請放到<b>取餐區</b>，客人會自己來拿。吃完的桌子要<b>整理</b>，否則座位會被占用；<b>餐區廁所</b>要定期清潔，太髒會讓進來的客人變少。</p><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="eOpen" id="pcDine">開放內用</button><span class="bdg" id="pcDineB"></span></div><p class="mu" id="pcDineT" style="margin-top:8px"></p><div style="height:8px;background:#d9d9d9;border-radius:4px;overflow:hidden"><i id="pcWdB" style="display:block;height:100%;width:0;background:#4caf50"></i></div></div></div>
         <div class="panel"><div class="pH">餐廳背景音樂</div><div class="pB"><p>餐廳裡的背景音樂（天花板喇叭，音量很小，以操作音效為主）。在辦公室裡聽起來會比較悶、比較小聲，不想聽可以在這裡直接關掉；設定只影響你自己，會記在這台裝置上。</p><p class="mu" id="pcMusT"></p><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="eb" id="pcMus">關閉背景音樂</button><button class="eb" id="pcMusN">下一首</button><label style="display:flex;gap:6px;align-items:center;font-size:12px">音量 <input type="range" id="pcMusV" min="0" max="100" step="5"><b id="pcMusVn" style="min-width:36px"></b></label></div></div></div>
         <div class="panel"><div class="pH">日結作業</div><div class="pB"><p>「結束今日」不會清空：現金、庫存、升級與天數由房主保留，下次進房會接著玩。</p><button class="eb er" id="pcEnd">結束今日（僅房主）</button></div></div>
       </section>
@@ -441,7 +442,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b0f0a;color:#fff;fon
   <footer class="eFoot"><span class="okd">● 系統正常</span><span id="pcMsg"></span><span>ESC 關閉視窗</span></footer>
 </div></div>
 <div id="pos"><div class="posB">
-  <div class="posTop"><b>漢堡城 得來速 POS</b><span id="posClk">--:--</span><button id="posX">✕</button></div>
+  <div class="posTop"><b id="posTitle">漢堡城 得來速 POS</b><span id="posClk">--:--</span><button id="posX">✕</button></div>
   <div class="posScr"><div class="posQ" id="posQ"></div>
     <div class="posT"><div class="posTH" id="posTH"></div><div class="posL" id="posL"></div><div class="posS" id="posS"></div><div class="posP" id="posP"></div><button id="posGo">結帳</button></div></div>
   <div class="posFoot"><span id="posMsg"></span><i></i></div>
@@ -544,7 +545,12 @@ const STN={
   swD:{n:'餐區電燈開關',x:6.75,z:.55,sx:6.75,sz:.55},        // 餐區東牆、廁所門旁
   lk0:{n:'置物櫃 1',x:-14.08,z:-8.85,sx:-14.08,sz:-8.45},lk1:{n:'置物櫃 2',x:-13.56,z:-8.85,sx:-13.56,sz:-8.45},
   lk2:{n:'置物櫃 3',x:-13.04,z:-8.85,sx:-13.04,sz:-8.45},lk3:{n:'置物櫃 4',x:-12.52,z:-8.85,sx:-12.52,sz:-8.45},
-  pc:{n:'辦公室電腦',x:-12.9,z:-2.95}   // 辦公室在廚房西側（門開在廚房西牆）
+  pc:{n:'辦公室電腦',x:-12.9,z:-2.95},   // 辦公室在廚房西側（門開在廚房西牆）
+  dpos:{n:'前櫃檯 POS',x:-8.5,z:-.5,sx:-8.5,sz:-1.05},       // 前櫃檯內用點餐結帳（員工站廚房側）
+  pickup:{n:'取餐區',x:-3.1,z:-.45,sx:-3.1,sz:-.95},          // 餐點放到取餐口，內用客人自己來拿
+  tb0:{n:'餐桌 1',x:-6.2,z:2.65,sx:-6.2,sz:1.2},tb1:{n:'餐桌 2',x:-2.6,z:2.65,sx:-2.6,sz:1.2},tb2:{n:'餐桌 3',x:.6,z:2.65,sx:.6,sz:1.2},tb3:{n:'餐桌 4',x:3.2,z:2.65,sx:3.2,sz:1.2},
+  tb4:{n:'餐桌 5',x:-1.4,z:5.3,sx:-1.4,sz:4.0},tb5:{n:'卡座 1',x:5.9,z:3.0,sx:4.5,sz:3.4},tb6:{n:'卡座 2',x:5.9,z:4.6,sx:4.5,sz:4.2},   // 吃完的桌子要整理
+  wcm:{n:'餐區廁所清潔',x:8.6,z:2.4,sx:8.3,sz:2.0}              // 餐區廁所要定期清潔
 };
 // 漢堡疊法：麵包 → 肉 → 生菜 → 沙拉醬 → 麵包（代號同手上物品）
 const BSEQ=['bn','pt','lt','sc','bn'];
@@ -1070,9 +1076,12 @@ function doCmd(pid,a,k,n){
     if(G.cash<cost){ev(pid,'現金不足','bad','bad');return}
     G.cash-=cost;G.spent+=cost;G.stock[k]=(G.stock[k]||0)+n;ev(pid,'已採購 '+g.n+' ×'+n+'（-$'+cost+'）','ok','ok');saveProg();
   }else if(a==='pay'){
-    const c=G.cars.find(x=>x.id===k&&x.s!=='leave');
-    if(!c||!c.ord)ev(pid,'這位客人已經離開了','bad','bad');
+    const c=G.cars.find(x=>x.id===k&&x.s!=='leave'),dd=G.dn.find(x=>x.no===k&&x.ord&&(x.ph==='q'||x.ph==='pay'));
+    if(dd){if(!dd.ord.paid){dd.ord.paid=true;dd.ord.pm=n|0;dd.ord.p=dd.ord.m;ev(null,'內用訂單 #'+dd.no+' 已結帳，做好後放到取餐區','ok','ok')}}
+    else if(!c||!c.ord)ev(pid,'這位客人已經離開了','bad','bad');
     else if(!c.ord.paid){c.ord.paid=true;c.ord.pm=n|0;ev(null,'訂單 #'+c.id+' 已結帳，開始製作！','ok','ok')}
+  }else if(a==='dine'){
+    G.dine=!G.dine;ev(null,G.dine?'前櫃檯內用服務已開放':'前櫃檯內用服務已休息（已結帳的客人會等到餐點）','info','pick');
   }else if(a==='open'){
     if(G.open)return;G.open=true;G.spawn=2;ev(null,'開始營業！','ok','ok');
   }else if(a==='close'){
@@ -1159,8 +1168,8 @@ function newGame(){
   G={ph:'play',t:0,dur:300,M:0,D:0,L:0,cars:[],cid:0,spawn:2.5,endAcc:0,snapAcc:0,saveAcc:0,open:false,openT:0,
      cash:sv?sv.cash:500,spent:0,stock:sv?Object.assign({},stock0,sv.stock):stock0,
      up:sv?Object.assign({spd:0,pat:0,menu:0,shelf:0,grill:0,drink:0,hand:0,asm:0},sv.up):{spd:0,pat:0,menu:0,shelf:0,grill:0,drink:0,hand:0,asm:0},day:sv?sv.day:1,
-     st:{},sh:Array(SHMAX).fill(null),hd:{},fk:[null,null,null],rk:[],as:[0,1,2,3].map(()=>({L:[],b:0,c:0})),oil:OILMAX,ik:[null,null],lt:{k:1,d:1},dn:[],dnId:0,dnT:3,wc:[0,0]};
-  DSEAT.forEach(x=>x.o=0);
+     st:{},sh:Array(SHMAX).fill(null),hd:{},fk:[null,null,null],rk:[],as:[0,1,2,3].map(()=>({L:[],b:0,c:0})),oil:OILMAX,ik:[null,null],lt:{k:1,d:1},dn:[],dnId:0,dnT:3,wc:[0,0],dine:false,wd:0,wdW:0,cs:[0,0,0,0]};
+  DSEAT.forEach(x=>{x.o=0;x.dirty=0});
   applyUp(G.up);
   for(const k in STN)if(STN[k].ns)G.st[k]=Array(STN[k].ns).fill(-1);
   lob.p.forEach(p=>G.hd[p.i]=[]);
@@ -1224,7 +1233,7 @@ const DSEAT=[];
     [-.22,.22].forEach(dz=>DSEAT.push({tb,x:6.95,z:z+dz,a:Math.atan2(-.75,-dz),ap:[4.5,3.8],via:[[6.2,3.8]],o:0})); // 橘色長條卡座
   });
 })();
-const DN_MAX=8,DN_SPD=1.25;
+const DN_MAX=6,DN_SPD=1.25;
 const dnFree=(x,z)=>z>.55&&z<6.2&&x>-9.4&&x<6.9&&!hit(x,z);   // 客人只能走餐區（z>.55 擋住隔間牆與取餐口，進不了廚房）
 function dnLos(ax,az,bx,bz){const n=Math.ceil(Math.hypot(bx-ax,bz-az)/.1);for(let k=1;k<n;k++){const t=k/n;if(!dnFree(ax+(bx-ax)*t,az+(bz-az)*t))return false}return true}
 function dnPath(sx,sz,tx,tz){
@@ -1254,68 +1263,136 @@ function dnPath(sx,sz,tx,tz){
 const dnOut=st=>st.via.slice().reverse().concat([st.ap]);                                   // 從座位走到走道
 const dnIn=(x,z,st)=>dnPath(x,z,st.ap[0],st.ap[1]).concat(st.via.map(v=>v.slice()),[[st.x,st.z]]);   // 從走道走到座位
 const dnW=p=>({k:'w',p});
-function dnSit(d,t){const st=DSEAT[d.seat];return{k:'sit',x:st.x,z:st.z,a:st.a,s:1,t}}
+const DTB=[[-6.2,2.65],[-2.6,2.65],[.6,2.65],[3.2,2.65],[-1.4,5.3],[6.2,2.85],[6.2,4.75]];   // 7 張桌子中心（4 張四人桌、1 張雙人桌、2 張卡座）
+const CSP=[[-9.25,1.0],[-7.75,1.0],[-8.5,1.8],[-8.5,2.5]];   // 前櫃檯點餐位：前 2 個正對 POS、後 2 個排隊
+const PKP=[-3.0,1.0];                                           // 取餐區前面
+const DOUT=[[2.02,6.9],[2,9.8]];                                // 走出大門
+function dnSit(d,t,o){const st=DSEAT[d.seat];return Object.assign({k:'sit',x:st.x,z:st.z,a:st.a,s:1,t},o)}
+function dnRelease(d){
+  if(d.cs>=0&&G.cs[d.cs]===d.i)G.cs[d.cs]=0;
+  const st=DSEAT[d.seat];if(st&&st.o===d.i)st.o=0;
+  G.wc.forEach((v,i)=>{if(v===d.i)G.wc[i]=0});
+}
+function mkDOrd(){   // 內用客人一人一單，份量比得來速少
+  const n=Math.min(4,1+Math.floor(Math.random()*3)+Math.floor(G.openT/200)),need={};
+  for(let i=0;i<n;i++){let k=wpick();if((need[k]||0)>=2)k='burger';need[k]=(need[k]||0)+1}
+  let price=0;for(const k in need)price+=ITEMS[k].p*need[k];
+  const max=Math.round(200*patMult(G.up.pat));
+  return{n:need,a:Object.assign({},need),$:price,p:max,m:max,paid:false,pm:0,tr:[],rd:0,got:0};
+}
+function dnExit(d){   // 還沒吃到就離開（休息、關店、或等太久）：不扣錢、餐點作廢
+  dnRelease(d);d.ph='out';d.e=0;
+  const st=DSEAT[d.seat],sat=d.s===1;
+  d.q=[dnW((sat?dnOut(st):[]).concat(dnPath(sat?st.ap[0]:d.x,sat?st.ap[1]:d.z,2.02,5.7),DOUT)),{k:'fn',f:d=>{d.gone=1}}];
+}
+function dnTake(d){   // 客人從取餐區拿走餐點 → 這時才收錢（小費看等多久）
+  const o=d.ord;o.got=1;
+  const tip=Math.round(o.$*.5*Math.max(0,o.p/o.m)),tot=o.$+tip;
+  G.M+=tot;G.cash+=tot;G.D++;ev(null,'內用訂單 #'+d.no+' 完成 +$'+tot,'ok','ok');
+}
 function dnSpawn(){
   const D=G.dn;if(D.length>=DN_MAX)return;
-  const n=Math.min(1+(Math.random()*3|0),DN_MAX-D.length);
-  const free=DSEAT.map((_,i)=>i).filter(i=>!DSEAT[i].o);if(!free.length)return;
+  const sp=[0,1,2,3].filter(i=>!G.cs[i]);if(!sp.length)return;
+  const free=DSEAT.map((_,i)=>i).filter(i=>!DSEAT[i].o&&!DSEAT[i].dirty);if(!free.length)return;   // 髒桌子的座位不能坐
+  const n=Math.min(1+(Math.random()*3|0),DN_MAX-D.length,sp.length,free.length);
   const by={};free.forEach(i=>(by[DSEAT[i].tb]=by[DSEAT[i].tb]||[]).push(i));
-  const tbs=Object.keys(by).filter(k=>by[k].length>=Math.min(n,2)&&by[k].length>=n);
+  const tbs=Object.keys(by).filter(k=>by[k].length>=n);
   const shuf=a=>a.slice().sort(()=>Math.random()-.5);
   const picks=tbs.length?shuf(by[tbs[Math.random()*tbs.length|0]]).slice(0,n):shuf(free).slice(0,n);
   const sx=1.6+Math.random()*.8;
   picks.forEach((si,k)=>{
-    const d={i:++G.dnId,x:sx+(k?(Math.random()-.5)*.5:0),z:8.6+k*1.1,a:Math.PI,s:0,o:[1+(Math.random()*7|0),0,Math.random()*8|0],sk:Math.random()*5|0,hr:Math.random()*6|0,fem:Math.random()<.5,
-      q:[],seat:si,vis:0,mx:1+(Math.random()*3|0),wc:0};
-    DSEAT[si].o=d.i;
-    d.q.push(dnW([[d.x,6.9],[2.02,5.7]].concat(dnIn(2.02,5.7,DSEAT[si]))),dnSit(d,25+Math.random()*45));
+    const ci=sp[k],c=CSP[ci],st=DSEAT[si];
+    const d={i:++G.dnId,no:++G.cid,x:sx+(k?(Math.random()-.5)*.5:0),z:8.6+k*1.1,a:Math.PI,s:0,e:0,o:[1+(Math.random()*7|0),0,Math.random()*8|0],sk:Math.random()*5|0,hr:Math.random()*6|0,fem:Math.random()<.5,
+      q:[],seat:si,cs:ci,ph:'in',ord:mkDOrd()};
+    G.cs[ci]=d.i;st.o=d.i;
+    const seatIn=(x,z)=>dnPath(x,z,st.ap[0],st.ap[1]).concat(st.via.map(v=>v.slice()),[[st.x,st.z]]);
+    d.q.push(
+      dnW([[d.x,6.9],[2.02,5.7]].concat(dnPath(2.02,5.7,c[0],c[1]))),                          // 走進大門 → 前櫃檯
+      {k:'stand',a:Math.PI,s:3,t:1e9,ph:'q',q:1,cond:d=>d.ord.paid},                          // 等店員在 POS 結帳
+      {k:'stand',a:Math.PI,s:3,t:2.2,ph:'pay'},
+      {k:'fn',f:d=>{if(G.cs[d.cs]===d.i)G.cs[d.cs]=0;d.ord.p=d.ord.m}},
+      dnW(seatIn(c[0],c[1])),dnSit(d,1e9,{ph:'wait',cond:d=>d.ord.rd}),                       // 入座等餐，餐點備齊就去拿
+      dnW(dnOut(st).concat(dnPath(st.ap[0],st.ap[1],PKP[0],PKP[1]),[[PKP[0],PKP[1]]])),
+      {k:'stand',a:Math.PI,s:3,t:.8,ph:'fetch'},{k:'fn',f:dnTake},
+      dnW(seatIn(PKP[0],PKP[1])),dnSit(d,28+Math.random()*22,{ph:'eat',e:1}),                // 回座位吃
+      {k:'fn',f:d=>{DSEAT[d.seat].dirty=1;DSEAT[d.seat].o=0;d.e=0;d.ph='done'}});             // 吃完留下髒桌子
     D.push(d);
   });
 }
-function dnDecide(d){
-  const st=DSEAT[d.seat];d.vis++;
-  if(!G.open||d.vis>d.mx){   // 離開：走到大門 → 走出去
-    d.q.push(dnW(dnOut(st).concat(dnPath(st.ap[0],st.ap[1],2.02,5.7),[[2.02,6.9],[2.0,9.8]])),{k:'fn',f:d=>{st.o=0;d.gone=1}});return;
-  }
-  const r=Math.random(),k=d.wc?-1:G.wc.indexOf(0);
-  if(r<.4&&k>=0){   // 去餐區廁所：進門 → 上廁所 → 洗手 → 回座位
-    d.wc=1;G.wc[k]=d.i;
+function dnDecide(d){   // 吃完之後：上廁所、逛逛、或直接離開
+  const st=DSEAT[d.seat];d.ph='done';
+  const out=(x,z)=>dnPath(x,z,2.02,5.7).concat(DOUT),end={k:'fn',f:d=>{dnRelease(d);d.gone=1}};
+  const r=Math.random(),k=r<.45?G.wc.indexOf(0):-1;
+  if(k>=0){
+    G.wc[k]=d.i;
     const T=k===0?{in:[[8.3,2.6],[8.45,3.4]],x:8.45,out:[[8.45,3.3],[8.9,2.6],[9.3,2.05]]}:{in:[[8.8,2.5],[9.3,3.0],[9.55,3.45]],x:9.55,out:[[9.55,3.3],[9.3,2.6],[9.3,2.05]]};
     d.q.push(dnW(dnOut(st).concat(dnPath(st.ap[0],st.ap[1],6.6,1.3),[[7.5,1.3],[8.2,1.5]],T.in,[[T.x,3.93]])),
       {k:'sit',x:T.x,z:3.93,a:Math.PI,s:2,t:7+Math.random()*7},
-      {k:'fn',f:()=>{G.wc[k]=0}},
+      {k:'fn',f:()=>{G.wc[k]=0;G.wd=Math.min(100,G.wd+7)}},   // 用過廁所會變髒
       dnW(T.out),{k:'stand',a:Math.PI/2,s:4,t:4.5},
-      dnW([[8.3,1.6],[7.5,1.3],[6.6,1.3]].concat(dnIn(6.6,1.3,st))),dnSit(d,15+Math.random()*30));
-  }else if(r<.68){   // 起身逛逛、站著聊天
-    const pts=[];for(let n=0,t=0;n<2+(Math.random()*2|0)&&t<60;t++){const x=-8.8+Math.random()*15,z=.9+Math.random()*5;if(dnFree(x,z)){pts.push([x,z]);n++}}
+      dnW([[8.3,1.6],[7.5,1.3],[6.6,1.3]].concat(out(6.6,1.3))),end);
+  }else if(r<.75){
+    const pts=[];for(let n=0,t=0;n<1+(Math.random()*2|0)&&t<60;t++){const x=-8.8+Math.random()*15,z=.9+Math.random()*5;if(dnFree(x,z)){pts.push([x,z]);n++}}
     let cx=st.ap[0],cz=st.ap[1];d.q.push(dnW(dnOut(st)));
     pts.forEach(p=>{d.q.push(dnW(dnPath(cx,cz,p[0],p[1])),{k:'stand',a:Math.random()*6.28,s:3,t:3+Math.random()*4});cx=p[0];cz=p[1]});
-    d.q.push(dnW(dnIn(cx,cz,st)),dnSit(d,20+Math.random()*35));
-  }else d.q.push(dnSit(d,20+Math.random()*40));
+    d.q.push(dnW(out(cx,cz)),end);
+  }else d.q.push(dnW(dnOut(st).concat(out(st.ap[0],st.ap[1]))),end);
 }
 function dnTick(dt){
   if(!G.dn)return;
   G.dnT-=dt;
-  if(G.open&&G.dnT<=0){G.dnT=7+Math.random()*10;dnSpawn()}
+  const on=G.open&&G.dine;
+  if(on&&G.dnT<=0){G.dnT=(9+Math.random()*12)*(1+G.wd/40);dnSpawn()}   // 廁所越髒，進來的客人越少
+  if(on)G.wd=Math.min(100,G.wd+.015*dt);
+  if(G.wd>=60&&!G.wdW){G.wdW=1;ev(null,'餐區廁所太髒了，內用客人會變少，請去清潔','bad','bad')}else if(G.wd<40)G.wdW=0;
   for(const d of G.dn){
+    const o=d.ord;
+    if(o&&!o.got&&['in','q','pay','wait','fetch'].includes(d.ph)){
+      if(!G.open||(!G.dine&&!o.paid)){dnExit(d);continue}
+      if((d.ph==='q'||d.ph==='wait')&&!o.rd){o.p-=dt;if(o.p<=0){G.L++;ev(null,'內用客人等太久氣走了','bad','bad');dnExit(d);continue}}
+    }
+    if(d.ph==='q'&&d.cs>=2){   // 前面有點餐位空出來 → 排隊的往前補
+      const f=[0,1].find(i=>!G.cs[i]);
+      if(f!==undefined){G.cs[d.cs]=0;d.cs=f;G.cs[f]=d.i;const a0=d.q[0];if(a0&&a0.q)a0.on=0;d.q.unshift(dnW([CSP[f].slice()]))}
+    }
     const a=d.q[0];
     if(!a){dnDecide(d);continue}
     if(a.k==='w'){
-      d.s=0;const p=a.p[0],dx=p[0]-d.x,dz=p[1]-d.z,L=Math.hypot(dx,dz),stp=DN_SPD*dt;
+      d.s=0;d.e=0;const p=a.p[0],dx=p[0]-d.x,dz=p[1]-d.z,L=Math.hypot(dx,dz),stp=DN_SPD*dt;
       if(L<=stp){d.x=p[0];d.z=p[1];a.p.shift();if(!a.p.length)d.q.shift()}
       else{d.x+=dx/L*stp;d.z+=dz/L*stp;d.a=Math.atan2(dx,dz)}
     }else if(a.k==='sit'||a.k==='stand'){
-      if(!a.on){a.on=1;if(a.k==='sit'){d.x=a.x;d.z=a.z}d.a=a.a;d.s=a.s}
-      if(!G.open&&a.k==='sit'&&a.s===1&&a.t>6)a.t=2+Math.random()*4;   // 打烊了：坐著的客人很快就離開
-      a.t-=dt;if(a.t<=0)d.q.shift();
+      if(!a.on){a.on=1;if(a.k==='sit'){d.x=a.x;d.z=a.z}d.a=a.a;d.s=a.s;d.e=a.e?1:0;if(a.ph)d.ph=a.ph}
+      if(a.cond&&a.cond(d))d.q.shift();
+      else{a.t-=dt;if(a.t<=0)d.q.shift()}
     }else if(a.k==='fn'){a.f(d);d.q.shift()}
   }
   if(G.dn.some(d=>d.gone))G.dn=G.dn.filter(d=>!d.gone);
+}
+/* 取餐區：把做好的餐點放上去，依序補給「已結帳、還在等餐」的內用客人 */
+function pickupAct(pid,H){
+  const L=G.dn.filter(d=>d.ord&&d.ord.paid&&!d.ord.rd&&!d.ord.got&&d.ph!=='out').sort((a,b)=>a.no-b.no);
+  if(!L.length){ev(pid,'取餐區沒有等餐的內用客人','info','bad');return}
+  let acc=0;
+  for(let i=H.length-1;i>=0;i--){const k=H[i];if(!ITEMS[k])continue;const d=L.find(d=>d.ord.n[k]>0);if(d){d.ord.n[k]--;d.ord.tr.push(k);H.splice(i,1);acc++}}
+  if(!acc){ev(pid,'內用客人不需要這些','bad','bad');return}
+  ev(pid,null,null,'drop');
+  L.forEach(d=>{if(!d.ord.rd&&Object.values(d.ord.n).every(v=>v<=0)){d.ord.rd=1;ev(null,'內用 #'+d.no+' 餐點備齊了，客人會自己來拿','ok','done')}});
+}
+function tbClean(pid,ti){   // 整理一張桌子：這桌所有髒座位一次清乾淨
+  let n=0;DSEAT.forEach(x=>{if(x.tb===ti&&x.dirty){x.dirty=0;n++}});
+  ev(pid,n?'桌子整理好了':'這桌很乾淨，不用整理',n?'ok':'info',n?'done':'bad');
+}
+function wcClean(pid){   // 餐區廁所清潔：一次按 E 清掉一部分
+  if(G.wd<=2){ev(pid,'餐區廁所很乾淨','info','bad');return}
+  G.wd=Math.max(0,G.wd-34);
+  ev(pid,G.wd<=0?'餐區廁所清潔完成！':'清潔中… 整潔度 '+Math.round(100-G.wd)+'%',G.wd<=0?'ok':'info',G.wd<=0?'done':'drop');
 }
 setInterval(hostTick,50);
 function needList(){
   const l=[];
   for(const c of liveCars())if(c.ord&&c.ord.paid)for(const k in c.ord.n)for(let i=0;i<c.ord.n[k];i++)l.push(k);
+  for(const d of G.dn||[])if(d.ord&&d.ord.paid&&!d.ord.rd&&!d.ord.got)for(const k in d.ord.n)for(let i=0;i<d.ord.n[k];i++)l.push(k);
   return l;
 }
 function shelfPut(pid,H){
@@ -1509,13 +1586,16 @@ function iceAct(pid,H){
 }
 function hostAct(pid,k,s){
   if(!G||G.ph!=='play')return;
-  const H=G.hd[pid],st=STN[s];if(!H||!st||s==='pc'||s==='pos')return;
+  const H=G.hd[pid],st=STN[s];if(!H||!st||s==='pc'||s==='pos'||s==='dpos')return;
   if(asmLocked(s,G.up))return;   // 尚未解鎖的站點
   if(s==='swK'||s==='swD'){   // 電燈開關：狀態存在房主端，快照同步給所有人
     if(k==='F')return;
     const z=s==='swK'?'k':'d';G.lt=G.lt||{k:1,d:1};G.lt[z]=G.lt[z]?0:1;
     ev(pid,(z==='k'?'廚房':'餐區')+'電燈：'+(G.lt[z]?'開':'關'),'info','sw');bcSnap();return;
   }
+  if(/^tb\d$/.test(s)){if(k==='E')tbClean(pid,+s[2]);bcSnap();return}
+  if(s==='wcm'){if(k==='E')wcClean(pid);bcSnap();return}
+  if(s==='pickup'){if(k==='E')pickupAct(pid,H);bcSnap();return}
   if(s==='frz')frzAct(pid,H,k);
   else if(k==='F'){
     if(s==='shelf')shelfPut(pid,H);
@@ -1543,7 +1623,10 @@ function snapObj(){
     cars:G.cars.map(c=>({i:c.id,x:+c.x.toFixed(2),k:c.k,v:c.v,s:c.s,o:c.ord})),
     st:Object.fromEntries(Object.entries(G.st).map(([k,a])=>[k,a.map(t=>t<0?-1:+t.toFixed(1))])),
     sh:G.sh,oil:G.oil,hd:G.hd,fk:G.fk,rk:G.rk,as:G.as,ik:G.ik,up:G.up,day:G.day,lt:G.lt,
-    dn:(G.dn||[]).map(d=>[d.i,+d.x.toFixed(2),+d.z.toFixed(2),+d.a.toFixed(2),d.s,d.o[0],d.o[1],d.o[2],d.sk,d.hr,d.fem?1:0])};
+    dn:(G.dn||[]).map(d=>[d.i,+d.x.toFixed(2),+d.z.toFixed(2),+d.a.toFixed(2),d.s,d.o[0],d.o[1],d.o[2],d.sk,d.hr,d.fem?1:0,(d.ph==='q'||d.ph==='pay')?d.ord:0,d.no,d.e?1:0,d.seat]),
+    dine:G.dine?1:0,wd:Math.round(G.wd||0),ds:DSEAT.map((x,i)=>x.dirty?i:-1).filter(i=>i>=0),
+    pk:(G.dn||[]).filter(d=>d.ord&&d.ord.tr.length&&!d.ord.got&&d.ph!=='out').map(d=>[d.no,d.ord.tr]),
+    dk:(G.dn||[]).filter(d=>d.ord&&d.ord.paid&&!d.ord.rd&&!d.ord.got&&d.ph!=='out').map(d=>({i:d.no,o:{a:d.ord.a,n:d.ord.n,p:d.ord.p,m:d.ord.m}}))};
 }
 function bcSnap(){const o=snapObj();send(o);applySnap(JSON.parse(JSON.stringify(o)))}
 
@@ -1604,7 +1687,8 @@ function doAct(k){
   if(mode!=='play'||!near||!S||S.ph!=='play')return;
   if(/^lk\d$/.test(near)){if(k==='E')openLocker();return}
   if(near==='pc'){if(k==='E')openPC();return}
-  if(near==='pos'){if(k==='E')openPOS();return}
+  if(near==='pos'){if(k==='E')openPOS('dt');return}
+  if(near==='dpos'){if(k==='E')openPOS('cn');return}
   if(near==='frz'&&k==='E'){if(frzOpen)closeFrz();else openFrz();return}
   if(near==='sink'||near==='toilet'){if(k==='E')restroomAct(near);return}
   if((near==='swK'||near==='swD'||STN[near].ns)&&!holdFirst)return;   // 開關與機台：按一下只做一次，按住不連續
@@ -2378,6 +2462,7 @@ safe('walls',()=>{
 
 /* ===== 南側落地窗與大門 ===== */
 const SF=[];   // 大門兩扇門板（客人靠近時往室內打開）
+const DSG={};   // 前櫃檯營業／休息的招牌貼圖（內用開放時換圖）
 safe('storefront',()=>{
   const ZW=6.47;
   for(let i=0;i<6;i++){const x=-10.3+i*3.52;box(.11,2.92,.14,BRONZE,x,1.5,ZW);}
@@ -2951,6 +3036,7 @@ safe('kitchen-misc',()=>{
   cyl(.07,.07,.4,'#c2271c',-3.2,.75,-.52,scene,12);box(.1,.06,.04,BLACK,-3.2,1.0,-.52);
   const hw=ctex(128,128,(g,W,H)=>{g.fillStyle='#1d6fb8';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.font='900 26px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText('勤洗手',W/2,40);g.fillText('保衛生',W/2,80)});
   const rt=lightbox(1.6,.8,7.26,2.5,-3.7,-Math.PI/2,menuBoard('今日營業',[['得來速','開放','burger'],['前櫃檯','休息','cup']]));
+  DSG.rt=rt.children[1];DSG.rtOff=DSG.rt.material.map;DSG.rtOn=menuBoard('今日營業',[['得來速','開放','burger'],['前櫃檯','開放','cup']]);
   // 菜單看板
   lightbox(2.88,.72,-8.0,2.8,-5.47,0,menuBoard('招牌',[['經典漢堡','$72','burger'],['黃金薯條','$40','fries'],['麥克雞塊','$50','nug']]));
   lightbox(2.88,.72,-4.9,2.8,-5.47,0,menuBoard('飲料甜點',[['冰涼飲料','$30','cup'],['蛋捲冰淇淋','$25','cone'],['玉米濃湯','$35','soup']]));
@@ -3040,15 +3126,16 @@ safe('bar',()=>{
 });
 safe('kiosk',()=>{
   // 直立式白色點餐機（面向東側餐區），靠深褐磚牆排成一列
-  const kt=ctex(256,384,(g,W,H)=>{
+  const ktf=on=>ctex(256,384,(g,W,H)=>{
     g.fillStyle='#fff7e6';g.fillRect(0,0,W,H);
     g.fillStyle=RED;g.fillRect(0,0,W,64);emblem(g,38,32,22);
     g.fillStyle='#fff';g.font='900 28px '+FONT;g.textAlign='left';g.textBaseline='middle';g.fillText('自助點餐',74,34);
     g.fillStyle=YEL;rrect(g,16,80,W-32,150,18);g.fill();ICO.burger(g,W/2,150,2.2);
-    g.fillStyle='#2a1a12';g.font='900 26px '+FONT;g.textAlign='center';g.fillText('前櫃檯 暫停服務',W/2,262);
-    g.font='800 20px '+FONT;g.fillStyle='#8e1a12';g.fillText('請至得來速點餐',W/2,296);
+    g.fillStyle='#2a1a12';g.font='900 26px '+FONT;g.textAlign='center';g.fillText(on?'前櫃檯 營業中':'前櫃檯 暫停服務',W/2,262);
+    g.font='800 20px '+FONT;g.fillStyle='#8e1a12';g.fillText(on?'請洽前櫃檯點餐':'請至得來速點餐',W/2,296);
     ['burger','fries','cup','cone'].forEach((k,i)=>{g.fillStyle='#fff';rrect(g,14+i*60,320,54,52,10);g.fill();g.strokeStyle='#e0d3b2';g.lineWidth=2;g.stroke();ICO[k](g,41+i*60,346,.7)});
   });
+  const kt=ktf(0);DSG.ktOn=ktf(1);DSG.ktOff=kt;DSG.kts=[];
   const lab=ctex(256,64,(g,W,H)=>{g.fillStyle=RED;g.fillRect(0,0,W,H);g.fillStyle=YEL;g.fillRect(0,H-9,W,9);g.fillStyle='#fff';g.font='900 32px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText('請在此點餐付款',W/2,H/2-4)});
   const RDL=new THREE.MeshBasicMaterial({color:'#ff3b2f'});
   [1.7,2.85,4.0].forEach(z=>{
@@ -3062,7 +3149,7 @@ safe('kiosk',()=>{
     const sc=new THREE.Group();sc.position.set(-.02,1.14,0);sc.rotation.z=.1;k.add(sc);
     rbox(.1,.7,.54,.06,WHITEP,0,0,0,sc);                                       // 螢幕外殼
     box(.004,.66,.5,BLKC,.0605,.35,0,sc,false);
-    const s=new THREE.Mesh(new THREE.PlaneGeometry(.44,.62),new THREE.MeshBasicMaterial({map:kt}));s.position.set(.064,.35,0);s.rotation.y=Math.PI/2;sc.add(s);
+    const s=new THREE.Mesh(new THREE.PlaneGeometry(.44,.62),new THREE.MeshBasicMaterial({map:kt}));DSG.kts.push(s.material);s.position.set(.064,.35,0);s.rotation.y=Math.PI/2;sc.add(s);
     box(.03,.03,.07,BLKC,0,.72,0,sc,false);                                    // 鏡頭
     blob(-9.88,z,.9,.8);
     BLK.push({x0:-10.3,x1:-9.35,z0:z-.36,z1:z+.36});
@@ -3096,7 +3183,8 @@ safe('order',()=>{
   });
   box(.3,.38,.2,'#c9a36b',-6.9,1.19,.1);box(.28,.34,.2,'#d5b17a',-6.65,1.17,.12);
   const csn=ctex(256,150,(g,W,H)=>{g.fillStyle=RED;rrect(g,2,2,W-4,H-4,14);g.fill();g.strokeStyle='#fff';g.lineWidth=5;g.stroke();g.fillStyle='#fff';g.font='900 44px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText('前櫃檯',W/2,H*.34);g.fillText('暫停服務',W/2,H*.7)});
-  box(.3,.02,.12,BLKC,-8.5,1.01,.3);panel(.32,.19,-8.5,1.115,.3,0,csn).rotation.x=-.2;
+  box(.3,.02,.12,BLKC,-8.5,1.01,.3);DSG.cs=panel(.32,.19,-8.5,1.115,.3,0,csn);DSG.cs.rotation.x=-.2;DSG.csOff=csn;
+  DSG.csOn=ctex(256,150,(g,W,H)=>{g.fillStyle='#2e7d4f';rrect(g,2,2,W-4,H-4,14);g.fill();g.strokeStyle='#fff';g.lineWidth=5;g.stroke();g.fillStyle='#fff';g.font='900 44px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText('前櫃檯',W/2,H*.34);g.fillText('營業中',W/2,H*.7)});
   // 取餐櫃檯（廚房側）：不鏽鋼備餐台，從取餐口看得到
   // KIOSK CASH 付款台
   const RDL=new THREE.MeshBasicMaterial({color:'#ff3b2f'});
@@ -4362,13 +4450,62 @@ function buildPlayers(){
   });
 }
 
+
+/* ===== 內用視覺：吃飯中的托盤／吃完的髒桌子、取餐區上的餐點、廁所髒污、前櫃檯營業招牌 ===== */
+const MESS=[],TSP=[],PKV=[],WCD=[];let pkKey='',wcSp=null;
+(function(){
+  DSEAT.forEach((st,i)=>{
+    const t=DTB[st.tb],dx=t[0]-st.x,dz=t[1]-st.z,L=Math.hypot(dx,dz)||1;
+    const g=new THREE.Group();g.position.set(st.x+dx/L*.42,.757,st.z+dz/L*.42);g.rotation.y=Math.atan2(dx,dz);g.visible=false;scene.add(g);
+    box(.36,.02,.26,'#d62d20',0,0,0,g,false);
+    const eat=new THREE.Group();g.add(eat);
+    box(.12,.07,.11,'#e0a800',-.09,.045,.02,eat,false);box(.07,.09,.05,'#d62d20',.04,.055,.04,eat,false);cyl(.032,.026,.1,'#f4f4f4',.12,.06,-.04,eat,12);
+    const dirty=new THREE.Group();g.add(dirty);
+    box(.08,.04,.07,'#f1e3b5',-.08,.03,.02,dirty,false).rotation.y=.6;box(.06,.035,.06,'#e8d9a2',0,.028,-.05,dirty,false).rotation.y=1.2;
+    cyl(.032,.026,.1,'#f4f4f4',.11,.04,0,dirty,12).rotation.z=1.4;
+    const stn=new THREE.Mesh(new THREE.CircleGeometry(.05,14),new THREE.MeshBasicMaterial({color:'#8a2a14',transparent:true,opacity:.75}));stn.rotation.x=-Math.PI/2;stn.position.set(.15,.012,.07);dirty.add(stn);
+    MESS[i]={g,eat,dirty,m:-1};
+  });
+  DTB.forEach((t,i)=>{const sp=textSprite('待整理','#d62d20','#fff',1.0,.25,28);sp.position.set(t[0],1.5,t[1]);sp.visible=false;scene.add(sp);TSP[i]=sp});
+  [[8.3,1.5,.3,30],[8.95,2.6,.22,55],[8.4,3.2,.26,80],[9.2,1.3,.2,92]].forEach(c=>{
+    const m=new THREE.Mesh(new THREE.CircleGeometry(c[2],16),new THREE.MeshBasicMaterial({color:'#5a3a22',transparent:true,opacity:.55}));
+    m.rotation.x=-Math.PI/2;m.position.set(c[0],.02,c[1]);m.visible=false;scene.add(m);WCD.push({m,th:c[3]});
+  });
+  wcSp=textSprite('廁所需要清潔','#d62d20','#fff',1.5,.375,28);wcSp.position.set(7.15,2.45,1.3);wcSp.visible=false;scene.add(wcSp);
+})();
+function updateDine(dt){
+  if(!S)return;
+  const on=!!S.dine;
+  if(DSG.rt&&DSG.on!==on){
+    DSG.on=on;
+    DSG.rt.material.map=on?DSG.rtOn:DSG.rtOff;DSG.rt.material.needsUpdate=true;
+    if(DSG.cs){DSG.cs.material.map=on?DSG.csOn:DSG.csOff;DSG.cs.material.needsUpdate=true}
+    (DSG.kts||[]).forEach(m=>{m.map=on?DSG.ktOn:DSG.ktOff;m.needsUpdate=true});
+  }
+  // 桌面：吃飯中 → 托盤＋餐點；吃完 → 髒桌子
+  const md=MESS.map(()=>0);(S.ds||[]).forEach(i=>{md[i]=2});
+  for(const a of (S.dn||[]))if(a[13]&&a[14]>=0&&md[a[14]]!==2)md[a[14]]=1;
+  MESS.forEach((v,i)=>{if(v.m!==md[i]){v.m=md[i];v.g.visible=md[i]>0;v.eat.visible=md[i]===1;v.dirty.visible=md[i]===2}});
+  const dt2=TSP.map(()=>false);(S.ds||[]).forEach(i=>{dt2[DSEAT[i].tb]=true});TSP.forEach((sp,i)=>{sp.visible=dt2[i]});
+  // 廁所髒污
+  const wd=S.wd||0;WCD.forEach(c=>{c.m.visible=wd>=c.th});wcSp.visible=wd>=60;
+  // 取餐區：已放上去、客人還沒拿走的餐點
+  const fl=[];(S.pk||[]).forEach(t=>t[1].forEach(k=>fl.push(k)));
+  const key=fl.join(',');
+  if(key!==pkKey){
+    pkKey=key;
+    for(let i=0;i<16;i++){const v=PKV[i]||(PKV[i]={});for(const q in v)if(v[q].visible!==undefined)v[q].visible=false;
+      const k=fl[i];if(k&&ITEMS[k]){if(!v[k]){const g=itemMesh(k);g.position.set(-3.45+(i%8)*.26,.976,i<8?.0:.26);scene.add(g);v[k]=g}v[k].visible=true}}
+  }
+}
 /* ===== 用餐客人：用戶端顯示（位置平滑、坐下／走路／洗手姿勢、聊天泡泡） ===== */
-const dAv={},DBUB=['哈哈哈','好吃！','然後呢？','真的假的','這家不錯','今天好熱','嗯嗯','對啊！','好久不見','再來一份'],dbT={};
+const QSEEN={},dAv={},DBUB=['哈哈哈','好吃！','然後呢？','真的假的','這家不錯','今天好熱','嗯嗯','對啊！','好久不見','再來一份'],dbT={};
 function dbTex(t){return dbT[t]||(dbT[t]=ctex(256,64,(g,W,H)=>{g.fillStyle='#fffdf4';rrect(g,3,3,W-6,H-6,22);g.fill();g.lineWidth=4;g.strokeStyle='#2a1a12';g.stroke();g.fillStyle='#2a1a12';g.font='900 30px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText(t,W/2,H/2+2)}))}
 function updateDiners(dt){
   const L=(mode==='play'&&S&&S.dn)||[],seen={},now2=performance.now()/1000;
   for(const a of L){
     const id=a[0];seen[id]=1;let v=dAv[id];
+    if(a[11]&&!QSEEN[id]){QSEEN[id]=1;if(mode==='play'&&S.dine&&SFX.dt)try{SFX.dt(false)}catch(e){}}
     if(!v){
       const g=makeAvatar(PCOL[0],[a[5],0,a[7]],{sk:a[8],hr:a[9],fem:a[10]});g.position.set(a[1],0,a[2]);g.rotation.y=a[3];scene.add(g);
       const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:null,transparent:true,depthTest:false}));sp.scale.set(1.1,.275,1);sp.position.y=2.1;sp.renderOrder=10;sp.visible=false;g.add(sp);
@@ -4730,7 +4867,7 @@ function frame(ts){
     updateWin(dt);updateDoor(dt);updateLights(dt);updateFrz(dt);updateOil();
     renderer.clear();
     if(mode==='play'){
-      const mv=moveLocal(dt);updateAvatars(dt);updateDiners(dt);updateCars(dt);updateStations();updateFP();camUpdate(dt,mv);updateRest(dt,ts/1000);
+      const mv=moveLocal(dt);updateAvatars(dt);updateDiners(dt);updateDine(dt);updateCars(dt);updateStations();updateFP();camUpdate(dt,mv);updateRest(dt,ts/1000);
       if(near&&near!=='pc'&&S&&S.ph==='play'){const isA=near.indexOf('asm')===0||near==='grill';ring.visible=true;ring.position.set(STN[near].x,isA?1.0:.05,STN[near].z);const s=(1+Math.sin(ts/150)*.08)*(isA?(near==='grill'?.9:.62):1);ring.scale.set(s,s,s)}else ring.visible=false;
       renderer.render(scene,cam);
       renderer.clearDepth();renderer.render(fpScene,fpCam);
@@ -4754,6 +4891,10 @@ function promptFor0(s){
   const H=(S.hd&&S.hd[me.id])||[],st=STN[s];
   if(/^lk\d$/.test(s))return 'E 打開置物櫃（換裝）';
   if(s==='pc')return 'E 使用電腦（開關店・採購）';
+  if(s==='dpos'){const n=(S.dn||[]).filter(a=>a[11]&&!a[11].paid).length;return S.dine?(n?'E 使用前櫃檯 POS 結帳（待結帳 '+n+' 單）':'E 使用前櫃檯 POS（目前沒有客人點餐）'):'前櫃檯休息中（到辦公室電腦開放內用）'}
+  if(s==='pickup'){const n=(S.dk||[]).length;return H.some(x=>ITEMS[x])?(n?'E 把餐點放上取餐區（內用待餐 '+n+' 單）':'取餐區沒有等餐的內用客人'):(n?'內用待餐 '+n+' 單：拿做好的餐點來放':'取餐區（目前沒有內用訂單）')}
+  if(/^tb\d$/.test(s)){const t=+s[2],n=(S.ds||[]).filter(i=>DSEAT[i].tb===t).length;return n?'E 整理桌子（'+n+' 個座位待整理）':'這桌很乾淨'}
+  if(s==='wcm'){const w=Math.round(S.wd||0);return w>2?'E 清潔餐區廁所（髒污 '+w+'%）':'餐區廁所很乾淨'}
   if(s==='pos'){const n=S.cars.filter(c=>c.s!=='leave'&&c.o&&!c.o.paid).length;return n?'E 使用 POS 機結帳（待結帳 '+n+' 單）':'E 使用 POS 機（目前沒有待結帳的客人）'}
   if(s==='shelf'){const tot=(S.sh||[]).filter(x=>x).length,cap=capOf('shelf',S.up),t=[];if(tot&&H.length<handCap(S.up))t.push('E 取餐');if(H.some(x=>ITEMS[x]))t.push(tot>=cap?'完成區滿了':'F 放回');return (t.join('　')||(tot?'手滿了':'完成區是空的'))+'（'+tot+'/'+cap+'）'}
   if(s==='swK'||s==='swD'){const on=!S.lt||S.lt[s==='swK'?'k':'d'];return 'E '+(on?'關':'開')+(s==='swK'?'廚房':'餐區')+'電燈'}
@@ -4842,6 +4983,10 @@ function updateHud(){
     const pct=Math.max(0,(c.o.p-el)/c.o.m);
     const lab=idx===0&&Math.abs(c.x-SLOT[0])<.5?'窗口':idx===0?'前往窗口':'排隊';
     h+=`<div class="tk ${lab==='窗口'?'win':''}"><h5><span>${lab}</span><span>#${c.i}</span></h5><div class="it">${IKEYS.filter(k=>c.o.a[k]).map(k=>`<span class="chip ${c.o.n[k]<=0?'ok':''}" style="background:${ITEMS[k].c}">${ITEMS[k].n}${c.o.n[k]}</span>`).join('')}</div><div class="pb"><i style="width:${pct*100}%;background:${pct>.5?'#4caf50':pct>.25?'#ffc72c':'#d62d20'}"></i></div></div>`;
+  });
+  (S.dk||[]).forEach(c=>{
+    const pct=Math.max(0,(c.o.p-el)/c.o.m);
+    h+=`<div class="tk"><h5><span>內用取餐</span><span>#${c.i}</span></h5><div class="it">${IKEYS.filter(k=>c.o.a[k]).map(k=>`<span class="chip ${c.o.n[k]<=0?'ok':''}" style="background:${ITEMS[k].c}">${ITEMS[k].n}${c.o.n[k]}</span>`).join('')}</div><div class="pb"><i style="width:${pct*100}%;background:${pct>.5?'#4caf50':pct>.25?'#ffc72c':'#d62d20'}"></i></div></div>`;
   });
   $('kds').innerHTML=h;
   const pr=$('prompt');
@@ -4938,6 +5083,7 @@ let pcOpen=false,pcFlt='all';
   $('pcList').querySelectorAll('button').forEach(b=>b.onclick=()=>pcCmd('buy',b.dataset.k,+b.dataset.n));
   $('pcWarn').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b&&!b.disabled)pcCmd('buy',b.dataset.k,+b.dataset.n)});
   $('pcOpenBtn').onclick=()=>pcCmd(S&&S.op?'close':'open');
+  $('pcDine').onclick=()=>pcCmd('dine');
   $('pcEnd').onclick=()=>{if(isHost&&confirm('確定結束今日營業嗎？（現金、庫存與升級會保留到明天）'))pcCmd('end');};
   $('pcX').onclick=()=>closePC();
   $('pcUp').addEventListener('click',e=>{const b=e.target.closest('button[data-u]');if(b&&!b.disabled)pcCmd('up',b.dataset.u)});
@@ -4967,6 +5113,10 @@ function pcRender(){
   $('pcRev').textContent='$'+S.M;$('pcDL').textContent=S.D+' / '+S.L;$('pcOT').textContent=fmtT(S.OT+(S.op?el:0));$('pcClk').textContent=clock();
   $('pcRate').textContent=S.D+S.L?Math.round(S.D/(S.D+S.L)*100)+'%':'—';
   const ob=$('pcOpenBtn');ob.textContent=S.op?'關閉營業':'開始營業';ob.className='eOpen'+(S.op?' stop':'');
+  const db=$('pcDine');db.textContent=S.dine?'休息（關閉內用）':'開放內用';db.className='eOpen'+(S.dine?' stop':'');
+  const dbb=$('pcDineB');dbb.textContent=S.dine?'內用開放中':'內用休息中';dbb.className='bdg '+(S.dine?'ok':'');
+  const wd=Math.round(S.wd||0);$('pcDineT').textContent='內用客人 '+(S.dn||[]).length+' 位　待整理座位 '+(S.ds||[]).length+'　餐區廁所整潔度 '+(100-wd)+'%'+(wd>=60?'（太髒了！客人變少）':'');
+  const wb=$('pcWdB');wb.style.width=(100-wd)+'%';wb.style.background=wd>=60?'#d62d20':wd>=35?'#ffc72c':'#4caf50';
   let val=0,out=0,low=0;
   ks.forEach(k=>{
     const v=stk[k]||0,lv=v<=0?'out':v<5?'low':'ok';
@@ -5000,7 +5150,8 @@ setInterval(pcRender,250);
 /* ===== 得來速 POS 機（小視窗）：客人點完餐後，要在這裡按「結帳」，訂單才會送到上方的出餐單 ===== */
 let posOpen=false,posSel=0,posPay=0,posPayUsed=0,posWait=0,posMsgUntil=0,posCache={q:'',h:'',l:'',s:''};
 const PAYN=['現金','信用卡','行動支付'];
-const posCars=()=>((S&&S.cars)||[]).filter(c=>c.s!=='leave'&&c.o);
+let posMode='dt';
+const posCars=()=>posMode==='dt'?((S&&S.cars)||[]).filter(c=>c.s!=='leave'&&c.o):((S&&S.dn)||[]).filter(a=>a[11]).map(a=>({i:a[12],o:a[11],s:''}));
 (function(){
   $('posQ').addEventListener('pointerdown',e=>{const r=e.target.closest('.qr');if(!r)return;posSel=+r.dataset.i;posRender()});
   $('posP').innerHTML=PAYN.map((n,i)=>`<button data-p="${i}">${n}</button>`).join('');
@@ -5013,8 +5164,9 @@ const posCars=()=>((S&&S.cars)||[]).filter(c=>c.s!=='leave'&&c.o);
   $('posX').onclick=()=>closePOS();
   $('pos').addEventListener('keydown',e=>e.stopPropagation());
 })();
-function openPOS(){
+function openPOS(m){
   if(posOpen||pcOpen||mode!=='play')return;
+  posMode=m||'dt';$('posTitle').textContent=posMode==='dt'?'漢堡城 得來速 POS':'漢堡城 前櫃檯 POS';
   posOpen=true;holdStop();Object.keys(keys).forEach(k=>keys[k]=0);joy={x:0,y:0};
   try{if(document.exitPointerLock)document.exitPointerLock()}catch(e){}
   $('pos').classList.add('on');posCache={q:'',h:'',l:'',s:''};posRender();
@@ -5023,7 +5175,7 @@ function closePOS(){posOpen=false;$('pos').classList.remove('on')}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&posOpen)closePOS()});
 function posReceipt(c,pm){
   const el=$('rcpt');
-  el.innerHTML='<b>漢堡城</b><small>得來速 DT-01</small><hr>'+IKEYS.filter(k=>c.o.a[k]).map(k=>`<div><span>${ITEMS[k].n}×${c.o.a[k]}</span><span>$${ITEMS[k].p*c.o.a[k]}</span></div>`).join('')+`<hr><div><b>合計</b><b>$${c.o.$}</b></div><div><span>付款</span><span>${PAYN[pm]}</span></div><div class="ctr">訂單 #${c.i}<br>謝謝光臨</div>`;
+  el.innerHTML='<b>漢堡城</b><small>'+(posMode==='dt'?'得來速 DT-01':'內用 FC-01')+'</small><hr>'+IKEYS.filter(k=>c.o.a[k]).map(k=>`<div><span>${ITEMS[k].n}×${c.o.a[k]}</span><span>$${ITEMS[k].p*c.o.a[k]}</span></div>`).join('')+`<hr><div><b>合計</b><b>$${c.o.$}</b></div><div><span>付款</span><span>${PAYN[pm]}</span></div><div class="ctr">訂單 #${c.i}<br>謝謝光臨</div>`;
   el.classList.remove('go');void el.offsetWidth;el.classList.add('go');
 }
 function posRender(){
@@ -5039,7 +5191,7 @@ function posRender(){
   let h='',l='<div class="qe big">等待客人到店</div>',s='';
   if(sel){
     const tot=sel.o.$,tax=Math.round(tot/1.05*.05);
-    h=`<span>訂單 #${sel.i}</span><span>車道 DT-1</span>`;
+    h=`<span>訂單 #${sel.i}</span><span>${posMode==='dt'?'車道 DT-1':'前櫃檯 FC-1'}</span>`;
     l=IKEYS.filter(k=>sel.o.a[k]).map(k=>`<div class="pl"><span>${ITEMS[k].n}</span><span>×${sel.o.a[k]}</span><span>$${ITEMS[k].p*sel.o.a[k]}</span></div>`).join('');
     let pay;
     if(posPay===0){const g=Math.ceil((tot+1)/50)*50;pay=`<div class="r"><span>收現金 $${g}</span><span>找零 $${g-tot}</span></div>`}
