@@ -2324,7 +2324,7 @@ function hit(x,z){
   const inW=x>=-14.85&&x<=-13.2&&z>=-6.25&&z<=-4.3;     // 廁所
   const inM=x>=-13.2&&x<=-12.4&&z>=-5.85&&z<=-5.35;     // 休息室→廁所的門
   const inE=x>=7.0&&x<=7.8&&z>=.9&&z<=1.7,inR=x>=7.75&&x<=10.0&&z>=.85&&z<=4.25;   // 餐區廁所：門洞與室內
-  const inF=x>=-8.1&&x<=-6.6&&z>=-6.85&&z<=-5.0;   // 小冰箱凹間
+  const inF=x>=-9.95&&x<=-6.6&&z>=-6.85&&z<=-5.0;   // 北側後通道（含小冰箱）
   if(!(inF||inA||inB||inC||inD||inK||inL||inW||inM||inE||inR))return true;
   const r=.3;
   return BLK.some(b=>x>b.x0-r&&x<b.x1+r&&z>b.z0-r&&z<b.z1+r);
@@ -2428,9 +2428,9 @@ safe('ground',()=>{
 /* ===== 建築外殼 ===== */
 safe('walls',()=>{
   const wallN=(x0,x1,y0,y1)=>box(x1-x0,y1-y0,.45,WC,(x0+x1)/2,(y0+y1)/2,-5.725);
-  wallN(-10.7,-8.4,0,WALLH);
-  // 小冰箱凹間（x -8.4~-6.95，往北推到 z -7.15）：西牆、北牆、與煎肉機區之間的轉角牆
-  box(.3,WALLH,1.95,WC,-8.55,WALLH/2,-6.475);box(1.75,WALLH,.3,WC,-7.825,WALLH/2,-7.3);box(.3,WALLH,.98,WC,-6.8,WALLH/2,-6.96);
+  
+  // 北側後通道＋小冰箱（x -10.3~-6.95，往北推到 z -7.15）：西牆補角、北牆、與煎肉機區之間的轉角牆
+  box(.4,WALLH,.45,WC,-10.5,WALLH/2,-5.725);box(3.75,WALLH,.3,WC,-8.825,WALLH/2,-7.3);box(.3,WALLH,.98,WC,-6.8,WALLH/2,-6.96);
   wallN(-4.55,-2.0,0,WALLH);wallN(0,7.7,0,WALLH);wallN(-2.0,0,2.3,WALLH);   // 中間 2 公尺寬是通往窗口亭的出入口
   box(.4,WALLH,2.15,WC,-10.5,WALLH/2,-3.225);box(.4,WALLH,.2,WC,-10.5,WALLH/2,-5.4);box(.4,1.1,1.0,WC,-10.5,2.65,-4.8);box(.4,WALLH,.85,WC,-10.5,WALLH/2,-6.375);box(.4,WALLH,8.15,WC,-10.5,WALLH/2,2.825);box(.4,1.1,.9,WC,-10.5,2.65,-1.7);   // 西牆（廚房側開門通往辦公室）
   box(.4,WALLH,2.7,WC,7.5,WALLH/2,-4.15);box(.4,WALLH,2.75,WC,7.5,WALLH/2,-.525);box(.4,1.1,.9,WC,7.5,2.65,-2.35);box(.4,WALLH,5.15,WC,7.5,WALLH/2,4.325);box(.4,1.1,.9,WC,7.5,2.65,1.3);            // 東牆（z 0.85~1.75 是通往東側新廁所的門洞）
@@ -2439,7 +2439,7 @@ safe('walls',()=>{
   box(19.6,.3,13.6,'#6b6f73',CX,3.35,.9);
   // 北牆外側：磚牆
   const bm=new SM({map:rep(TX.brick,18.4/.5,1.1/.5),roughness:.9,envMapIntensity:.2});
-  const bw=(w,h,m,y)=>{vplane(2.0,h,m,-9.7,y,-5.951,Math.PI);vplane(2.05,h,m,-7.675,y,-7.451,Math.PI);vplane(1.5,h,m,-8.701,y,-6.7,-Math.PI/2);vplane(.68,h,m,-6.649,y,-7.11,Math.PI/2);vplane(2.55,h,m,-3.275,y,-5.951,Math.PI);vplane(7.7,h,m,3.85,y,-5.951,Math.PI);
+  const bw=(w,h,m,y)=>{vplane(4.05,h,m,-8.675,y,-7.451,Math.PI);vplane(.68,h,m,-6.649,y,-7.11,Math.PI/2);vplane(2.55,h,m,-3.275,y,-5.951,Math.PI);vplane(7.7,h,m,3.85,y,-5.951,Math.PI);
     vplane(2.7,h,m,-5.75,y,-6.771,Math.PI);vplane(.82,h,m,-4.249,y,-6.36,Math.PI/2)};   // 後兩行：北側凸出的廚房擴建（煎肉機區）
   bw(0,1.1,bm,.55);
   const bm2=new SM({map:rep(TX.brick,18.4/.5,1.0/.5),roughness:.9,envMapIntensity:.2});
@@ -2453,8 +2453,8 @@ safe('walls',()=>{
   const dtSign=ctex(256,64,(g,W,H)=>{g.fillStyle='#1d7a2f';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.font='900 34px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText('得來速 窗口',W/2,H/2)});
   panel(2.2,.55,-1,3.55,-8.12,0,dtSign);
   // 內牆：廚房白磚（北、西、東）
-  vplane(1.9,2.0,tileMat(1.9,2.0),-9.35,1.0,-5.49,0);
-  vplane(1.65,2.0,tileMat(1.65,2.0),-8.39,1.0,-6.325,Math.PI/2);vplane(1.45,2.0,tileMat(1.45,2.0),-7.675,1.0,-7.14,0);vplane(.68,2.0,tileMat(.68,2.0),-6.96,1.0,-6.81,-Math.PI/2);   // 小冰箱凹間內牆
+  
+  vplane(1.65,2.0,tileMat(1.65,2.0),-10.29,1.0,-6.325,Math.PI/2);vplane(3.35,2.0,tileMat(3.35,2.0),-8.625,1.0,-7.14,0);vplane(.68,2.0,tileMat(.68,2.0),-6.96,1.0,-6.81,-Math.PI/2);   // 北側後通道內牆
   vplane(2.35,2.0,tileMat(2.35,2.0),-3.375,1.0,-5.49,0);vplane(7.1,2.0,tileMat(7.1,2.0),3.75,1.0,-5.49,0);
   vplane(1.0,2.0,tileMat(1.0,2.0),-4.56,1.0,-5.97,-Math.PI/2);vplane(2.4,2.0,tileMat(2.4,2.0),-5.75,1.0,-6.46,0);   // 擴建區內牆
   vplane(2.15,2.0,tileMat(2.15,2.0),-10.29,1.0,-3.225,Math.PI/2);vplane(.2,2.0,tileMat(.2,2.0),-10.29,1.0,-5.4,Math.PI/2);vplane(.95,2.0,tileMat(.95,2.0),-10.29,1.0,-.775,Math.PI/2);
@@ -3294,7 +3294,7 @@ safe('outdoor',()=>{
   for(let i=0;i<9;i++){const h=rnd(5,12);box(rnd(7,11),h,rnd(6,9),bcol[(i+1)%4],-44+i*11,h/2,46+rnd(0,6));}
   [-17.5,3,22].forEach(x=>{cyl(.07,.09,5.5,'#555',x,2.75,-6.9);box(1.0,.12,.3,'#444',x+.35,5.5,-6.9)});
   [-12,-3,6].forEach(x=>{cyl(.07,.09,6,'#555',x,3,13);box(1.2,.12,.3,'#444',x+.4,6,13)});
-  for(let i=-3;i<=2;i++){const bx=-9.2+i*2.6;if(bx>-15.9&&bx<-10.2)continue;if(bx>-7.7&&bx<-3.8)continue;   // 煎肉機擴建區範圍內不放灌木
+  for(let i=-3;i<=2;i++){const bx=-9.2+i*2.6;if(bx>-15.9&&bx<-10.2)continue;if(bx>-10.9&&bx<-3.8)continue;   // 北側後通道與煎肉機擴建區範圍內不放灌木
     sph(.45,'#4f8a3c',bx,.4,-6.4,scene,.8)}   // 新休息室／廁所範圍內不放灌木   // i=3 會剛好落在窗口亭位置
   for(let i=-4;i<=4;i++)sph(.55,'#4f8a3c',-9.2+i*2.2,.35,8.9,scene,.7);
 });
@@ -3658,11 +3658,11 @@ safe('kitchenNew',()=>{
   box(1.26,.035,.66,ALU,-5.75,WALLH-.045,-5.95);box(1.1,.02,.5,LEDK,-5.75,WALLH-.065,-5.95,scene,false);
   box(.3,WALLH,1.2,'#e9e4d8',-4.4,WALLH/2,-6.07);box(2.55,WALLH,.3,'#e9e4d8',-5.675,WALLH/2,-6.62);
   // 小冰箱凹間：實心地台（蓋掉底下的人行道／車道）、天花板、屋頂、燈
-  box(1.75,.06,1.85,'#3a3d40',-7.7,.0,-6.38,scene,false);
-  plane2(1.45,1.7,new SM({map:rep(TX.mat,1.45/.24,1.7/.24),roughness:.9,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),-7.675,-6.3,.032);
-  {const c=new THREE.Mesh(new THREE.PlaneGeometry(1.45,1.7),new SM({color:'#f2f2f0',roughness:.9}));c.rotation.x=Math.PI/2;c.position.set(-7.675,WALLH-.02,-6.3);scene.add(c);}
-  box(2.05,.3,1.95,'#6b6f73',-7.675,WALLH+.2,-6.5);
-  box(.8,.02,.3,LEDK,-7.675,WALLH-.05,-6.2,scene,false);
+  box(3.55,.06,1.85,'#3a3d40',-8.6,.0,-6.38,scene,false);
+  plane2(3.35,1.7,new SM({map:rep(TX.mat,3.35/.24,1.7/.24),roughness:.9,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),-8.625,-6.3,.032);
+  {const c=new THREE.Mesh(new THREE.PlaneGeometry(3.35,1.7),new SM({color:'#f2f2f0',roughness:.9}));c.rotation.x=Math.PI/2;c.position.set(-8.625,WALLH-.02,-6.3);scene.add(c);}
+  box(4.05,.3,1.95,'#6b6f73',-8.675,WALLH+.2,-6.5);
+  [-9.35,-7.675].forEach(x=>box(.8,.02,.3,LEDK,x,WALLH-.05,-6.2,scene,false));
   // 小型冷凍冰箱：寬 .86、高 1.5，單扇玻璃門朝南
   {
     const X=-7.675,W=.86,HT=1.5,ZB=-7.12,ZF=-6.62,D=ZF-ZB,ZC=(ZB+ZF)/2;
