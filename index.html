@@ -561,6 +561,11 @@ const STN={
   lk2:{n:'置物櫃 3',x:-13.04,z:-8.85,sx:-13.04,sz:-8.45},lk3:{n:'置物櫃 4',x:-12.52,z:-8.85,sx:-12.52,sz:-8.45},
   pc:{n:'辦公室電腦',x:-13.95,z:-3.0},pc2:{n:'辦公室電腦',x:-12.2,z:-3.0},   // 辦公室在廚房西側（門開在廚房西牆）
   pc3:{n:'辦公室電腦',x:-13.95,z:0},pc4:{n:'辦公室電腦',x:-12.2,z:0},
+  rs1:{n:'休息室座位',x:-14.55,z:-7.55},
+  rs2:{n:'休息室座位',x:-12.45,z:-7.55},
+  rs3:{n:'休息室座位',x:-13.5,z:-7.0},
+  rs4:{n:'休息室座位',x:-12.15,z:-4.27},
+  rs5:{n:'休息室座位',x:-11.65,z:-4.27},
   dpos:{n:'前櫃檯 POS',x:-8.5,z:-.5,sx:-8.5,sz:-1.05},       // 前櫃檯內用點餐結帳（員工站廚房側）
   pickup:{n:'取餐區',x:-3.1,z:-.45,sx:-3.1,sz:-.95},          // 餐點放到取餐口，內用客人自己來拿
   tb0:{n:'餐桌 1',x:-6.2,z:2.65,sx:-6.2,sz:1.2},tb1:{n:'餐桌 2',x:-2.6,z:2.65,sx:-2.6,sz:1.2},tb2:{n:'餐桌 3',x:.6,z:2.65,sx:.6,sz:1.2},tb3:{n:'餐桌 4',x:3.2,z:2.65,sx:3.2,sz:1.2},
@@ -1601,7 +1606,7 @@ function iceAct(pid,H){
 }
 function hostAct(pid,k,s){
   if(!G||G.ph!=='play')return;
-  const H=G.hd[pid],st=STN[s];if(!H||!st||isPC(s)||s==='pos'||s==='dpos')return;
+  const H=G.hd[pid],st=STN[s];if(!H||!st||isPC(s)||isRest(s)||s==='pos'||s==='dpos')return;
   if(asmLocked(s,G.up))return;   // 尚未解鎖的站點
   if(s==='swK'||s==='swD'){   // 電燈開關：狀態存在房主端，快照同步給所有人
     if(k==='F')return;
@@ -1702,6 +1707,7 @@ function doAct(k){
   if(mode!=='play'||!near||!S||S.ph!=='play')return;
   if(/^lk\d$/.test(near)){if(k==='E')openLocker();return}
   if(isPC(near)){if(k==='E')sitPC(near);return}
+  if(isRest(near)){if(k==='E')sitRest(near);return}
   if(near==='pos'){if(k==='E')openPOS('dt');return}
   if(near==='dpos'){if(k==='E')openPOS('cn');return}
   if((near==='frz'||near==='frz2')&&k==='E'){if(frzOpen)closeFrz();else openFrz();return}
@@ -2332,6 +2338,10 @@ const LW=17.6,CX=-1.5;
 /* 辦公室四個座位：x,z＝桌子中心；d=1 面向北牆、-1 面向南牆；sx,sz＝坐下位置 */
 const PCSEATS=[['pc',-13.95,-3.27,1],['pc2',-12.2,-3.27,1],['pc3',-13.95,.27,-1],['pc4',-12.2,.27,-1]].map(a=>({k:a[0],x:a[1],z:a[2],d:a[3],sx:a[1],sz:a[2]+a[3]*.75}));
 const isPC=k=>/^pc\d?$/.test(k||'');
+/* 休息室座位：三張圓凳＋長椅兩個位置；yaw＝坐下時面向 */
+const RSEATS=[['rs1',-14.55,-7.55,-Math.PI/2],['rs2',-12.45,-7.55,Math.PI/2],['rs3',-13.5,-7.0,0],['rs4',-12.15,-4.27,0],['rs5',-11.65,-4.27,0]].map(a=>({k:a[0],sx:a[1],sz:a[2],yaw:a[3]}));
+const isRest=k=>/^rs\d$/.test(k||'');
+let SITFROM=null;
 let SIT=null;
 const OZ=-5.85;   // 辦公室相對原設計座標的 z 位移（門開在廚房西牆 z=-1.7）
 const BLK=[{x0:-8.12,x1:-7.23,z0:-7.2,z1:-6.6},{x0:-8.75,x1:-6.85,z0:-5.5,z1:-4.35},{x0:-5.7,x1:-4.35,z0:-6.5,z1:-1.55},{x0:-3.05,x1:-1.95,z0:-3.3,z1:-1.5},{x0:-8.7,x1:-6.8,z0:-3.45,z1:-1.5},{x0:-.05,x1:5.58,z0:-2.75,z1:-1.35},{x0:5.585,x1:7.3,z0:-1.89,z1:-1.35},{x0:1.2,x1:3.2,z0:-5.5,z1:-4.1},{x0:3.55,x1:4.05,z0:-5.15,z1:-4.65},{x0:-10.3,x1:-9.1,z0:4.5,z1:5.5},{x0:-12.4,x1:-11.4,z0:-4.45,z1:-4.05},{x0:-14.72,x1:-14.28,z0:-6.55,z1:-5.9},{x0:-14.0,x1:-13.9,z0:-6.55,z1:-5.8},{x0:-14.5,x1:-13.3,z0:-4.5,z1:-4.05}];
@@ -3432,13 +3442,6 @@ safe('annex',()=>{
   [-.57,.57].forEach(dx=>[-.28,.28].forEach(dz=>box(.05,.73,.05,STEEL_D,-13.5+dx,.37,-7.55+dz)));
   [[-14.55,-7.55],[-12.45,-7.55],[-13.5,-7.0]].forEach(q=>{cyl(.2,.2,.05,CORAL,q[0],.46,q[1],scene,20);cyl(.03,.03,.44,CHROME,q[0],.22,q[1],scene,8);cyl(.14,.14,.02,STEEL_D,q[0],.02,q[1],scene,16)});
   BLK.push({x0:-14.15,x1:-12.85,z0:-7.9,z1:-7.2},{x0:-14.75,x1:-14.35,z0:-7.75,z1:-7.35},{x0:-12.65,x1:-12.25,z0:-7.75,z1:-7.35});
-  // 自動販賣機（東牆北段）
-  box(.7,1.85,.9,'#c8281c',-11.05,.93,-9.05);
-  box(.02,1.05,.7,'#101216',-11.41,1.15,-9.05,scene,false);
-  panel(.66,1.0,-11.425,1.15,-9.05,-Math.PI/2,ctex(256,380,(g,W,H)=>{g.fillStyle='#1a1e24';g.fillRect(0,0,W,H);['#ffc72c','#d62d20','#4caf50','#4a90d9'].forEach((c,r)=>{for(let k=0;k<4;k++){g.fillStyle=c;g.fillRect(14+k*60,16+r*88,44,66);g.fillStyle='#fff8';g.fillRect(14+k*60,16+r*88,44,12)}})}));
-  box(.03,.2,.5,'#050505',-11.41,.32,-9.05,scene,false);
-  panel(.5,.1,-11.425,1.9,-9.05,-Math.PI/2,ctex(128,32,(g,W,H)=>{g.fillStyle='#ffc72c';g.fillRect(0,0,W,H);g.fillStyle='#2a1a12';g.font='900 22px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText('飲料販賣機',W/2,H/2+1)}));
-  BLK.push({x0:-11.45,x1:-10.7,z0:-9.5,z1:-8.6});
   // 東牆掛鉤與圍裙
   box(.04,.05,.9,WOOD_D,-10.72,1.65,-6.0);
   [-.3,-.1,.1,.3].forEach(d=>cyl(.012,.012,.07,CHROME,-10.76,1.65,-6.0+d,scene,6).rotation.z=Math.PI/2);
@@ -3686,6 +3689,33 @@ safe('kitchenNew',()=>{
     [-.6,.56].forEach(y=>box(W,.06,.05,STEEL,W/2,y,0,dg));[.025,W-.025].forEach(x=>box(.05,1.22,.05,STEEL,x,-.02,0,dg));
     box(.035,.45,.05,BLACK,W-.09,0,.05,dg);
     panel(.62,.11,X,HT-.07,ZF+.004,0,ctex(384,68,(g,W,H)=>{g.fillStyle='#1d5d8c';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.font='900 40px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText('小冰箱',W/2,H/2+2)}));
+  }
+  // 廚房天花板通風管道（只在廚房上方，跟用餐區做區隔）：方形送風管、圓形排風管、支管、法蘭、吊桿、出風口
+  {
+    const GAL=new SM({color:'#b9c0c6',metalness:.75,roughness:.38,envMapIntensity:1.1}),SEAM=new SM({color:'#858d94',metalness:.7,roughness:.45});
+    const top=WALLH-.04,rod=(x,z,y)=>cyl(.008,.008,top-y,SEAM,x,(top+y)/2,z,scene,6);
+    // 方形送風主管（東西向）
+    const MY=WALLH-.27,MZ=-3.05,X0=-9.9,X1=6.8;
+    box(X1-X0,.3,.5,GAL,(X0+X1)/2,MY,MZ);
+    for(let x=X0;x<=X1+.01;x+=(X1-X0)/14){box(.035,.34,.54,SEAM,x,MY,MZ,scene,false)}
+    for(let x=X0+.6;x<X1;x+=2.4){[-.29,.29].forEach(d=>rod(x,MZ+d,MY-.17));box(.04,.025,.62,SEAM,x,MY-.165,MZ,scene,false)}
+    // 百葉出風口
+    for(let x=X0+1.2;x<X1;x+=2.4){box(.5,.03,.38,ALU,x,MY-.165,MZ,scene,false);for(let k=-3;k<=3;k++)box(.42,.012,.022,'#3b4046',x,MY-.185,MZ+k*.045,scene,false)}
+    // 圓形螺旋排風管（東西向）
+    const RY=WALLH-.26,RZ=-1.25,R=.19;
+    cyl(R,R,X1-X0,GAL,(X0+X1)/2,RY,RZ,scene,20).rotation.z=Math.PI/2;
+    for(let x=X0;x<=X1+.01;x+=(X1-X0)/28)cyl(R+.012,R+.012,.025,SEAM,x,RY,RZ,scene,20).rotation.z=Math.PI/2;
+    for(let x=X0+1.0;x<X1;x+=2.8){rod(x,RZ,RY+R);cyl(R+.02,R+.02,.05,SEAM,x,RY,RZ,scene,20).rotation.z=Math.PI/2}
+    [X0,X1].forEach(x=>cyl(R+.02,R+.02,.07,SEAM,x,RY,RZ,scene,20).rotation.z=Math.PI/2);
+    // 南北向支管：主管接往北側排油煙區
+    [-8.6,-3.1,1.4,5.6].forEach(x=>{
+      const z0=-5.3,len=MZ-.25-z0;
+      cyl(.13,.13,len,GAL,x,MY,z0+len/2,scene,16).rotation.x=Math.PI/2;
+      for(let z=z0;z<MZ-.3;z+=.42)cyl(.142,.142,.022,SEAM,x,MY,z,scene,16).rotation.x=Math.PI/2;
+      cyl(.13,.13,top-MY,GAL,x,(top+MY)/2,z0,scene,16);sph(.135,GAL,x,MY,z0,scene);
+      // 主管與圓管之間的連接管
+      const l2=(RZ-R)-(MZ+.25);cyl(.1,.1,l2,GAL,x+.5,MY,MZ+.25+l2/2,scene,14).rotation.x=Math.PI/2;
+    });
   }
   // 集氣罩與排油煙管
   const hood=(cx,cz,w,d)=>{
@@ -4725,7 +4755,7 @@ function updateAvatars(dt){
       if(r.x===undefined){r.x=r.tx;r.z=r.tz;r.a=r.ta}
       const k=Math.min(1,dt*12);r.x+=(r.tx-r.x)*k;r.z+=(r.tz-r.z)*k;
       let da=r.ta-r.a;while(da>Math.PI)da-=2*Math.PI;while(da<-Math.PI)da+=2*Math.PI;r.a+=da*k;
-      g.position.set(r.x,PCSEATS.some(P=>Math.hypot(r.x-P.sx,r.z-P.sz)<.04)?-.35:0,r.z);g.rotation.y=r.a;   // 在座位上就壓低身體
+      g.position.set(r.x,PCSEATS.concat(RSEATS).some(P=>Math.hypot(r.x-P.sx,r.z-P.sz)<.04)?-.35:0,r.z);g.rotation.y=r.a;   // 在座位上就壓低身體
     }
     const mv=Math.hypot(g.position.x-u.lx,g.position.z-u.lz)/Math.max(dt,.001);u.lx=g.position.x;u.lz=g.position.z;
     const moving=mv>.8;u.walk+=moving?dt*11:0;
@@ -4778,7 +4808,7 @@ function updateFP(){
 function camUpdate(dt,mv){
   bobT+=mv?dt*9:0;
   const by=mv?Math.sin(bobT)*.018:0,bx=mv?Math.cos(bobT*.5)*.012:0;
-  cam.position.set(pl.x,(SIT?1.22:EYE)+by,pl.z);cam.rotation.set(LK.pitch,LK.yaw,0);
+  cam.position.set(pl.x,(SIT?(isRest(SIT)?1.15:1.22):EYE)+by,pl.z);cam.rotation.set(LK.pitch,LK.yaw,0);
   fp.position.set(bx*1.5,by*1.2,0);
   if(mk.visible){const s=1+Math.sin(performance.now()/160)*.15;mk.scale.set(s,s,s)}
   if(skyMesh)skyMesh.position.copy(cam.position);
@@ -4958,7 +4988,7 @@ function clickFloor(cx,cy){
   const ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2(cx/innerWidth*2-1,-(cy/innerHeight)*2+1),cam);
   const p=new THREE.Vector3();if(!ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),0),p))return;
   let act=false;PTGT=null;
-  {let b=null,bd=1.8;for(const k in STN){const t=STN[k];if(isPC(k)||asmLocked(k,S&&S.up))continue;
+  {let b=null,bd=1.8;for(const k in STN){const t=STN[k];if(isPC(k)||isRest(k)||asmLocked(k,S&&S.up))continue;
       const d=t.nth?(p.z<-3.7?Math.abs(t.x-p.x)+.3:99):Math.hypot(t.x-p.x,t.z-p.z);
       if(d<(t.nth?1.9:bd)&&(!b||d<bd)){bd=d;b=k}}
     if(b){p.x=STN[b].sx;p.z=STN[b].sz;act=true;PTGT=b}}
@@ -5010,7 +5040,7 @@ function moveLocal(dt){
     else{const st=Math.min(sp,d);mx=dx/d*st;mz=dz/d*st;
       let ty=Math.atan2(-mx,-mz),dy=ty-LK.yaw;while(dy>Math.PI)dy-=2*Math.PI;while(dy<-Math.PI)dy+=2*Math.PI;LK.yaw+=dy*Math.min(1,dt*6);LK.pitch+=(-.12-LK.pitch)*Math.min(1,dt*3)}}
   const ox=pl.x,oz=pl.z;doorPush=false;
-  if(SIT){if(mx||mz)SIT=null;else{near=SIT;mk.visible=false;return false}}   // 坐著時固定在椅子上，推搖桿就站起來
+  if(SIT){if(mx||mz){SIT=null;if(SITFROM){pl.x=SITFROM.x;pl.z=SITFROM.z;SITFROM=null;mx=mz=0}}else{near=SIT;mk.visible=false;return false}}   // 坐著時固定在椅子上，推搖桿就站起來
   if(mx||mz){tryMove(mx,0);tryMove(0,mz);
     if(PATH&&Math.hypot(pl.x-ox,pl.z-oz)<Math.hypot(mx,mz)*.3&&(doorPush?(stuck=0):++stuck)>10){PATH=null;PACT=false}}
   pl.a=LK.yaw+Math.PI;
@@ -5019,6 +5049,7 @@ function moveLocal(dt){
   const fx=-Math.sin(LK.yaw),fz=-Math.cos(LK.yaw);let best=null,bs=1e9;
   for(const k in STN){
     if(isPC(k)&&(pl.z<-3.7||pl.x>-10.6))continue;
+    if(isRest(k)&&(pl.z>-3.7||pl.x>-10.6||pl.x<-12.75&&pl.z>-6.8))continue;   // 不隔牆選到座位
     if(asmLocked(k,S&&S.up))continue;
     const dx=STN[k].x-pl.x,dz=STN[k].z-pl.z,d=Math.hypot(dx,dz);if(d>1.9)continue;
     const dot=d>.01?(dx*fx+dz*fz)/d:1;if(d>.8&&dot<.15)continue;
@@ -5043,7 +5074,7 @@ function frame(ts){
     renderer.clear();
     if(mode==='play'){
       const mv=moveLocal(dt);updateAvatars(dt);updateDiners(dt);updateDine(dt);updateCars(dt);updateStations();updateFP();camUpdate(dt,mv);updateRest(dt,ts/1000);
-      if(near&&!isPC(near)&&S&&S.ph==='play'){const isA=near.indexOf('asm')===0||near==='grill';ring.visible=true;ring.position.set(STN[near].x,isA?1.0:.05,STN[near].z);const s=(1+Math.sin(ts/150)*.08)*(isA?(near==='grill'?.9:.62):1);ring.scale.set(s,s,s)}else ring.visible=false;
+      if(near&&!isPC(near)&&!isRest(near)&&S&&S.ph==='play'){const isA=near.indexOf('asm')===0||near==='grill';ring.visible=true;ring.position.set(STN[near].x,isA?1.0:.05,STN[near].z);const s=(1+Math.sin(ts/150)*.08)*(isA?(near==='grill'?.9:.62):1);ring.scale.set(s,s,s)}else ring.visible=false;
       renderer.render(scene,cam);
       renderer.clearDepth();renderer.render(fpScene,fpCam);
     }else{
@@ -5074,6 +5105,7 @@ function promptFor(s){
 function promptFor0(s){
   const H=(S.hd&&S.hd[me.id])||[],st=STN[s];
   if(/^lk\d$/.test(s))return 'E 打開置物櫃（換裝）';
+  if(isRest(s))return SIT===s?'坐著休息中（推搖桿站起來）':'E 坐下休息';
   if(isPC(s))return SIT===s?'E 使用電腦（移動即站起來）':'E 坐下使用電腦';
   if(s==='dpos'){const n=(S.dn||[]).filter(a=>a[11]&&!a[11].paid).length;return S.dine?(n?'E 使用前櫃檯 POS 結帳（待結帳 '+n+' 單）':'E 使用前櫃檯 POS（目前沒有客人點餐）'):'前櫃檯休息中（到辦公室電腦開放內用）'}
   if(s==='pickup'){const n=(S.dk||[]).length;return H.some(x=>ITEMS[x])?(n?'E 把餐點放上取餐區（內用待餐 '+n+' 單）':'取餐區沒有等餐的內用客人'):(n?'內用待餐 '+n+' 單：拿做好的餐點來放':'取餐區（目前沒有內用訂單）')}
@@ -5319,11 +5351,18 @@ let pcOpen=false,pcFlt='all';
   $('pc').addEventListener('keydown',e=>e.stopPropagation());
 })();
 function pcCmd(a,k,n){if(isHost)doCmd(me.id,a,k,n);else send({t:'cmd',a,k,n})}
+const seatTaken=P=>Object.keys(avatars).some(id=>id!==me.id&&avatars[id].g.visible&&Math.hypot(avatars[id].g.position.x-P.sx,avatars[id].g.position.z-P.sz)<.2);
+function sitRest(k){
+  const P=RSEATS.find(q=>q.k===k);if(!P||SIT===k)return;
+  if(seatTaken(P)){toast('這個座位有人了','bad');return}
+  if(!SIT)SITFROM={x:pl.x,z:pl.z};   // 站起來時回到原地，避免卡在桌椅裡
+  SIT=k;pl.x=P.sx;pl.z=P.sz;PATH=null;PACT=false;LK.yaw=P.yaw;LK.pitch=-.15;pl.a=LK.yaw+Math.PI;
+}
 function sitPC(k){
   const P=PCSEATS.find(q=>q.k===k);if(!P)return;
   if(SIT!==k){
-    if(Object.keys(avatars).some(id=>id!==me.id&&avatars[id].g.visible&&Math.hypot(avatars[id].g.position.x-P.sx,avatars[id].g.position.z-P.sz)<.2)){toast('這個座位有人了','bad');return}
-    SIT=k;pl.x=P.sx;pl.z=P.sz;PATH=null;PACT=false;LK.yaw=P.d>0?0:Math.PI;LK.pitch=-.12;pl.a=LK.yaw+Math.PI;
+    if(seatTaken(P)){toast('這個座位有人了','bad');return}
+    SITFROM=null;SIT=k;pl.x=P.sx;pl.z=P.sz;PATH=null;PACT=false;LK.yaw=P.d>0?0:Math.PI;LK.pitch=-.12;pl.a=LK.yaw+Math.PI;
   }
   openPC();
 }
