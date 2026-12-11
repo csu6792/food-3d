@@ -3115,7 +3115,7 @@ safe('bar',()=>{
   });
 });
 safe('kiosk',()=>{
-  // 直立式白色點餐機（面向東側餐區），靠深褐磚牆排成一列
+  // 直立式白色點餐機（面向南側餐區），在取餐區西側排成一列
   const ktf=on=>ctex(256,384,(g,W,H)=>{
     g.fillStyle='#fff7e6';g.fillRect(0,0,W,H);
     g.fillStyle=RED;g.fillRect(0,0,W,64);emblem(g,38,32,22);
@@ -3128,8 +3128,8 @@ safe('kiosk',()=>{
   const kt=ktf(0);DSG.ktOn=ktf(1);DSG.ktOff=kt;DSG.kts=[];
   const lab=ctex(256,64,(g,W,H)=>{g.fillStyle=RED;g.fillRect(0,0,W,H);g.fillStyle=YEL;g.fillRect(0,H-9,W,9);g.fillStyle='#fff';g.font='900 32px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText('請在此點餐付款',W/2,H/2-4)});
   const RDL=new THREE.MeshBasicMaterial({color:'#ff3b2f'});
-  [1.7,2.85,4.0].forEach(z=>{
-    const k=new THREE.Group();k.position.set(-9.88,0,z);scene.add(k);
+  [-6.35,-5.35,-4.35].forEach(z=>{
+    const k=new THREE.Group();k.position.set(z,0,.25);k.rotation.y=-Math.PI/2;scene.add(k);   // z 變數＝東西向 x 座標
     box(.46,.03,.62,BLKC,0,.015,0,k);                                         // 底座板
     box(.16,.82,.36,BLKC,-.06,.42,0,k);                                       // 立柱
     rbox(.4,.3,.54,.07,WHITEP,0,.84,0,k);                                      // 下方收銀／出單台
@@ -3141,8 +3141,8 @@ safe('kiosk',()=>{
     box(.004,.66,.5,BLKC,.0605,.35,0,sc,false);
     const s=new THREE.Mesh(new THREE.PlaneGeometry(.44,.62),new THREE.MeshBasicMaterial({map:kt}));DSG.kts.push(s.material);s.position.set(.064,.35,0);s.rotation.y=Math.PI/2;sc.add(s);
     box(.03,.03,.07,BLKC,0,.72,0,sc,false);                                    // 鏡頭
-    blob(-9.88,z,.9,.8);
-    BLK.push({x0:-10.3,x1:-9.35,z0:z-.36,z1:z+.36});
+    blob(z,.35,.8,.9);
+    BLK.push({x0:z-.36,x1:z+.36,z0:-.15,z1:.72});
   });
 });
 /* 櫃檯內部（員工側）：中空櫃體、兩層層板、托盤／紙袋／杯子／紙巾／醬料盒。z0=廚房側開口、z1=前板內側 */
@@ -3244,19 +3244,7 @@ safe('order',()=>{
   const tvl=new THREE.PointLight(LC('#ffe6c0'),.5,4.5,2);tvl.position.set(2.2,2.6,.9);scene.add(tvl);LGT.d.push(tvl);
   blob(CXc,.12,5.0,1.6);
   // 取餐櫃檯（廚房側）：不鏽鋼備餐台，從取餐口看得到
-  // KIOSK CASH 付款台
-  const RDL=new THREE.MeshBasicMaterial({color:'#ff3b2f'});
-  const kc=ctex(128,256,(g,W,H)=>{
-    g.fillStyle='#f4f3ef';g.fillRect(0,0,W,H);g.fillStyle='#1b1b1d';g.font='900 46px Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';
-    g.save();g.translate(W*.3,H/2);g.rotate(Math.PI/2);g.fillText('KIOSK',0,0);g.restore();
-    g.save();g.translate(W*.72,H/2);g.rotate(Math.PI/2);g.fillText('CASH',0,0);g.restore();
-  });
-  const cs=new THREE.Group();cs.position.set(-5.3,0,.15);scene.add(cs);
-  box(.48,1.0,.48,WHITEP,-.58,.5,0,cs);panel(.42,.9,-.58,.5,.2445,0,kc,cs);
-  rbox(.9,.95,.5,.09,OAKL,.15,0,0,cs);rbox(.98,.05,.56,.05,WHITEQ,.15,.95,0,cs);
-  [0,.45].forEach(dx=>{box(.16,.05,.2,BLKC,dx,1.03,0,cs);sph(.016,RDL,dx+.05,1.065,.07,cs);box(.12,.012,.1,'#222',dx,1.058,-.04,cs,false)});
-  blob(-5.2,.15,2.4,1.2);
-  BLK.push({x0:.1,x1:4.3,z0:-.45,z1:.55},{x0:-10.3,x1:-1.5,z0:-.45,z1:-.15},{x0:-6.1,x1:-4.5,z0:-.15,z1:.55},{x0:-.3,x1:7.3,z0:-.45,z1:-.15});
+  BLK.push({x0:.1,x1:4.3,z0:-.45,z1:.55},{x0:-10.3,x1:-1.5,z0:-.45,z1:-.15},{x0:-.3,x1:7.3,z0:-.45,z1:-.15});
 });
 safe('trash',()=>{
   box(1.1,1.0,.95,'#6a6e73',-9.7,.5,5.0);box(1.15,.05,1.0,STEEL,-9.7,1.02,5.0);
