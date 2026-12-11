@@ -3030,9 +3030,6 @@ safe('kitchen-misc',()=>{
   const hw=ctex(128,128,(g,W,H)=>{g.fillStyle='#1d6fb8';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.font='900 26px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText('勤洗手',W/2,40);g.fillText('保衛生',W/2,80)});
   const rt=lightbox(1.6,.8,7.26,2.5,-3.7,-Math.PI/2,menuBoard('今日營業',[['得來速','開放','burger'],['前櫃檯','休息','cup']]));
   DSG.rt=rt.children[1];DSG.rtOff=DSG.rt.material.map;DSG.rtOn=menuBoard('今日營業',[['得來速','開放','burger'],['前櫃檯','開放','cup']]);
-  // 菜單看板
-  lightbox(2.88,.72,-8.0,2.8,-5.47,0,menuBoard('招牌',[['經典漢堡','$72','burger'],['黃金薯條','$40','fries'],['麥克雞塊','$50','nug']])).userData.keep=1;
-  lightbox(2.88,.72,-4.9,2.8,-5.47,0,menuBoard('飲料甜點',[['冰涼飲料','$30','cup'],['蛋捲冰淇淋','$25','cone'],['玉米濃湯','$35','soup']])).userData.keep=1;
 });
 
 /* ===== 餐區（參考實景照片：橘色皮革卡座、淺木桌、薄荷綠金屬椅、水磨石高桌） ===== */
