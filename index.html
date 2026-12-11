@@ -3145,33 +3145,51 @@ safe('kiosk',()=>{
     BLK.push({x0:-10.3,x1:-9.35,z0:z-.36,z1:z+.36});
   });
 });
+/* 櫃檯內部（員工側）：中空櫃體、兩層層板、托盤／紙袋／杯子／紙巾／醬料盒。z0=廚房側開口、z1=前板內側 */
+function counterInside(x0,x1,z0,z1){
+  const w=x1-x0,cx=(x0+x1)/2,d=z1-z0,cz=(z0+z1)/2,n=Math.max(1,Math.round(w/.72)),bw=w/n;
+  box(w,.86,.02,STEEL_D,cx,.45,z1-.01);                                   // 背板
+  [.07,.48].forEach(y=>{box(w,.03,d,STEEL,cx,y,cz);box(w,.035,.025,ALU,cx,y,z0+.012,scene,false)});
+  box(w,.05,.03,ALU,cx,.915,z0+.015,scene,false);                          // 檯面下緣
+  box(w,.06,.03,BLACK,cx,.03,z0+.05,scene,false);                          // 踢腳
+  for(let i=0;i<=n;i++)box(.025,.9,d,STEEL,Math.min(x1-.013,Math.max(x0+.013,x0+i*bw)),.46,cz);
+  const zc=cz-.04;
+  const items=[
+    (x,y)=>{for(let k=0;k<6;k++)box(.44,.022,.32,k%2?'#6e2f22':'#8a3a28',x,y+.012+k*.027,zc)},                       // 托盤
+    (x,y)=>{[-.15,.01,.17].forEach((dx,k)=>{box(.13,.28-k*.03,.24,'#c9a36b',x+dx,y+.14-k*.015,zc);box(.07,.07,.005,'#d62d20',x+dx,y+.14,zc-.123,scene,false)})},   // 紙袋
+    (x,y)=>{[-.17,-.06,.06,.17].forEach((dx,k)=>{cyl(.045,.035,.3,'#f4f2ec',x+dx,y+.15,zc,scene,12);cyl(.047,.045,.05,'#d62d20',x+dx,y+.18,zc,scene,12)})},        // 杯子
+    (x,y)=>{[-.13,.13].forEach(dx=>{box(.22,.12,.3,'#2b2d33',x+dx,y+.06,zc);box(.19,.07,.27,'#f7f5ee',x+dx,y+.14,zc)})},                                        // 紙巾
+    (x,y)=>{['#d62d20','#ffc72c','#f4f2ec'].forEach((c,k)=>{box(.14,.1,.28,'#3a3d40',x+(k-1)*.16,y+.05,zc);box(.12,.05,.25,c,x+(k-1)*.16,y+.115,zc)})}             // 醬料包
+  ];
+  for(let i=0;i<n;i++){const x=x0+(i+.5)*bw;items[i%5](x,.085);items[(i+2)%5](x,.495)}
+}
 safe('order',()=>{
   // 全寬隔間牆（廚房／餐區）：前櫃檯取餐口 x -10.0~-7.2，員工出入口：取餐櫃檯右側 x -1.5~-.3 一個門寬的缺口（無門框、無門，像隔間的開口）
   const PZ=-.3,FZ=PZ+.106,KZ=PZ-.106;
   const pw=(x0,x1,y0,y1)=>box(x1-x0,y1-y0,.2,WC,(x0+x1)/2,(y0+y1)/2,PZ);
-  pw(-10.3,-3.7,0,2.86);pw(-3.7,-1.5,0,.95);pw(-3.7,-1.5,2.3,2.86);
-  pw(-.3,4.7,0,.95);pw(-.3,4.7,2.3,2.86);pw(4.7,7.3,0,2.86);   // 前櫃檯後方整段開放：x -.3~4.7，看得到廚房
+  pw(-10.3,-3.7,0,2.86);pw(-3.7,-1.5,2.3,2.86);
+  pw(-.3,.05,0,.95);pw(4.35,4.7,0,.95);pw(-.3,4.7,2.3,2.86);pw(4.7,7.3,0,2.86);   // 前櫃檯後方整段開放：x -.3~4.7，看得到廚房
   // 餐區側
   vplane(6.6,2.4,DTILE(6.6,2.4),-7.0,1.2,FZ,0);vplane(6.6,.46,BLKC,-7.0,2.63,FZ,0);
-  vplane(2.2,.95,VENEER(2.2,.95),-2.6,.475,FZ,0);vplane(7.6,1.0,VENEER(7.6,1.0),3.5,.5,FZ,0);
+  vplane(.35,.95,VENEER(.35,.95),-.125,.475,FZ,0);vplane(2.95,1.0,VENEER(2.95,1.0),5.825,.5,FZ,0);
   // 前櫃檯後方：不做背牆，只留開口黑框與窗檯
   box(5.06,.06,.24,BLKC,2.2,2.3,PZ);box(.06,1.35,.24,BLKC,-.3,1.625,PZ);box(.06,1.35,.24,BLKC,4.7,1.625,PZ);
   box(5.0,.035,.26,WHITEQ,2.2,.965,PZ);
   // 廚房側：白磚
   vplane(3.1,2.0,tileMat(3.1,2.0),-8.75,1.0,KZ,Math.PI);
-  vplane(3.5,2.0,tileMat(3.5,2.0),-5.45,1.0,KZ,Math.PI);vplane(2.2,.95,tileMat(2.2,.95),-2.6,.475,KZ,Math.PI);
-  vplane(5.0,.95,tileMat(5.0,.95),2.2,.475,KZ,Math.PI);vplane(2.6,2.0,tileMat(2.6,2.0),6.0,1.0,KZ,Math.PI);
+  vplane(3.5,2.0,tileMat(3.5,2.0),-5.45,1.0,KZ,Math.PI);
+  vplane(.35,.95,tileMat(.35,.95),-.125,.475,KZ,Math.PI);vplane(.35,.95,tileMat(.35,.95),4.525,.475,KZ,Math.PI);vplane(2.6,2.0,tileMat(2.6,2.0),6.0,1.0,KZ,Math.PI);
   // 西牆：深褐小方磚（點餐機後方）＋黑色飾帶
   vplane(6.0,2.4,DTILE(6.0,2.4),-10.29,1.2,3.3,Math.PI/2);vplane(6.0,.46,BLKC,-10.29,2.63,3.3,Math.PI/2);
   // ===== 前櫃檯（美化版）：黑色櫃身＋橡木飾板＋白色石英檯面＋紅黃燈帶＋LED 腳燈 =====
   const CXc=2.2;
-  box(4.3,.95,.64,BLKC,CXc,.475,.12);
+  box(4.3,.95,.07,BLKC,CXc,.475,.405);counterInside(CXc-2.15,CXc+2.15,-.4,.37);   // 中空櫃身
   box(4.3,.5,.02,OAKL,CXc,.62,.445);                       // 櫃身前橡木飾板
   for(let k=0;k<22;k++)box(.012,.5,.022,'#b8996b',CXc-2.05+k*.19,.62,.448,scene,false);   // 木紋直條
   rbox(4.4,.05,.76,.05,WHITEQ,CXc,.95,.17);                // 石英檯面
   box(4.3,.06,.02,REDP,CXc,.9,.452,scene,false);box(4.3,.02,.02,YELP,CXc,.86,.452,scene,false);   // 紅黃飾條
   box(4.3,.025,.025,new THREE.MeshBasicMaterial({color:'#ffd9a0'}),CXc,.06,.44,scene,false);        // LED 腳燈
-  box(.06,.95,.66,BLKC,CXc-2.18,.475,.12);box(.06,.95,.66,BLKC,CXc+2.18,.475,.12);                  // 兩端立板
+  box(.06,.95,.84,BLKC,CXc-2.18,.475,.025);box(.06,.95,.84,BLKC,CXc+2.18,.475,.025);                  // 兩端立板
   // 兩台收銀電腦（POS）：螢幕朝廚房側，櫃檯前緣各一台刷卡機
   [1.5,2.9].forEach(px=>{
     box(.36,.03,.26,BLKC,px,.985,.02);box(.05,.14,.05,BLKC,px,1.06,.02);
@@ -3470,7 +3488,8 @@ safe('annex',()=>{
 safe('pickup',()=>{
   // ===== 取餐區：結帳櫃檯旁。隔間牆在這裡開一個取餐口，廚房的人可以從後面遞餐；檯面上不放東西 =====
   const cx=-2.6,cz=.12,w=2.2,d=.6,wz=-.16,PZ=-.3;
-  box(w,.95,d,BLKC,cx,.475,cz);
+  box(w,.95,.07,BLKC,cx,.475,cz+d/2-.035);counterInside(cx-w/2+.03,cx+w/2-.03,-.4,cz+d/2-.07);
+  [-1,1].forEach(a=>box(.05,.95,.82,BLKC,cx+a*(w/2-.025),.475,.01));
   rbox(w+.06,.05,d+.1,.04,WHITEQ,cx,.95,cz+.03);
   box(w,.05,.02,REDP,cx,.72,cz+d/2+.005,scene,false);box(w,.02,.02,YELP,cx,.67,cz+d/2+.005,scene,false);
   // 取餐口：黑色門框、白色石英窗檯
