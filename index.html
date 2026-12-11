@@ -3144,19 +3144,17 @@ safe('order',()=>{
   const PZ=-.3,FZ=PZ+.106,KZ=PZ-.106;
   const pw=(x0,x1,y0,y1)=>box(x1-x0,y1-y0,.2,WC,(x0+x1)/2,(y0+y1)/2,PZ);
   pw(-10.3,-3.7,0,2.86);pw(-3.7,-1.5,0,.95);pw(-3.7,-1.5,2.3,2.86);
-  pw(-.3,.9,0,2.86);pw(.9,3.5,0,.95);pw(.9,3.5,2.3,2.86);pw(3.5,7.3,0,2.86);   // 前櫃檯點餐口：x .9~3.5（草圖：前櫃檯在取餐口東側）
+  pw(-.3,4.7,0,.95);pw(-.3,4.7,2.3,2.86);pw(4.7,7.3,0,2.86);   // 前櫃檯後方整段開放：x -.3~4.7，看得到廚房
   // 餐區側
   vplane(6.6,2.4,DTILE(6.6,2.4),-7.0,1.2,FZ,0);vplane(6.6,.46,BLKC,-7.0,2.63,FZ,0);
   vplane(2.2,.95,VENEER(2.2,.95),-2.6,.475,FZ,0);vplane(7.6,1.0,VENEER(7.6,1.0),3.5,.5,FZ,0);
-  // 前櫃檯背牆：深色木飾面＋紅黃飾條（電視菜單吊在它前面）
-  vplane(5.0,1.2,VENEER(5.0,1.2),2.2,1.6,FZ+.002,0);
-  vplane(5.0,.07,REDP,2.2,2.28,FZ+.004,0);vplane(5.0,.025,YELP,2.2,2.33,FZ+.004,0);
-  box(2.66,.06,.24,BLKC,2.2,2.3,PZ);box(.06,1.35,.24,BLKC,.9,1.625,PZ);box(.06,1.35,.24,BLKC,3.5,1.625,PZ);   // 點餐口黑框
-  box(2.6,.035,.26,WHITEQ,2.2,.965,PZ);
+  // 前櫃檯後方：不做背牆，只留開口黑框與窗檯
+  box(5.06,.06,.24,BLKC,2.2,2.3,PZ);box(.06,1.35,.24,BLKC,-.3,1.625,PZ);box(.06,1.35,.24,BLKC,4.7,1.625,PZ);
+  box(5.0,.035,.26,WHITEQ,2.2,.965,PZ);
   // 廚房側：白磚
   vplane(3.1,2.0,tileMat(3.1,2.0),-8.75,1.0,KZ,Math.PI);
   vplane(3.5,2.0,tileMat(3.5,2.0),-5.45,1.0,KZ,Math.PI);vplane(2.2,.95,tileMat(2.2,.95),-2.6,.475,KZ,Math.PI);
-  vplane(1.2,2.0,tileMat(1.2,2.0),.3,1.0,KZ,Math.PI);vplane(2.6,.95,tileMat(2.6,.95),2.2,.475,KZ,Math.PI);vplane(3.8,2.0,tileMat(3.8,2.0),5.4,1.0,KZ,Math.PI);
+  vplane(5.0,.95,tileMat(5.0,.95),2.2,.475,KZ,Math.PI);vplane(2.6,2.0,tileMat(2.6,2.0),6.0,1.0,KZ,Math.PI);
   // 西牆：深褐小方磚（點餐機後方）＋黑色飾帶
   vplane(6.0,2.4,DTILE(6.0,2.4),-10.29,1.2,3.3,Math.PI/2);vplane(6.0,.46,BLKC,-10.29,2.63,3.3,Math.PI/2);
   // ===== 前櫃檯（美化版）：黑色櫃身＋橡木飾板＋白色石英檯面＋紅黃燈帶＋LED 腳燈 =====
@@ -3472,11 +3470,9 @@ safe('pickup',()=>{
   // 取餐口：黑色門框、白色石英窗檯
   box(.06,1.35,.24,BLKC,cx-w/2,1.625,PZ);box(.06,1.35,.24,BLKC,cx+w/2,1.625,PZ);box(w+.06,.06,.24,BLKC,cx,2.3,PZ);
   box(w,.03,.24,WHITEQ,cx,.965,PZ);
-  // 牆上招牌（取餐口上方）與號碼顯示（取餐口右側）
+  // 牆上招牌（取餐口上方）
   const sg=ctex(512,128,(g,W,H)=>{g.fillStyle=RED;g.fillRect(0,0,W,H);g.strokeStyle=YEL;g.lineWidth=8;g.strokeRect(8,8,W-16,H-16);g.fillStyle=YEL;g.font='900 76px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText('取餐區',W/2-50,H/2+2);g.fillStyle='#fff';g.font='800 30px '+FONT;g.textAlign='left';g.fillText('PICK UP',W/2+62,H/2-2)});
   lightbox(1.9,.44,cx,2.58,wz,0,sg);
-  const nm=ctex(256,128,(g,W,H)=>{g.fillStyle='#101012';g.fillRect(0,0,W,H);g.fillStyle=RED;g.fillRect(0,0,W,40);g.fillStyle='#fff';g.font='900 26px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText('取餐號碼',W/2,21);g.fillStyle='#ff4a3a';g.font='900 66px monospace';g.fillText('A017',W/2,86)});
-  lightbox(.8,.4,.5,1.7,wz,0,nm);   // 取餐號碼：移到開口右側的牆上
   // 地上等候墊
   const mt=ctex(256,112,(g,W,H)=>{g.fillStyle='#2b2b2e';g.fillRect(0,0,W,H);g.strokeStyle='#b32419';g.lineWidth=7;g.strokeRect(5,5,W-10,H-10);g.fillStyle='#fff';g.font='900 36px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText('請在此取餐',W/2,H/2+2)});
   plane2(1.8,.8,new SM({map:mt,roughness:.95}),cx,1.05,.018);
