@@ -3284,7 +3284,8 @@ safe('outdoor',()=>{
   for(let i=0;i<9;i++){const h=rnd(5,12);box(rnd(7,11),h,rnd(6,9),bcol[(i+1)%4],-44+i*11,h/2,46+rnd(0,6));}
   [-17.5,3,22].forEach(x=>{cyl(.07,.09,5.5,'#555',x,2.75,-6.9);box(1.0,.12,.3,'#444',x+.35,5.5,-6.9)});
   [-12,-3,6].forEach(x=>{cyl(.07,.09,6,'#555',x,3,13);box(1.2,.12,.3,'#444',x+.4,6,13)});
-  for(let i=-3;i<=2;i++){const bx=-9.2+i*2.6;if(bx>-15.9&&bx<-10.2)continue;sph(.45,'#4f8a3c',bx,.4,-6.4,scene,.8)}   // 新休息室／廁所範圍內不放灌木   // i=3 會剛好落在窗口亭位置
+  for(let i=-3;i<=2;i++){const bx=-9.2+i*2.6;if(bx>-15.9&&bx<-10.2)continue;if(bx>-7.7&&bx<-3.8)continue;   // 煎肉機擴建區範圍內不放灌木
+    sph(.45,'#4f8a3c',bx,.4,-6.4,scene,.8)}   // 新休息室／廁所範圍內不放灌木   // i=3 會剛好落在窗口亭位置
   for(let i=-4;i<=4;i++)sph(.55,'#4f8a3c',-9.2+i*2.2,.35,8.9,scene,.7);
 });
 /* 停車場上的車 */
@@ -3610,7 +3611,9 @@ function kzRun(from){
     const px=o.position.x,py=o.position.y,pz=o.position.z;
     if(py>3.0||kzExt(o)>4.1)return;
     const z=KZN.find(k=>px>=k.x0&&px<k.x1&&pz>=k.z0&&pz<k.z1);if(!z)return;
-    if(z.n==='frz'&&kzExt(o)>2.5){kzKill(o);return}   // 舊東牆磁磚／護欄：搬過來會變成沒有碰撞的幽靈牆
+    if(z.n==='frz'&&kzExt(o)>2.5){kzKill(o);return}
+    {const gp=o.geometry&&o.geometry.parameters;   // 舊北牆磁磚／護欄被搬進來會變成沒有背面的幽靈牆：一律移除
+     if(gp&&((gp.depth===undefined&&gp.height>=1.9&&gp.width>=1.5&&Math.abs(o.rotation.x)<.1)||(gp.height===.025&&gp.depth===.04&&gp.width>=1.5))){kzKill(o);return}}   // 舊東牆磁磚／護欄：搬過來會變成沒有碰撞的幽靈牆
     if(py>1.5&&Math.abs(pz+5.47)<.07&&kzExt(o)<1){kzKill(o);return}   // 原本掛在北牆的站名牌：拿掉，下面重新掛
     let G=KZG[z.n];
     if(!G){G=KZG[z.n]=new THREE.Group();G.userData.kzg=1;G.position.set(z.a,0,z.b);G.rotation.y=z.mode==='R'?Math.PI:z.mode==='P'?Math.PI/2:z.mode==='N'?-Math.PI/2:0;scene.add(G)}
