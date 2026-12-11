@@ -2315,7 +2315,7 @@ function makeCar(k,v){
 const LW=17.6,CX=-1.5;
 /* ===== 碰撞 ===== */
 const OZ=-5.85;   // 辦公室相對原設計座標的 z 位移（門開在廚房西牆 z=-1.7）
-const BLK=[{x0:-8.75,x1:-6.85,z0:-5.5,z1:-4.35},{x0:-5.7,x1:-4.35,z0:-6.5,z1:-1.55},{x0:-4.35,x1:-3.25,z0:-3.3,z1:-1.5},{x0:-8.7,x1:-6.8,z0:-3.45,z1:-1.5},{x0:-.05,x1:5.58,z0:-2.75,z1:-1.35},{x0:5.585,x1:7.3,z0:-1.89,z1:-1.35},{x0:1.2,x1:3.2,z0:-5.5,z1:-4.1},{x0:3.55,x1:4.05,z0:-5.15,z1:-4.65},{x0:-10.3,x1:-9.1,z0:4.5,z1:5.5},{x0:-12.4,x1:-11.4,z0:-4.45,z1:-4.05},{x0:-14.72,x1:-14.28,z0:-6.55,z1:-5.9},{x0:-14.0,x1:-13.9,z0:-6.55,z1:-5.8},{x0:-14.5,x1:-13.3,z0:-4.5,z1:-4.05}];
+const BLK=[{x0:-8.75,x1:-6.85,z0:-5.5,z1:-4.35},{x0:-5.7,x1:-4.35,z0:-6.5,z1:-1.55},{x0:-3.05,x1:-1.95,z0:-3.3,z1:-1.5},{x0:-8.7,x1:-6.8,z0:-3.45,z1:-1.5},{x0:-.05,x1:5.58,z0:-2.75,z1:-1.35},{x0:5.585,x1:7.3,z0:-1.89,z1:-1.35},{x0:1.2,x1:3.2,z0:-5.5,z1:-4.1},{x0:3.55,x1:4.05,z0:-5.15,z1:-4.65},{x0:-10.3,x1:-9.1,z0:4.5,z1:5.5},{x0:-12.4,x1:-11.4,z0:-4.45,z1:-4.05},{x0:-14.72,x1:-14.28,z0:-6.55,z1:-5.9},{x0:-14.0,x1:-13.9,z0:-6.55,z1:-5.8},{x0:-14.5,x1:-13.3,z0:-4.5,z1:-4.05}];
 function hit(x,z){
   const inA=x>=-9.95&&x<=7.05&&z>=-5.15&&z<=6.3||x>=-6.65&&x<=-4.85&&z>=-6.17&&z<=-5.0,inB=x>=-11.1&&x<=-9.9&&z>=-2.07&&z<=-1.33,inC=x>=-14.8&&x<=-11.0&&z>=-3.35&&z<=0.35,inD=x>=-1.7&&x<=-.7&&z>=-6.45&&z<=-3.8;
   const inK=(x>=-10.95&&x<=-9.95&&z>=-5.15&&z<=-4.45)||(x>=-9.95&&x<=-9.45&&z>=-5.15&&z<=-3.85);   // 新門口與走道
@@ -3585,7 +3585,7 @@ kzDef('bunS',1.3,2.1,-5.5,-3.6,'N',-9.8,-6.40);
 kzDef('lett',2.1,2.85,-5.5,-3.6,'N',-9.8,-6.64);
 kzDef('sauce',2.85,3.65,-5.5,-3.6,'N',-9.8,-6.90);
 kzDef('asm',1.6,3.3,-2.9,-1.5,'N',-7.23,-4.85);              // 組裝區：接在食材架下方
-kzDef('shelf',-3.75,-.25,-2.9,-1.4,'P',-1.6,-4.4);           // 完成區：貼在組裝區東側，面向東側走道／取餐口
+kzDef('shelf',-3.75,-.25,-2.9,-1.4,'P',-.3,-4.4);           // 完成區：貼在組裝區東側，面向東側走道／取餐口
 kzDef('nori',-.4,.5,-5.0,-4.0,'T',-7.6,2.55);
 kzDef('bagBox',3.65,5.1,-5.5,-3.6,'T',-12.29,-.2);
 kzDef('frz',5.1,7.3,-5.5,-3.6,'T',-3.95,0);
@@ -3610,6 +3610,7 @@ function kzRun(from){
     const px=o.position.x,py=o.position.y,pz=o.position.z;
     if(py>3.0||kzExt(o)>4.1)return;
     const z=KZN.find(k=>px>=k.x0&&px<k.x1&&pz>=k.z0&&pz<k.z1);if(!z)return;
+    if(z.n==='frz'&&kzExt(o)>2.5){kzKill(o);return}   // 舊東牆磁磚／護欄：搬過來會變成沒有碰撞的幽靈牆
     if(py>1.5&&Math.abs(pz+5.47)<.07&&kzExt(o)<1){kzKill(o);return}   // 原本掛在北牆的站名牌：拿掉，下面重新掛
     let G=KZG[z.n];
     if(!G){G=KZG[z.n]=new THREE.Group();G.userData.kzg=1;G.position.set(z.a,0,z.b);G.rotation.y=z.mode==='R'?Math.PI:z.mode==='P'?Math.PI/2:z.mode==='N'?-Math.PI/2:0;scene.add(G)}
@@ -3638,7 +3639,8 @@ safe('kitchenNew',()=>{
   cab(-7.75,-1.95,1.9,.9,'SEW');        // 濾油網／海苔粉
   cab(2.765,-2.05,5.63,1.4,'NSW');      // 南側飲料列檯面
   // 北側擴建區（煎肉機）：地板、天花板、屋頂、日光燈
-  plane2(2.4,1.0,new SM({map:rep(TX.mat,2.4/.24,1.1/.24),roughness:.9}),-5.75,-5.97,.012);
+  box(2.4,.06,1.0,'#3a3d40',-5.75,.0,-5.97,scene,false);   // 實心地台：擋住底下的人行道／柏油
+  plane2(2.4,1.0,new SM({map:rep(TX.mat,2.4/.24,1.1/.24),roughness:.9,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),-5.75,-5.97,.032);
   {const cm2=new SM({color:'#f2f2f0',roughness:.9});const c=new THREE.Mesh(new THREE.PlaneGeometry(2.4,1.1),cm2);c.rotation.x=Math.PI/2;c.position.set(-5.75,WALLH-.02,-5.97);scene.add(c);}
   box(2.9,.3,1.5,'#6b6f73',-5.75,WALLH+.2,-6.0);
   box(1.26,.035,.66,ALU,-5.75,WALLH-.045,-5.95);box(1.1,.02,.5,LEDK,-5.75,WALLH-.065,-5.95,scene,false);
@@ -5015,7 +5017,7 @@ kzRun(KZ2);
  ['nori','nori',undefined,-.95],['bagN','bagBox',undefined,-3.9],['boxF','bagBox',undefined,-3.9],['frz','frz'],
  ['asm0','asm',-6.25],['asm1','asm',-6.25],['asm2','asm',-6.25],['asm3','asm',-6.25],['fryer','fryer',undefined,-3.9],['drain','drain',undefined,-.95],
  ['cupS','cup',undefined,-.95],['drink','drink',undefined,-.95],['icem','icem',undefined,-.95],['ice','ice',undefined,-.95],['coneS','cone',undefined,-.95],['soup','soup',undefined,-.95],['bowlS','bowl',undefined,-.95],
- ['coffee','coffee',6.7,-.95],['mugS','coffee',6.7,-.95],['trash','bin',undefined,-4.1],['shelf','shelf',-2.9,-2.4]].forEach(a=>kzSt(a[0],a[1],a[2],a[3]));
+ ['coffee','coffee',6.7,-.95],['mugS','coffee',6.7,-.95],['trash','bin',undefined,-4.1],['shelf','shelf',-1.6,-2.4]].forEach(a=>kzSt(a[0],a[1],a[2],a[3]));
 Object.assign(STN.dpos,{x:2.2,z:-.5,sx:2.2,sz:-.92});
 STN.pickup.sz=-.92;
 requestAnimationFrame(frame);
