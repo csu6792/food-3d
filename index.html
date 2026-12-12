@@ -159,6 +159,15 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b0f0a;color:#fff;fon
 #frzUI .fb button.out{background:#d5d8dd;color:#8a2020}
 #mute{position:absolute;right:max(8px,env(safe-area-inset-right));pointer-events:auto;font:inherit;font-weight:700;font-size:11px;color:#e6ebf3;border-radius:99px;padding:5px 12px;cursor:pointer}
 #mute{bottom:max(8px,env(safe-area-inset-bottom))}
+#emoB{position:absolute;right:max(8px,env(safe-area-inset-right));bottom:max(42px,calc(env(safe-area-inset-bottom) + 34px));pointer-events:auto;font:inherit;font-weight:700;font-size:11px;color:#e6ebf3;border-radius:99px;padding:5px 12px;cursor:pointer;background:var(--gl);border:1px solid var(--ln)}
+.touch #emoB{bottom:auto;top:202px}
+#emoM{display:none;position:absolute;right:max(8px,env(safe-area-inset-right));bottom:max(76px,calc(env(safe-area-inset-bottom) + 68px));pointer-events:auto;flex-direction:column;gap:6px;padding:8px;border-radius:14px;background:var(--gl);border:1px solid var(--ln);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);z-index:5}
+.touch #emoM{bottom:auto;top:238px}
+#emoM.on{display:flex}
+#emoM button{font:inherit;font-weight:800;font-size:14px;color:#fff;background:#ffffff1c;border:1px solid #ffffff22;border-radius:10px;padding:8px 16px;cursor:pointer;text-align:left;touch-action:manipulation}
+#emoM button:active{background:#ffc72c;color:#2a1a12}
+#emoM kbd{margin-right:8px;opacity:.6;font-size:11px}
+.touch #emoM kbd{display:none}
 
 .touch #mute{bottom:auto;top:130px}
 #tip{position:absolute;right:10px;bottom:78px;font-size:11px;color:#c9d2df;text-align:right;line-height:1.9;border-radius:10px;padding:5px 10px}
@@ -300,12 +309,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b0f0a;color:#fff;fon
 #lkCv{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 .lkView small{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:11px;opacity:.6;pointer-events:none}
 .lkCtl{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
-.lkTabs{display:flex;gap:6px}
-.lkTabs button{flex:1;font:inherit;font-weight:900;padding:7px 0;border-radius:10px;border:2px solid #0008;background:#ffffff14;color:#fff;cursor:pointer}
+.lkTabs{display:flex;flex-wrap:wrap;gap:6px}
+.lkTabs button{flex:1 0 28%;font:inherit;font-weight:900;padding:7px 0;border-radius:10px;border:2px solid #0008;background:#ffffff14;color:#fff;cursor:pointer}
 .lkTabs button.on{background:#ffc72c;color:#2a1a12}
 .lkSw{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .lkSw button{aspect-ratio:1;border-radius:12px;border:3px solid #0009;cursor:pointer;padding:0}
 .lkSw button.on{outline:3px solid #fff;outline-offset:1px}
+.lkSw.txt{grid-template-columns:repeat(3,1fr);gap:6px}.lkSw.txt button{aspect-ratio:auto;padding:7px 0;font:inherit;font-weight:800;font-size:13px;color:#fff;background:#ffffff1a;border:2px solid #0008;border-radius:10px}.lkSw.txt button.on{background:#ffc72c;color:#2a1a12;outline:none}.lkSw .gl{grid-column:1/-1;font-size:12px;font-weight:800;color:#ffe08a}
 .lkNm{font-size:13px;font-weight:800;min-height:20px;color:#ffe08a}
 .lkAct{display:flex;gap:6px}
 .lkAct button{flex:1;font:inherit;font-size:12px;font-weight:800;padding:6px 0;border-radius:8px;border:0;background:#ffffff1f;color:#fff;cursor:pointer}
@@ -465,7 +475,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b0f0a;color:#fff;fon
   <div class="lkBody">
     <div class="lkView"><canvas id="lkCv"></canvas><small>拖曳可旋轉</small></div>
     <div class="lkCtl">
-      <div class="lkTabs" id="lkTabs"><button type="button" data-t="0" class="on">上衣</button><button type="button" data-t="1">帽子</button><button type="button" data-t="2">褲子</button></div>
+      <div class="lkTabs" id="lkTabs"><button type="button" data-t="0" class="on">上衣</button><button type="button" data-t="1">帽子</button><button type="button" data-t="2">褲子</button><button type="button" data-t="3">髮型</button><button type="button" data-t="4">髮色</button></div>
       <div class="lkSw" id="lkSw"></div>
       <div class="lkNm" id="lkNm"></div>
       <div class="lkAct"><button type="button" id="lkRst">還原預設</button><button type="button" id="lkRnd">隨機搭配</button></div>
@@ -490,7 +500,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b0f0a;color:#fff;fon
   <div id="toast"></div>
   <div id="cross"></div><div id="joy"><i></i></div>
   <button class="ab" id="bE"><b>E</b><small>操作</small></button><button class="ab" id="bF"><b>F</b><small>放回</small></button>
-  <div id="tip" class="glass"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移動　<kbd>Shift</kbd> 跑<br><kbd>E</kbd> 操作／拿取　<kbd>F</kbd> 放回<br>點一下畫面鎖定滑鼠看四周</div><button id="mute">音效 開</button><div id="frzUI" class="glass"><div class="fh"><b>冷凍冰箱</b><button id="frzX" type="button" aria-label="關門">✕</button></div><div class="fb"><button type="button" data-f="n">雞塊<small></small></button><button type="button" data-f="f">薯條<small></small></button><button type="button" data-f="p">肉排<small></small></button></div></div><button id="tapw">點地走路 關</button>
+  <div id="tip" class="glass"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移動　<kbd>Shift</kbd> 跑<br><kbd>E</kbd> 操作／拿取　<kbd>F</kbd> 放回<br>點一下畫面鎖定滑鼠看四周</div><button id="emoB" type="button">動作</button><div id="emoM"></div><button id="mute">音效 開</button><div id="frzUI" class="glass"><div class="fh"><b>冷凍冰箱</b><button id="frzX" type="button" aria-label="關門">✕</button></div><div class="fb"><button type="button" data-f="n">雞塊<small></small></button><button type="button" data-f="f">薯條<small></small></button><button type="button" data-f="p">肉排<small></small></button></div></div><button id="tapw">點地走路 關</button>
 </div>
 
 <div id="end" class="scr"><div class="wrap">
@@ -587,8 +597,12 @@ const PCOL=['#ffc72c','#3fa7ff','#5ee07a','#ff7ab6'];
 /* 換裝：上衣／帽子共用 SHIRT_PAL，褲子用 PANT_PAL；outfit = [上衣, 帽子, 褲子] 的色票編號 */
 const SHIRT_PAL=[['#c8281c','經典紅'],['#ffc72c','檸檬黃'],['#3fa7ff','天空藍'],['#2e9e4a','葉子綠'],['#ff7ab6','櫻花粉'],['#8e5bd6','葡萄紫'],['#ff8a2b','南瓜橘'],['#f4f1e6','奶油白']];
 const PANT_PAL=[['#26262c','墨黑'],['#243b6b','深藍'],['#5a3a22','咖啡'],['#b59a6a','卡其'],['#7d838c','灰色'],['#2f5d3a','墨綠'],['#6b2a2a','酒紅'],['#e8e2d0','米白']];
-const validO=a=>Array.isArray(a)&&a.length===3&&a.every((v,i)=>Number.isInteger(v)&&v>=0&&v<(i===2?PANT_PAL:SHIRT_PAL).length)?a.slice():[0,0,0];
-let MYO=[0,0,0];try{MYO=validO(JSON.parse(localStorage.getItem('dtr_outfit')))}catch(e){}
+/* 髮型：0＝預設（沿用舊的依玩家顏色決定髮色與馬尾）；其餘 m＝男生、f＝女生。outfit 第 4～6 項：髮型、髮色、不戴帽(0/1) */
+const HAIR_ST=[['預設',''],['短髮','m'],['平頭','m'],['旁分','m'],['捲髮','m'],['光頭','m'],['馬尾','f'],['長直髮','f'],['雙馬尾','f'],['包包頭','f'],['鮑伯頭','f']];
+const HAIR_PAL=[['#1e1612','黑'],['#3b2616','深棕'],['#6a4524','栗棕'],['#d9b36a','亞麻金'],['#7a2f1f','酒紅'],['#b8b8bc','銀灰'],['#ff7ab6','粉紅'],['#3fa7ff','天藍']];
+const OLEN=[SHIRT_PAL.length,SHIRT_PAL.length,PANT_PAL.length,HAIR_ST.length,HAIR_PAL.length,2];
+const validO=a=>{const r=[0,0,0,0,0,0];if(Array.isArray(a))for(let i=0;i<6;i++){const v=a[i];if(Number.isInteger(v)&&v>=0&&v<OLEN[i])r[i]=v}return r};   // 舊版只有 3 項也能讀
+let MYO=[0,0,0,0,0,0];try{MYO=validO(JSON.parse(localStorage.getItem('dtr_outfit')))}catch(e){}
 const SLOT=[-1,5.5,12];
 const touch=matchMedia('(pointer:coarse)').matches||('ontouchstart' in window);
 if(touch)document.body.classList.add('touch');
@@ -1046,6 +1060,7 @@ function onMsg(raw){
     case'role':if(isHost)hRole(o);break;
     case'outfit':if(isHost)hOutfit(o);break;
     case'hb':lastHB[o.f]=now();break;
+    case'emo':{const a=avatars[o.f];if(a&&Number.isInteger(o.e)&&o.e>=0&&o.e<EMOS.length)a.emo={e:o.e,t:performance.now()}}break;
     case'pos':lastHB[o.f]=now();remote[o.f]=Object.assign(remote[o.f]||{},{tx:o.x,tz:o.z,ta:o.a});break;
     case'act':if(isHost&&G&&G.ph==='play'){lastHB[o.f]=now();hostAct(o.f,o.k,o.s)}break;
     case'cmd':if(isHost)hCmd(o);break;
@@ -1076,7 +1091,7 @@ function hJoin(o){
     }
     lob.p.push(p);
   }else p.n=(o.n||p.n).slice(0,8);
-  lastHB[o.f]=now();bcastLob();
+  lastHB[o.f]=now();if(o.o&&p.o&&validO(o.o).join()!==validO(p.o).join())p.o=validO(o.o);bcastLob();
 }
 function hOutfit(o){const p=lob.p.find(x=>x.i===o.f);if(p){p.o=validO(o.o);bcastLob()}}
 function hRole(o){const p=lob.p.find(x=>x.i===o.f);if(p&&ROLES[o.r]){p.r=o.r;bcastLob()}}
@@ -1145,6 +1160,9 @@ function cLob(o){
   // 被房主判定斷線踢出後又恢復連線 → 自動重新加入
   if(!lob.p.some(p=>p.i===me.id)){if(mode==='lobby'||mode==='joining'||mode==='play'){send({t:'join',n:me.name,o:MYO})}}
   if(o.ph==='lobby'&&(mode==='end'||mode==='play')){mode='lobby';showScr('lobby')}
+  // 自我修復：房主記錄的我的服裝和我現在穿的不一樣（訊息掉了）就再送一次
+  const mine=lob.p.find(p=>p.i===me.id);
+  if(mine&&!isHost&&validO(mine.o).join()!==MYO.join()&&now()-(cLob.rs||0)>1500){cLob.rs=now();send({t:'outfit',o:MYO})}
   if(mode==='lobby')renderLobby();
 }
 function renderLobby(){
@@ -1703,6 +1721,34 @@ $('mute').onclick=()=>{muted=!muted;$('mute').textContent='音效 '+(muted?'關'
 /* ===== 本機玩家與輸入 ===== */
 const pl={x:-.9,z:-3.0,a:0,walk:0};
 const keys={};let joy={x:0,y:0},near=null;
+/* ===== 動作：揮手／比讚／跳舞／歡呼／敬禮。自己做動作時鏡頭會拉到身體前面看；移動就取消；用 emo 訊息同步給其他玩家 ===== */
+const EMOS=[['揮手',3],['比讚',2.4],['跳舞',6],['歡呼',2.6],['敬禮',2.4]];
+let EMO=null;
+function doEmote(i){
+  if(mode!=='play'||SIT||pcOpen||posOpen||lkOpen||!(i>=0&&i<EMOS.length))return;
+  EMO={e:i,t:performance.now()};PATH=null;PACT=false;emoMenu(false);send({t:'emo',e:i});
+}
+function emoMenu(on){
+  const m=$('emoM');if(on===undefined)on=!m.classList.contains('on');
+  if(on&&(mode!=='play'||lkOpen||pcOpen||posOpen))return;
+  m.classList.toggle('on',on);
+}
+(function(){
+  $('emoM').innerHTML=EMOS.map((e,i)=>`<button type="button" data-e="${i}"><kbd>${i+1}</kbd>${e[0]}</button>`).join('');
+  $('emoB').onclick=()=>emoMenu();
+  $('emoM').addEventListener('click',e=>{const b=e.target.closest('button[data-e]');if(b)doEmote(+b.dataset.e)});
+  document.addEventListener('pointerdown',e=>{if(!e.target.closest('#emoM,#emoB'))emoMenu(false)});
+})();
+function emoPose(u,g,e,t,w,mv){   // 套用動作姿勢；w＝淡入淡出權重 0~1
+  const mix=(o,ax,v)=>{o.rotation[ax]=o.rotation[ax]*(1-w)+v*w},sn=Math.sin;
+  switch(e){
+    case 0:mix(u.armR,'z',2.5);mix(u.armR,'x',0);mix(u.elR,'x',-.1);mix(u.elR,'z',-.35+sn(t*13)*.55);break;
+    case 1:mix(u.armR,'x',-1.15);mix(u.elR,'x',-1.55);g.position.y+=Math.abs(sn(t*5))*.03*w;break;
+    case 2:{const q=sn(t*8);g.position.y+=Math.abs(q)*.08*w;mix(u.legL,'x',q*.55);mix(u.legR,'x',-q*.55);mix(u.armL,'z',-(1.7+q*.5));mix(u.armR,'z',1.7-q*.5);mix(u.armL,'x',0);mix(u.armR,'x',0);mix(u.elL,'x',-.3);mix(u.elR,'x',-.3);g.rotation.y+=sn(t*4)*.35*w;break}
+    case 3:g.position.y+=Math.abs(sn(t*7))*.2*w;mix(u.armL,'z',-2.8);mix(u.armR,'z',2.8);mix(u.armL,'x',-.25);mix(u.armR,'x',-.25);mix(u.elL,'x',-.1);mix(u.elR,'x',-.1);break;
+    case 4:mix(u.armR,'z',1.0);mix(u.armR,'x',-1.0);mix(u.elR,'x',-2.1);break;
+  }
+}
 function doAct(k){
   if(mode!=='play'||!near||!S||S.ph!=='play')return;
   if(/^lk\d$/.test(near)){if(k==='E')openLocker();return}
@@ -1724,6 +1770,7 @@ addEventListener('keydown',e=>{
   if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();
   if(keys[k])return;keys[k]=1;
   if(k==='e')holdStart('E');else if(k==='f')holdStart('F');
+  else if(k==='g')emoMenu();else if($('emoM').classList.contains('on')&&/^[1-5]$/.test(k))doEmote(+k-1);
 });
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();keys[k]=0;if(k==='e'||k===' '||k==='f')holdStop()});
 addEventListener('blur',()=>{Object.keys(keys).forEach(k=>keys[k]=0);holdStop()});
@@ -1747,6 +1794,7 @@ setInterval(()=>{
 function hbTick(){
   const n=now();if(n-(hbTick.l||0)<1500)return;hbTick.l=n;
   if(mq&&mq.ok){
+    if(isHost&&!probing&&lob.p.length>1&&n-(hbTick.l2||0)>4000){hbTick.l2=n;send({t:'lob',h:me.id,p:lob.p,ph:lob.ph})}   // 房主定時重送名單（含服裝），掉包也會自己補上
     if(!isHost&&mode!=='menu')send({t:'hb'});
     if(n-(hbTick.p||0)>12000){hbTick.p=n;mq.raw([0xC0,0])}   // 另外主動 ping，維持 MQTT 連線
   }
@@ -1915,8 +1963,24 @@ function makeHead(skin,hair,opt){
     const br=new THREE.Mesh(new THREE.BoxGeometry(.042,.007,.008),mat(hair,{roughness:.9}));br.position.set(s*.038,.056,.092);br.rotation.z=-s*.12;g.add(br);
   });
   const sm=new THREE.Mesh(new THREE.TorusGeometry(.018,.0028,6,14,Math.PI),mat('#a4554c',{roughness:.5}));sm.rotation.z=Math.PI;sm.position.set(0,-.048,.092);g.add(sm);   // 微笑
-  S(hair,0,.022,-.022,.099,.108,.104,.9);        // 頭髮（臉的部分被頭顱蓋住，只露出頭頂與後側）
-  if(opt.fem){S(hair,0,-.01,-.122,.036,.075,.036,.9);S('#d62d20',0,.035,-.1,.02,.014,.02,.6)}   // 馬尾與髮圈
+  const st=opt.style|0,H=(x,y,z,sx,sy,sz)=>S(hair,x,y,z,sx,sy,sz,.9),TIE=(x,y,z,r)=>S('#d62d20',x,y,z,r,r*.8,r,.6);
+  if(!st){
+    H(0,.022,-.022,.099,.108,.104);        // 頭髮（臉的部分被頭顱蓋住，只露出頭頂與後側）
+    if(opt.fem){H(0,-.01,-.122,.036,.075,.036);TIE(0,.035,-.1,.02)}   // 馬尾與髮圈
+  }else switch(st){
+    case 1:H(0,.022,-.022,.099,.108,.104);break;                                        // 短髮
+    case 2:H(0,.015,-.015,.094,.1,.1);break;                                            // 平頭
+    case 3:H(0,.022,-.022,.099,.108,.104);H(-.035,.092,.058,.07,.028,.05).rotation.z=.25;break;   // 旁分瀏海
+    case 4:H(0,.03,-.015,.108,.115,.11);                                                // 捲髮：一圈小髮球
+      for(let i=0;i<11;i++){const a=i/10*Math.PI;H(Math.cos(a)*.108,.045+(i%3)*.035,-Math.sin(a)*.1-.02,.045,.045,.045)}
+      for(let i=0;i<4;i++)H((i-1.5)*.05,.125,-.03,.045,.04,.045);break;
+    case 5:break;                                                                       // 光頭
+    case 6:H(0,.022,-.022,.099,.108,.104);H(0,.04,-.13,.034,.04,.034);H(0,-.05,-.15,.03,.1,.03);TIE(0,.035,-.11,.02);break;   // 馬尾
+    case 7:H(0,.022,-.022,.099,.108,.104);H(0,-.09,-.07,.104,.2,.055);[-1,1].forEach(q=>H(q*.088,-.05,-.005,.02,.13,.06));break;   // 長直髮
+    case 8:H(0,.022,-.022,.099,.108,.104);[-1,1].forEach(q=>{H(q*.105,.012,-.05,.03,.035,.035);H(q*.125,-.1,-.06,.03,.12,.03);TIE(q*.108,.012,-.05,.018)});break;   // 雙馬尾
+    case 9:H(0,.022,-.022,.099,.108,.104);H(0,.075,-.12,.05,.05,.05);TIE(0,.045,-.108,.03);break;   // 包包頭
+    case 10:H(0,.022,-.022,.099,.108,.104);H(0,-.035,-.045,.108,.095,.09);H(0,.078,.085,.085,.02,.03);break;   // 鮑伯頭
+  }
   return g;
 }
 function makeBust(skin,hair,shirt,fem){
@@ -4589,7 +4653,7 @@ ring.rotation.x=-Math.PI/2;ring.position.y=.04;ring.visible=false;scene.add(ring
 const avatars={};
 function makeAvatar(col,o,npc){   // npc：用餐客人（{sk,hr,fem}），不戴帽、沒有制服標誌與腳下色圈
   o=validO(o);
-  const ci=Math.max(0,PCOL.indexOf(col)),skin=npc?SKIN[npc.sk%5]:SKIN[(ci*2+1)%5],hair=npc?HAIRC[npc.hr%6]:HAIRC[[1,4,0,5][ci%4]],fem=npc?!!npc.fem:ci%2===1;
+  const ci=Math.max(0,PCOL.indexOf(col)),skin=npc?SKIN[npc.sk%5]:SKIN[(ci*2+1)%5],st=npc?0:o[3],hair=npc?HAIRC[npc.hr%6]:st>0?HAIR_PAL[o[4]][0]:HAIRC[[1,4,0,5][ci%4]],fem=npc?!!npc.fem:st>0?HAIR_ST[st][1]==='f':ci%2===1;
   const shirt=SHIRT_PAL[o[0]][0],capc=SHIRT_PAL[o[1]][0],pants=PANT_PAL[o[2]][0];
   const g=new THREE.Group();
   const M=(geo,c,x,y,z,p,ro)=>{const m=new THREE.Mesh(geo,mat(c,{roughness:ro||.65}));m.position.set(x,y,z);m.castShadow=true;(p||g).add(m);return m};
@@ -4629,7 +4693,7 @@ function makeAvatar(col,o,npc){   // npc：用餐客人（{sk,hr,fem}），不�
   const aL=arm(-1),aR=arm(1);
   // 頸與頭、鴨舌帽
   M(CY(.048,.052,.1),skin,0,1.47,0);
-  const hd=makeHead(skin,hair,{fem});hd.position.set(0,1.64,0);g.add(hd);
+  const hd=makeHead(skin,hair,{fem,style:st});hd.position.set(0,1.64,0);g.add(hd);
   const cm=mat(capc,{roughness:.8});
   const dome=new THREE.Mesh(new THREE.SphereGeometry(.108,24,12,0,Math.PI*2,0,Math.PI/2),cm);dome.scale.set(1,.8,1.08);dome.position.y=.066;dome.castShadow=true;hd.add(dome);
   const brim=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,.01,24,1,false,-1.25,2.5),cm);brim.scale.set(1.05,1,1.4);brim.position.set(0,.066,.02);brim.rotation.x=.12;brim.castShadow=true;hd.add(brim);
@@ -4637,6 +4701,7 @@ function makeAvatar(col,o,npc){   // npc：用餐客人（{sk,hr,fem}），不�
   const lp=new THREE.Mesh(new THREE.CircleGeometry(.022,16),mat('#ffc72c',{roughness:.5}));lp.position.set(0,.115,.113);lp.rotation.x=-.45;hd.add(lp);
   const rg=new THREE.Mesh(new THREE.RingGeometry(.42,.54,22),new THREE.MeshBasicMaterial({color:col,side:THREE.DoubleSide}));rg.rotation.x=-Math.PI/2;rg.position.y=.03;g.add(rg);
   if(npc)[dome,brim,bt,lp,lg,plate,rg].forEach(m=>m.visible=false);
+  else if(o[5])[dome,brim,bt,lp].forEach(m=>m.visible=false);
   const hands=new THREE.Group();hands.position.set(0,1.0,.55);g.add(hands);
   g.userData={legL:lL.p,legR:lR.p,knL:lL.kn,knR:lR.kn,armL:aL.p,armR:aR.p,elL:aL.el,elR:aR.el,hands,hk:'',walk:0,lx:0,lz:0};
   return g;
@@ -4744,10 +4809,11 @@ function updateDiners(dt){
   }
 }
 function updateAvatars(dt){
-  if(lob.p.length!==Object.keys(avatars).length||lob.p.some(p=>!avatars[p.i]))buildPlayers();
+  const sig=lob.p.map(p=>p.i+'|'+p.n+'|'+p.c+'|'+validO(p.o).join()).join(';');
+  if(sig!==updateAvatars.sig||lob.p.length!==Object.keys(avatars).length||lob.p.some(p=>!avatars[p.i])){updateAvatars.sig=sig;buildPlayers()}   // 別人換裝後 lob 的 o 變了，一定要重建模型
   for(const id in avatars){
     const a=avatars[id],g=a.g,u=g.userData;
-    if(id===me.id){g.position.set(pl.x,0,pl.z);g.rotation.y=pl.a;g.visible=false}
+    if(id===me.id){g.position.set(pl.x,0,pl.z);g.rotation.y=pl.a;g.visible=!!EMO}
     else{
       const r=remote[id]||{};
       if(r.tx===undefined){g.visible=false;continue}
@@ -4755,7 +4821,7 @@ function updateAvatars(dt){
       if(r.x===undefined){r.x=r.tx;r.z=r.tz;r.a=r.ta}
       const k=Math.min(1,dt*12);r.x+=(r.tx-r.x)*k;r.z+=(r.tz-r.z)*k;
       let da=r.ta-r.a;while(da>Math.PI)da-=2*Math.PI;while(da<-Math.PI)da+=2*Math.PI;r.a+=da*k;
-      g.position.set(r.x,PCSEATS.concat(RSEATS).some(P=>Math.hypot(r.x-P.sx,r.z-P.sz)<.04)?-.35:0,r.z);g.rotation.y=r.a;   // 在座位上就壓低身體
+      g.position.set(r.x,0,r.z);g.rotation.y=r.a;
     }
     const mv=Math.hypot(g.position.x-u.lx,g.position.z-u.lz)/Math.max(dt,.001);u.lx=g.position.x;u.lz=g.position.z;
     const moving=mv>.8;u.walk+=moving?dt*11:0;
@@ -4764,6 +4830,14 @@ function updateAvatars(dt){
     u.knL.rotation.x=Math.max(0,-sw)*1.1;u.knR.rotation.x=Math.max(0,sw)*1.1;
     u.elL.rotation.x=u.elR.rotation.x=-.2-Math.abs(sw)*.35;
     g.position.y=moving?Math.abs(Math.sin(u.walk))*.05:0;
+    if(id!==me.id)g.position.y+=PCSEATS.concat(RSEATS).some(P=>Math.hypot(g.position.x-P.sx,g.position.z-P.sz)<.04)?-.35:0;
+    u.armL.rotation.z=u.armR.rotation.z=u.elL.rotation.z=u.elR.rotation.z=0;
+    const em=id===me.id?EMO:a.emo;
+    if(em){
+      const et=(performance.now()-em.t)/1000,dur=EMOS[em.e][1];
+      if(et>dur||(id!==me.id&&moving&&et>.4)){if(id===me.id)EMO=null;else a.emo=null}
+      else emoPose(u,g,em.e,et,Math.min(1,et/.25,(dur-et)/.25),moving);
+    }
     // 手上拿的東西
     const H=(S&&S.hd&&S.hd[id])||[],hk=H.join(',');
     if(hk!==u.hk){
@@ -4811,6 +4885,11 @@ function camUpdate(dt,mv){
   cam.position.set(pl.x,(SIT?(isRest(SIT)?1.15:1.22):EYE)+by,pl.z);cam.rotation.set(LK.pitch,LK.yaw,0);
   fp.position.set(bx*1.5,by*1.2,0);
   if(mk.visible){const s=1+Math.sin(performance.now()/160)*.15;mk.scale.set(s,s,s)}
+  if(EMO){   // 做動作：鏡頭移到面前看自己，被牆擋住就拉近
+    const fx=Math.sin(pl.a),fz=Math.cos(pl.a);let d=2.1;
+    while(d>.7&&hit(pl.x+fx*d,pl.z+fz*d))d-=.2;
+    cam.position.set(pl.x+fx*d,1.5,pl.z+fz*d);cam.lookAt(pl.x,1.2,pl.z);fp.visible=false;
+  }else fp.visible=true;
   if(skyMesh)skyMesh.position.copy(cam.position);
 }
 function idleCam(t){
@@ -5039,6 +5118,7 @@ function moveLocal(dt){
     if(d<.1){PATH.shift();if(!PATH.length){PATH=null;if(PACT){PACT=false;const tg=PTGT;setTimeout(()=>{if(tg)near=tg;holdFirst=true;doAct('E');holdFirst=false},0)}}}
     else{const st=Math.min(sp,d);mx=dx/d*st;mz=dz/d*st;
       let ty=Math.atan2(-mx,-mz),dy=ty-LK.yaw;while(dy>Math.PI)dy-=2*Math.PI;while(dy<-Math.PI)dy+=2*Math.PI;LK.yaw+=dy*Math.min(1,dt*6);LK.pitch+=(-.12-LK.pitch)*Math.min(1,dt*3)}}
+  if(EMO&&(l>.1||PATH))EMO=null;
   const ox=pl.x,oz=pl.z;doorPush=false;
   if(SIT){if(mx||mz){SIT=null;if(SITFROM){pl.x=SITFROM.x;pl.z=SITFROM.z;SITFROM=null;mx=mz=0}}else{near=SIT;mk.visible=false;return false}}   // 坐著時固定在椅子上，推搖桿就站起來
   if(mx||mz){tryMove(mx,0);tryMove(0,mz);
@@ -5478,9 +5558,9 @@ function posRender(){
 setInterval(()=>{if(posOpen&&mode!=='play')closePOS();posRender()},250);
 
 /* ===== 置物櫃換裝：即時預覽，按「穿上」才套用並同步給其他玩家 ===== */
-let lkOpen=false,LD=[0,0,0],lkTab=0;
+let lkOpen=false,LD=[0,0,0,0,0,0],lkTab=0;
 const LKV={};
-const LKTAB=['上衣','帽子','褲子'];
+const LKTAB=['上衣','帽子','褲子','髮型','髮色'];
 function applyFpOutfit(){fpSleeve.forEach(m=>m.material.color.set(SHIRT_PAL[MYO[0]][0]))}
 applyFpOutfit();
 function setOutfit(o){
@@ -5518,10 +5598,19 @@ function lkBuild(){
   LKV.sc.add(g);LKV.g=g;
 }
 function lkRender(){
-  const pal=lkTab===2?PANT_PAL:SHIRT_PAL;
-  $('lkSw').innerHTML=pal.map((c,i)=>`<button type="button" data-i="${i}" class="${LD[lkTab]===i?'on':''}" style="background:${c[0]}" title="${c[1]}" aria-label="${c[1]}"></button>`).join('');
+  const sw=$('lkSw');
+  if(lkTab===3){
+    const bt=(i)=>`<button type="button" data-i="${i}" class="${LD[3]===i?'on':''}">${HAIR_ST[i][0]}</button>`;
+    sw.className='lkSw txt';
+    sw.innerHTML=bt(0)+`<button type="button" data-cap="1" class="${LD[5]?'':'on'}">戴帽子</button><span></span><div class="gl">男生</div>`+[1,2,3,4,5].map(bt).join('')+'<div class="gl">女生</div>'+[6,7,8,9,10].map(bt).join('');
+    $('lkNm').textContent='髮型：'+HAIR_ST[LD[3]][0]+(LD[5]?'（不戴帽）':'（戴帽）')+(LD[3]?'':'　預設髮型的髮色固定');
+  }else{
+    const pal=lkTab===2?PANT_PAL:lkTab===4?HAIR_PAL:SHIRT_PAL;
+    sw.className='lkSw';
+    sw.innerHTML=pal.map((c,i)=>`<button type="button" data-i="${i}" class="${LD[lkTab]===i?'on':''}" style="background:${c[0]}" title="${c[1]}" aria-label="${c[1]}"></button>`).join('');
+    $('lkNm').textContent=LKTAB[lkTab]+'：'+pal[LD[lkTab]][1]+(lkTab===4&&!LD[3]?'　（先到「髮型」選一個髮型才會生效）':'');
+  }
   $('lkTabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.t===lkTab));
-  $('lkNm').textContent=LKTAB[lkTab]+'：'+pal[LD[lkTab]][1];
 }
 function lkLoop(){
   if(!lkOpen||!LKV.r)return;requestAnimationFrame(lkLoop);
@@ -5541,10 +5630,14 @@ function closeLocker(commit){
   lkOpen=false;$('lk').classList.remove('on');
   if(commit){setOutfit(LD);toast('已換上新制服','ok')}
 }
-$('lkSw').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;LD[lkTab]=+b.dataset.i;lkBuild();lkRender()});
+$('lkSw').addEventListener('click',e=>{
+  const c=e.target.closest('button[data-cap]');if(c){LD[5]^=1;lkBuild();lkRender();return}
+  const b=e.target.closest('button[data-i]');if(!b)return;LD[lkTab]=+b.dataset.i;
+  if(lkTab===3)LD[5]=LD[3]>0?1:0;   // 選了髮型就先脫帽讓髮型看得到，想戴可再按「戴帽子」
+  lkBuild();lkRender()});
 $('lkTabs').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;lkTab=+b.dataset.t;lkRender()});
-$('lkRst').onclick=()=>{LD=[0,0,0];lkBuild();lkRender()};
-$('lkRnd').onclick=()=>{LD=[Math.floor(R()*SHIRT_PAL.length),Math.floor(R()*SHIRT_PAL.length),Math.floor(R()*PANT_PAL.length)];lkBuild();lkRender()};
+$('lkRst').onclick=()=>{LD=[0,0,0,0,0,0];lkBuild();lkRender()};
+$('lkRnd').onclick=()=>{const hs=Math.floor(R()*HAIR_ST.length);LD=[Math.floor(R()*SHIRT_PAL.length),Math.floor(R()*SHIRT_PAL.length),Math.floor(R()*PANT_PAL.length),hs,Math.floor(R()*HAIR_PAL.length),hs>0?1:0];lkBuild();lkRender()};
 $('lkOk').onclick=()=>closeLocker(true);
 $('lkCancel').onclick=$('lkX').onclick=()=>closeLocker(false);
 $('lk').addEventListener('pointerdown',e=>{if(e.target===$('lk'))closeLocker(false)});
