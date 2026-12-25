@@ -179,6 +179,23 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b0f0a;color:#fff;fon
 .res b{display:block;font-size:26px;color:var(--dred)}
 .grade{font-size:80px;font-weight:900;text-align:center;color:var(--yel);-webkit-text-stroke:4px var(--ink);paint-order:stroke fill;text-shadow:0 6px 0 var(--ink)}
 @media (max-width:640px){#kds{left:calc(max(8px,env(safe-area-inset-left)) + 248px);right:8px;justify-content:flex-start;overflow:hidden}#ppl{top:auto;bottom:max(12px,env(safe-area-inset-bottom));right:110px}.tk{width:128px}}
+/* 左上資訊面板：點一下收合，只留時間和庫存 */
+#stat{pointer-events:auto;cursor:pointer;touch-action:manipulation}
+#sTg{font-style:normal;font-size:11px;color:#dfe5ee;opacity:.7;margin-left:auto}
+#hl.min{width:124px}
+#hl.min #stat{padding:8px 10px}#hl.min #sO,#hl.min #sHint,#hl.min .kp{display:none}
+#hl.min #sT{font-size:28px}#hl.min #sTg{transform:rotate(-90deg)}
+#hl.min #stkw:not(.min){width:236px}
+#hl{z-index:2}
+#hud.hmin #kds{left:calc(max(8px,env(safe-area-inset-left)) + 134px)}
+@media (max-width:640px){
+  #kds,#hud.hmin #kds{left:calc(max(8px,env(safe-area-inset-left)) + 132px);gap:5px}
+  .tk{flex:0 1 112px;width:auto;min-width:0}
+  .tk h5{flex-wrap:wrap;font-size:12.5px;padding:4px 6px;column-gap:4px;white-space:nowrap}
+  .tk .it{padding:4px}.tk .chip{font-size:12px}
+  .tk.wait{font-size:12.5px;padding:10px 2px}
+  .touch #mute{top:350px}.touch #tapw{top:386px}.touch #emoB{top:422px}.touch #emoM{top:458px}
+}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* ===== 辦公室電腦：ERP 店務管理系統 ===== */
 #pc{position:fixed;inset:0;z-index:30;display:none;background:rgba(8,12,20,.45);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));touch-action:pan-x pan-y;font-size:13px;line-height:1.45}
@@ -378,7 +395,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b0f0a;color:#fff;fon
       <p><b>移動</b>：WASD ／方向鍵（手機用左下搖桿）。</p>
       <p><kbd>E</kbd>：操作／放入機台／拿取。<kbd>F</kbd>：把東西放回架子或完成區。</p>
       <p>廚房與餐區各有<b>電燈開關</b>，廁所的洗手台與馬桶也可以互動。</p>
-      <p>1 到 4 人連線，不滿人時其他位置自己跑；<b>機動</b>就是哪裡缺人去哪裡。<b>前櫃檯內用</b>可在辦公室電腦開放：客人到前櫃檯點餐（前櫃檯 POS 結帳）、入座等餐，做好的餐點放到<b>取餐區</b>；吃完的桌子要整理、餐區廁所要定期清潔。</p>
+      <p>1 到 4 人連線，職位分為<b>得來速</b>（預設）與<b>內用</b>，只看得到自己職位的訂單、只能操作自己的 POS，可在等待房間或辦公室電腦更改。<b>前櫃檯內用</b>可在辦公室電腦開放：客人到前櫃檯點餐（前櫃檯 POS 結帳）、入座等餐，做好的餐點放到<b>取餐區</b>；吃完的桌子要整理、餐區廁所要定期清潔。</p>
     </div></div></div></div>
     <div class="ai"><button class="ah" type="button" aria-expanded="false"><span class="tt">辦公室・開店與採購</span><i></i></button><div class="ap"><div class="pi"><div class="pt">
       <p>從廚房西牆的門走進<b>辦公室</b>，用電腦<b>開始營業／關閉營業</b>並<b>採購食材</b>。</p>
@@ -422,6 +439,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b0f0a;color:#fff;fon
     <main class="eMain">
       <section class="pane on" id="pane_dash">
         <h2 class="eH">營運總覽<small>DASHBOARD</small></h2>
+        <div class="panel"><div class="pH">我的職位</div><div class="pB"><div class="seg" id="pcRole"><button type="button" data-r="dt">得來速</button><button type="button" data-r="in">內用</button></div><p class="mu" id="pcRoleT" style="margin:8px 0 0"></p></div></div>
         <div class="kpis">
           <div class="kpi"><label>現金餘額</label><b id="pcCash">$0</b><s>可用於採購與升級</s></div>
           <div class="kpi"><label>今日營業額</label><b id="pcRev">$0</b><s>本日累計</s></div>
@@ -485,8 +503,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b0f0a;color:#fff;fon
 </div></div>
 <div id="hud">
   <div id="hl">
-    <div id="stat" class="glass">
-      <div class="r1"><div id="sT">--:--</div><span id="sO">休息中</span></div>
+    <div id="stat" class="glass" role="button" aria-expanded="true">
+      <div class="r1"><div id="sT">--:--</div><span id="sO">休息中</span><i id="sTg">▾</i></div>
       <div id="sHint">到辦公室電腦開始營業</div>
       <div class="kp"><div><small>現金</small><b id="sC">$0</b></div><div><small>營業額</small><b id="sM">$0</b></div><div><small>完成</small><b id="sD">0</b></div><div><small>流失</small><b id="sL">0</b></div></div>
     </div>
@@ -592,7 +610,10 @@ function asmNext(L,m){
 }
 // 取料站：[手上物品, 庫存鍵]
 const PK={boxB:['bx','bbox'],bunS:['bn','bun'],lett:['lt','lettuce'],sauce:['sc','sauce'],cupS:['cup','cup'],coneS:['cone','cone'],bowlS:['bowl','scup'],boxF:['box_f','fbox'],mugS:['mug','mcup'],bagN:['bag_n','nbag']};
-const ROLES={win:'窗口',kit:'漢堡薯條',bev:'飲料甜點',flex:'機動'};
+const ROLES={dt:'得來速',in:'內用'};
+const ORDER_MAX=3;   // 出餐單與 POS 最多同時顯示幾單
+const roleOf=id=>{const p=lob.p.find(x=>x.i===id);return p&&ROLES[p.r]?p.r:'dt'};
+const myRole=()=>roleOf(me.id);
 const PCOL=['#ffc72c','#3fa7ff','#5ee07a','#ff7ab6'];
 /* 換裝：上衣／帽子共用 SHIRT_PAL，褲子用 PANT_PAL；outfit = [上衣, 帽子, 褲子] 的色票編號 */
 const SHIRT_PAL=[['#c8281c','經典紅'],['#ffc72c','檸檬黃'],['#3fa7ff','天空藍'],['#2e9e4a','葉子綠'],['#ff7ab6','櫻花粉'],['#8e5bd6','葡萄紫'],['#ff8a2b','南瓜橘'],['#f4f1e6','奶油白']];
@@ -1030,7 +1051,7 @@ function createRoom(tries){
     setTimeout(()=>{
       probing=false;
       if(collided){mq.close();mq=null;if(typed||tries>=3){toMenu('這個房號已經有人使用了');return}createRoom(tries+1);return}
-      isHost=true;hostId=me.id;lob={p:[{i:me.id,n:me.name,c:0,r:'flex',o:MYO.slice()}],ph:'lobby'};
+      isHost=true;hostId=me.id;lob={p:[{i:me.id,n:me.name,c:0,r:'dt',o:MYO.slice()}],ph:'lobby'};
       mode='lobby';hostSeen=now();showScr('lobby');renderLobby();
     },1300);
   },m=>toMenu(m));
@@ -1082,7 +1103,7 @@ function hJoin(o){
     // 營業中重新連線：同暱稱、但舊連線已沒有心跳 → 接手原本的位置（舊的先踢掉）
     if(playing){const old=lob.p.find(x=>x.i!==me.id&&x.n===nm&&now()-(lastHB[x.i]||0)>2500);if(old)dropPlayer(old.i)}
     if(lob.p.length>=4){send({t:'deny',to:o.f,m:'房間已滿（最多 4 人）'});return}
-    p={i:o.f,n:nm,c:freeColor(),r:'flex',o:validO(o.o)};
+    p={i:o.f,n:nm,c:freeColor(),r:'dt',o:validO(o.o)};
     if(playing){
       const g=gone[nm];
       if(g){if(!lob.p.some(x=>x.c===g.c))p.c=g.c;if(ROLES[g.r])p.r=g.r;delete gone[nm]}
@@ -1112,7 +1133,8 @@ function doCmd(pid,a,k,n){
     G.cash-=cost;G.spent+=cost;G.stock[k]=(G.stock[k]||0)+n;ev(pid,'已採購 '+g.n+' ×'+n+'（-$'+cost+'）','ok','ok');saveProg();
   }else if(a==='pay'){
     const c=G.cars.find(x=>x.id===k&&x.s!=='leave'),dd=G.dn.find(x=>x.no===k&&x.ord&&(x.ph==='q'||x.ph==='pay'));
-    if(dd){if(!dd.ord.paid){dd.ord.paid=true;dd.ord.pm=n|0;dd.ord.p=dd.ord.m;ev(null,'內用訂單 #'+dd.no+' 已結帳，做好後放到取餐區','ok','ok')}}
+    if((dd||c)&&roleOf(pid)!==(dd?'in':'dt')){ev(pid,'你的職位是'+ROLES[roleOf(pid)]+'，不能結'+(dd?'內用':'得來速')+'的帳','bad','bad')}
+    else if(dd){if(!dd.ord.paid){dd.ord.paid=true;dd.ord.pm=n|0;dd.ord.p=dd.ord.m;ev(null,'內用訂單 #'+dd.no+' 已結帳，做好後放到取餐區','ok','ok')}}
     else if(!c||!c.ord)ev(pid,'這位客人已經離開了','bad','bad');
     else if(!c.ord.paid){c.ord.paid=true;c.ord.pm=n|0;ev(null,'訂單 #'+c.id+' 已結帳，開始製作！','ok','ok')}
   }else if(a==='dine'){
@@ -1179,7 +1201,7 @@ function renderLobby(){
   renderSave();
   $('bStart').disabled=!isHost;
   $('bStart').textContent=isHost?'進入餐廳':'等待房主開始';
-  msg('lmsg',lob.p.length<2?'一個人也能開店，其他位置自己跑':'');
+  msg('lmsg',lob.p.length<2?'一個人也能開店，可在辦公室電腦切換得來速／內用':'');
 }
 function renderSave(){
   const sv=isHost?loadSave():null,c=$('saveCard');c.style.display=sv?'block':'none';
@@ -1672,6 +1694,8 @@ function bcSnap(){const o=snapObj();send(o);applySnap(JSON.parse(JSON.stringify(
 const PCLOG=[];
 function cEv(o){
   if(o.to&&o.to!==me.id)return;
+  const ch=o.to?'':/^內用(訂單| #|客人)/.test(o.m||'')?'in':/^(訂單|有客人點餐|客人氣走)/.test(o.m||'')?'dt':'';   // 訂單通知只給負責的職位
+  if(ch&&ch!==myRole()){PCLOG.unshift({t:clock(),m:o.m,k:o.k});if(PCLOG.length>40)PCLOG.pop();return}
   if(o.m){PCLOG.unshift({t:clock(),m:o.m,k:o.k});if(PCLOG.length>40)PCLOG.pop();toast(o.m,o.k);if(typeof pcOpen!=='undefined'&&pcOpen){$('pcMsg').textContent=o.m;$('pcMsg').className=o.k||''}
     if(typeof posOpen!=='undefined'&&posOpen){$('posMsg').textContent=o.m;posMsgUntil=now()+2500}}
   if(o.s&&SFX[o.s])SFX[o.s]();
@@ -1754,8 +1778,8 @@ function doAct(k){
   if(/^lk\d$/.test(near)){if(k==='E')openLocker();return}
   if(isPC(near)){if(k==='E')sitPC(near);return}
   if(isRest(near)){if(k==='E')sitRest(near);return}
-  if(near==='pos'){if(k==='E')openPOS('dt');return}
-  if(near==='dpos'){if(k==='E')openPOS('cn');return}
+  if(near==='pos'){if(k==='E'){if(myRole()==='dt')openPOS('dt');else toast('得來速 POS 只有得來速職位能操作','bad')}return}
+  if(near==='dpos'){if(k==='E'){if(myRole()==='in')openPOS('cn');else toast('前櫃檯 POS 只有內用職位能操作','bad')}return}
   if((near==='frz'||near==='frz2')&&k==='E'){if(frzOpen)closeFrz();else openFrz();return}
   if(near==='sink'||near==='toilet'){if(k==='E')restroomAct(near);return}
   if((near==='swK'||near==='swD'||STN[near].ns)&&!holdFirst)return;   // 開關與機台：按一下只做一次，按住不連續
@@ -3888,13 +3912,14 @@ const posScr=(function(){
   return{ctx:c.getContext('2d'),tex,key:''};
 })();
 function updatePosScreen(){
-  const n=S.cars.filter(c=>c.s!=='leave'&&c.o&&!c.o.paid).length,key=S.op+'|'+n;
+  const n=S.cars.filter(c=>c.s!=='leave'&&c.o&&!c.o.paid).length,mine=myRole()==='dt',key=S.op+'|'+n+'|'+mine;
   if(key===posScr.key)return;posScr.key=key;
   const g=posScr.ctx,W=256,H=144;
   g.fillStyle='#0f1a2b';g.fillRect(0,0,W,H);g.fillStyle=RED;g.fillRect(0,0,W,24);emblem(g,14,12,9);
   g.fillStyle='#fff';g.font='800 13px '+FONT;g.textAlign='left';g.textBaseline='middle';g.fillText('漢堡城 得來速 POS',30,13);
   g.textAlign='center';
   if(!S.op){g.fillStyle='#9fb3cc';g.font='900 28px '+FONT;g.fillText('休息中',W/2,80)}
+  else if(!mine){g.fillStyle='#9fb3cc';g.font='900 22px '+FONT;g.fillText('得來速職位專用',W/2,80)}
   else if(n){g.fillStyle=YEL;g.font='900 22px '+FONT;g.fillText('待結帳',W/2,60);g.fillStyle='#ff6a5a';g.font='900 44px '+FONT;g.fillText(n+' 單',W/2,104)}
   else{g.fillStyle='#8dff9a';g.font='900 24px '+FONT;g.fillText('等待客人',W/2,80)}
   posScr.tex.needsUpdate=true;
@@ -4321,7 +4346,7 @@ function updateStations(){
   if(!S||S.ph!=='play')return;
   const tt=performance.now()/1000;
   // 得來速：有客人還沒結帳 → 週期性「叮咚」提醒；耐心快見底時改成急促三連音、間隔縮短
-  if(mode==='play'&&S.op){
+  if(mode==='play'&&S.op&&myRole()==='dt'){
     const un=S.cars.filter(c=>c.s!=='leave'&&c.o&&!c.o.paid),urg=un.some(c=>c.o.p/c.o.m<.5);
     if(!un.length)dtAlert.t=tt;
     else if(!dtAlert.n)dtAlert.t=tt;                         // 剛進單時 SFX.car 已經響過，從現在起算間隔
@@ -4775,7 +4800,7 @@ function updateDiners(dt){
   const L=(mode==='play'&&S&&S.dn)||[],seen={},now2=performance.now()/1000;
   for(const a of L){
     const id=a[0];seen[id]=1;let v=dAv[id];
-    if(a[11]&&!QSEEN[id]){QSEEN[id]=1;if(mode==='play'&&S.dine&&SFX.dt)try{SFX.dt(false)}catch(e){}}
+    if(a[11]&&!QSEEN[id]){QSEEN[id]=1;if(mode==='play'&&S.dine&&myRole()==='in'&&SFX.dt)try{SFX.dt(false)}catch(e){}}
     if(!v){
       const g=makeAvatar(PCOL[0],[a[5],0,a[7]],{sk:a[8],hr:a[9],fem:a[10]});g.position.set(a[1],0,a[2]);g.rotation.y=a[3];scene.add(g);
       const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:null,transparent:true,depthTest:false}));sp.scale.set(1.1,.275,1);sp.position.y=2.1;sp.renderOrder=10;sp.visible=false;g.add(sp);
@@ -5187,11 +5212,11 @@ function promptFor0(s){
   if(/^lk\d$/.test(s))return 'E 打開置物櫃（換裝）';
   if(isRest(s))return SIT===s?'坐著休息中（推搖桿站起來）':'E 坐下休息';
   if(isPC(s))return SIT===s?'E 使用電腦（移動即站起來）':'E 坐下使用電腦';
-  if(s==='dpos'){const n=(S.dn||[]).filter(a=>a[11]&&!a[11].paid).length;return S.dine?(n?'E 使用前櫃檯 POS 結帳（待結帳 '+n+' 單）':'E 使用前櫃檯 POS（目前沒有客人點餐）'):'前櫃檯休息中（到辦公室電腦開放內用）'}
-  if(s==='pickup'){const n=(S.dk||[]).length;return H.some(x=>ITEMS[x])?(n?'E 把餐點放上取餐區（內用待餐 '+n+' 單）':'取餐區沒有等餐的內用客人'):(n?'內用待餐 '+n+' 單：拿做好的餐點來放':'取餐區（目前沒有內用訂單）')}
+  if(s==='dpos'){if(myRole()!=='in')return '前櫃檯 POS：內用職位專用（可到辦公室電腦更改職位）';const n=(S.dn||[]).filter(a=>a[11]&&!a[11].paid).length;return S.dine?(n?'E 使用前櫃檯 POS 結帳（待結帳 '+n+' 單）':'E 使用前櫃檯 POS（目前沒有客人點餐）'):'前櫃檯休息中（到辦公室電腦開放內用）'}
+  if(s==='pickup'){if(myRole()!=='in')return H.some(x=>ITEMS[x])?'E 把餐點放上取餐區':'取餐區';const n=(S.dk||[]).length;return H.some(x=>ITEMS[x])?(n?'E 把餐點放上取餐區（內用待餐 '+n+' 單）':'取餐區沒有等餐的內用客人'):(n?'內用待餐 '+n+' 單：拿做好的餐點來放':'取餐區（目前沒有內用訂單）')}
   if(/^tb\d$/.test(s)){const t=+s[2],n=(S.ds||[]).filter(i=>DSEAT[i].tb===t).length;return n?'E 整理桌子（'+n+' 個座位待整理）':'這桌很乾淨'}
   if(s==='wcm'){const w=Math.round(S.wd||0);return w>2?'E 清潔餐區廁所（髒污 '+w+'%）':'餐區廁所很乾淨'}
-  if(s==='pos'){const n=S.cars.filter(c=>c.s!=='leave'&&c.o&&!c.o.paid).length;return n?'E 使用 POS 機結帳（待結帳 '+n+' 單）':'E 使用 POS 機（目前沒有待結帳的客人）'}
+  if(s==='pos'){if(myRole()!=='dt')return '得來速 POS：得來速職位專用（可到辦公室電腦更改職位）';const n=S.cars.filter(c=>c.s!=='leave'&&c.o&&!c.o.paid).length;return n?'E 使用 POS 機結帳（待結帳 '+n+' 單）':'E 使用 POS 機（目前沒有待結帳的客人）'}
   if(s==='shelf'){const tot=(S.sh||[]).filter(x=>x).length,cap=capOf('shelf',S.up),t=[];if(tot&&H.length<handCap(S.up))t.push('E 取餐');if(H.some(x=>ITEMS[x]))t.push(tot>=cap?'完成區滿了':'F 放回');return (t.join('　')||(tot?'手滿了':'完成區是空的'))+'（'+tot+'/'+cap+'）'}
   if(s==='swK'||s==='swD'){const on=!S.lt||S.lt[s==='swK'?'k':'d'];return 'E '+(on?'關':'開')+(s==='swK'?'廚房':'餐區')+'電燈'}
   if(s==='sink')return REST.t>=0?'洗手中…':'E 洗手';
@@ -5272,15 +5297,19 @@ function updateHud(){
   $('ppl').innerHTML=lob.p.map(p=>`<div><i style="background:${PCOL[p.c]}"></i>${esc(p.n)}<small>${ROLES[p.r]}</small></div>`).join('');
   const H=(S.hd&&S.hd[me.id])||[];
   $('hands').innerHTML='<span class="hl">手上</span>'+Array.from({length:handCap(S.up)},(_,i)=>i).map(i=>H[i]?`<div class="sl f" style="background:${HI[H[i]].c}">${HI[H[i]].n}</div>`:'<div class="sl"></div>').join('');
-  const live=S.cars.filter(c=>c.s!=='leave');let h='',wait=0;
+  const rl=myRole();$('role').textContent='負責：'+ROLES[rl];
+  if(posOpen&&rl!==(posMode==='dt'?'dt':'in'))closePOS();
+  const live=rl==='dt'?S.cars.filter(c=>c.s!=='leave'):[];let h='',wait=0,shown=0;
   live.forEach((c,idx)=>{
+    if(shown>=ORDER_MAX)return;
+    if(c.o||!wait)shown++;
     if(!c.o){if(!wait){wait=1;h+='<div class="tk wait">車輛接近中</div>'}return}
     if(!c.o.paid){h+=`<div class="tk wait pay">#${c.i}<br>等 POS 結帳</div>`;return}
     const pct=Math.max(0,(c.o.p-el)/c.o.m);
     const lab=idx===0&&Math.abs(c.x-SLOT[0])<.5?'窗口':idx===0?'前往窗口':'排隊';
     h+=`<div class="tk ${lab==='窗口'?'win':''}"><h5><span>${lab}</span><span>#${c.i}</span></h5><div class="it">${IKEYS.filter(k=>c.o.a[k]).map(k=>`<span class="chip ${c.o.n[k]<=0?'ok':''}" style="background:${ITEMS[k].c}">${ITEMS[k].n}${c.o.n[k]}</span>`).join('')}</div><div class="pb"><i style="width:${pct*100}%;background:${pct>.5?'#4caf50':pct>.25?'#ffc72c':'#d62d20'}"></i></div></div>`;
   });
-  (S.dk||[]).forEach(c=>{
+  (rl==='in'?(S.dk||[]).slice().sort((a,b)=>a.i-b.i).slice(0,ORDER_MAX):[]).forEach(c=>{
     const pct=Math.max(0,(c.o.p-el)/c.o.m);
     h+=`<div class="tk"><h5><span>內用取餐</span><span>#${c.i}</span></h5><div class="it">${IKEYS.filter(k=>c.o.a[k]).map(k=>`<span class="chip ${c.o.n[k]<=0?'ok':''}" style="background:${ITEMS[k].c}">${ITEMS[k].n}${c.o.n[k]}</span>`).join('')}</div><div class="pb"><i style="width:${pct*100}%;background:${pct>.5?'#4caf50':pct>.25?'#ffc72c':'#d62d20'}"></i></div></div>`;
   });
@@ -5292,6 +5321,12 @@ function updateHud(){
     if(pm)pr.firstChild.textContent=pm[1];pr.lastChild.textContent=pm?pm[2]:pt;
   }else pr.style.display='none';
 }
+(function(){   // 手機預設收合，之後記住玩家自己的選擇
+  let min=innerWidth<=640||innerHeight<=480;try{const v=localStorage.getItem('dtr_statmin');if(v!==null)min=v==='1'}catch(e){}
+  const set=()=>{$('hl').classList.toggle('min',min);$('hud').classList.toggle('hmin',min);$('stat').setAttribute('aria-expanded',!min)};
+  $('stat').onclick=()=>{min=!min;set();try{localStorage.setItem('dtr_statmin',min?'1':'0')}catch(e){}};
+  set();
+})();
 (function(){const w=$('stkw');$('stkh').onclick=()=>w.classList.toggle('min');if(touch)w.classList.add('min')})();
 setInterval(updateHud,120);
 
@@ -5418,6 +5453,7 @@ let pcOpen=false,pcFlt='all';
   $('pcWarn').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b&&!b.disabled)pcCmd('buy',b.dataset.k,+b.dataset.n)});
   $('pcOpenBtn').onclick=()=>pcCmd(S&&S.op?'close':'open');
   $('pcDine').onclick=()=>pcCmd('dine');
+  $('pcRole').querySelectorAll('button').forEach(b=>b.onclick=()=>{setRole(b.dataset.r);pcRender()});
   $('pcEnd').onclick=()=>{if(isHost&&confirm('確定結束今日營業嗎？（現金、庫存與升級會保留到明天）'))pcCmd('end');};
   $('pcX').onclick=()=>closePC();
   $('pcUp').addEventListener('click',e=>{const b=e.target.closest('button[data-u]');if(b&&!b.disabled)pcCmd('up',b.dataset.u)});
@@ -5463,6 +5499,9 @@ function pcRender(){
   $('pcRev').textContent='$'+S.M;$('pcDL').textContent=S.D+' / '+S.L;$('pcOT').textContent=fmtT(S.OT+(S.op?el:0));$('pcClk').textContent=clock();
   $('pcRate').textContent=S.D+S.L?Math.round(S.D/(S.D+S.L)*100)+'%':'—';
   const ob=$('pcOpenBtn');ob.textContent=S.op?'關閉營業':'開始營業';ob.className='eOpen'+(S.op?' stop':'');
+  const rl=myRole();$('pcRole').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.r===rl));
+  const no=Object.keys(ROLES).filter(r=>(r==='dt'||S.dine)&&!lob.p.some(p=>p.r===r));
+  $('pcRoleT').textContent=(rl==='dt'?'只顯示得來速訂單，可操作得來速 POS。':'只顯示內用訂單，可操作前櫃檯 POS。')+(no.length?'　⚠ 目前沒有人負責'+no.map(r=>ROLES[r]).join('、')+'，客人沒人結帳。':'');
   const db=$('pcDine');db.textContent=S.dine?'休息（關閉內用）':'開放內用';db.className='eOpen'+(S.dine?' stop':'');
   const dbb=$('pcDineB');dbb.textContent=S.dine?'內用開放中':'內用休息中';dbb.className='bdg '+(S.dine?'ok':'');
   const wd=Math.round(S.wd||0);$('pcDineT').textContent='內用客人 '+(S.dn||[]).length+' 位　待整理座位 '+(S.ds||[]).length+'　餐區廁所整潔度 '+(100-wd)+'%'+(wd>=60?'（太髒了！客人變少）':'');
@@ -5536,7 +5575,9 @@ function posRender(){
   posSel=sel?sel.i:0;
   if(posWait){const w=cars.find(c=>c.i===posWait);if(w&&w.o.paid){posReceipt(w,posPayUsed);posWait=0}else if(!w)posWait=0}
   $('posClk').textContent=clock();
-  const q=cars.map(c=>{const pct=Math.max(0,(c.o.p-el)/c.o.m),n=IKEYS.reduce((a,k)=>a+(c.o.a[k]||0),0);return `<div class="qr${c.i===posSel?' sel':''}${c.o.paid?' paid':''}" data-i="${c.i}"><b>#${c.i}</b> <em>${c.o.paid?'已結帳':'待結帳'}</em><br>${n} 項　$${c.o.$}<div class="bar"><i style="width:${(pct*100).toFixed(0)}%;background:${pct>.5?'#4caf50':pct>.25?'#ffc72c':'#d62d20'}"></i></div></div>`}).join('')||'<div class="qe">目前沒有<br>客人點餐</div>';
+  const pick=cars.filter(c=>!c.o.paid).concat(cars.filter(c=>c.o.paid)).slice(0,ORDER_MAX);
+  if(sel&&!pick.includes(sel))pick[pick.length-1]=sel;
+  const q=cars.filter(c=>pick.includes(c)).map(c=>{const pct=Math.max(0,(c.o.p-el)/c.o.m),n=IKEYS.reduce((a,k)=>a+(c.o.a[k]||0),0);return `<div class="qr${c.i===posSel?' sel':''}${c.o.paid?' paid':''}" data-i="${c.i}"><b>#${c.i}</b> <em>${c.o.paid?'已結帳':'待結帳'}</em><br>${n} 項　$${c.o.$}<div class="bar"><i style="width:${(pct*100).toFixed(0)}%;background:${pct>.5?'#4caf50':pct>.25?'#ffc72c':'#d62d20'}"></i></div></div>`}).join('')||'<div class="qe">目前沒有<br>客人點餐</div>';
   if(q!==posCache.q){posCache.q=q;$('posQ').innerHTML=q}
   let h='',l='<div class="qe big">等待客人到店</div>',s='';
   if(sel){
