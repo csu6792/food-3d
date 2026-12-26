@@ -633,6 +633,8 @@ const STN={
   tb0:{n:'餐桌 1',x:-6.2,z:2.65,sx:-6.2,sz:1.2},tb1:{n:'餐桌 2',x:-2.6,z:2.65,sx:-2.6,sz:1.2},tb2:{n:'餐桌 3',x:.6,z:2.65,sx:.6,sz:1.2},tb3:{n:'餐桌 4',x:3.2,z:2.65,sx:3.2,sz:1.2},
   tb4:{n:'餐桌 5',x:-1.4,z:5.3,sx:-1.4,sz:4.0},tb5:{n:'卡座 1',x:5.9,z:3.0,sx:4.5,sz:3.4},tb6:{n:'卡座 2',x:5.9,z:4.6,sx:4.5,sz:4.2},   // 吃完的桌子要整理
   mop:{n:'拖把與水桶',x:-13.5,z:-6.25,sx:-13.5,sz:-5.75},   // 員工廁所
+  shut:{n:'鐵捲門開關',x:3.25,z:6.3,sx:3.25,sz:5.9},      // 大門旁（室內）
+  shut2:{n:'鐵捲門開關',x:3.3,z:6.95,sx:3.3,sz:7.35},     // 大門旁（室外），人在外面也開得了
   wcm:{n:'餐區廁所清潔',x:8.6,z:2.4,sx:8.3,sz:2.0}              // 餐區廁所要定期清潔
 };
 // 漢堡疊法：麵包 → 肉 → 生菜 → 沙拉醬 → 麵包（代號同手上物品）
@@ -1272,7 +1274,7 @@ function newGame(){
      up:sv?Object.assign({spd:0,pat:0,menu:0,shelf:0,grill:0,drink:0,hand:0,asm:0,mc:0},sv.up):{spd:0,pat:0,menu:0,shelf:0,grill:0,drink:0,hand:0,asm:0,mc:0},day:sv?sv.day:1,
      st:{},sh:Array(SHMAX).fill(null),hd:{},fk:[null,null,null],mk:[null,null],moil:OILMAX,rk:[],as:[0,1,2,3].map(()=>({L:[],b:0,c:0})),oil:OILMAX,ik:[null,null],lt:{k:1,d:1},dn:[],dnId:0,dnT:3,wc:[0,0],dine:false,wd:0,wdW:0,cs:[0,0,0,0]};
   DSEAT.forEach(x=>{x.o=0;x.dirty=0});
-  G.hp={};DMG.forEach(k=>{const v=sv&&sv.hp?sv.hp[k]:100;G.hp[k]=Number.isFinite(v)?Math.max(0,Math.min(100,v)):100});G.rep={};G.mop=null;G.mopOn=false;
+  G.hp={};DMG.forEach(k=>{const v=sv&&sv.hp?sv.hp[k]:100;G.hp[k]=Number.isFinite(v)?Math.max(0,Math.min(100,v)):100});G.rep={};G.mop=null;G.mopOn=false;G.shut=false;
   applyUp(G.up);
   for(const k in STN)if(STN[k].ns)G.st[k]=Array(STN[k].ns).fill(-1);
   lob.p.forEach(p=>G.hd[p.i]=[]);
@@ -1446,7 +1448,7 @@ function dnDecide(d){   // 吃完之後：上廁所、逛逛、或直接離開
 function dnTick(dt){
   if(!G.dn)return;
   G.dnT-=dt;
-  const on=G.open&&G.dine;
+  const on=G.open&&G.dine&&!G.shut;
   if(on&&G.dnT<=0){G.dnT=(9+Math.random()*12)*(1+G.wd/40);dnSpawn()}   // 廁所越髒，進來的客人越少
   if(on)G.wd=Math.min(100,G.wd+.015*dt);
   if(G.wd>=60&&!G.wdW){G.wdW=1;ev(null,'餐區廁所太髒了，內用客人會變少，請去清潔','bad','bad')}else if(G.wd<40)G.wdW=0;
@@ -1728,6 +1730,7 @@ function hostAct(pid,k,s){
     if(G.mop===pid){if(k==='E'||k==='F'){G.mop=null;G.mopOn=false;ev(pid,null,null,'drop')}}
     else if(k==='E'){if(G.mop)ev(pid,'拖把被別人拿走了','bad','bad');else if(H.length)ev(pid,'手上要空著才能拿拖把','bad','bad');else{G.mop=pid;G.mopOn=false;ev(pid,'拿到拖把了，按 X 或「拖」開始拖地','info','drop')}}
     bcSnap();return}
+  if(s==='shut'||s==='shut2'){if(k==='E')shutAct(pid);bcSnap();return}
   if(G.mop===pid&&s!=='swK'&&s!=='swD'){ev(pid,'先把拖把放回員工廁所的水桶','bad','bad');bcSnap();return}
   if(k==='E'&&G.hp[s]<=0&&!(G.st[s]||[]).some(t=>stState(s,t)>=2)){ev(pid,STN[s].n+'故障了，先維修才能製作','bad','bad');bcSnap();return}
   if(s==='frz'||s==='frz2')frzAct(pid,H,k);
@@ -1757,7 +1760,7 @@ function snapObj(){
   return{t:'snap',ph:G.ph,T:+G.t.toFixed(1),dur:G.dur,op:G.open?1:0,C:G.cash,OT:Math.round(G.openT),stk:G.stock,M:G.M,D:G.D,L:G.L,np:lob.p.length,
     cars:G.cars.map(c=>({i:c.id,x:+c.x.toFixed(2),k:c.k,v:c.v,s:c.s,o:c.ord})),
     st:Object.fromEntries(Object.entries(G.st).map(([k,a])=>[k,a.map(t=>t<0?-1:+t.toFixed(1))])),
-    sh:G.sh,oil:G.oil,mop:[G.mop,G.mopOn],hp:G.hp,rep:Object.fromEntries(Object.entries(G.rep).map(([k,r])=>[k,r.s])),hd:G.hd,fk:G.fk,mk:G.mk,moil:G.moil,rk:G.rk,as:G.as,ik:G.ik,up:G.up,day:G.day,lt:G.lt,
+    sh:G.sh,oil:G.oil,mop:[G.mop,G.mopOn],rs:!!G.shut,hp:G.hp,rep:Object.fromEntries(Object.entries(G.rep).map(([k,r])=>[k,r.s])),hd:G.hd,fk:G.fk,mk:G.mk,moil:G.moil,rk:G.rk,as:G.as,ik:G.ik,up:G.up,day:G.day,lt:G.lt,
     dn:(G.dn||[]).map(d=>[d.i,+d.x.toFixed(2),+d.z.toFixed(2),+d.a.toFixed(2),d.s,d.o[0],d.o[1],d.o[2],d.sk,d.hr,d.fem?1:0,(d.ph==='q'||d.ph==='pay')?d.ord:0,d.no,d.e?1:0,d.seat]),
     dine:G.dine?1:0,wd:Math.round(G.wd||0),ds:DSEAT.map((x,i)=>x.dirty?i:-1).filter(i=>i>=0),
     pk:(G.dn||[]).filter(d=>d.ord&&d.ord.tr.length&&!d.ord.got&&d.ph!=='out').map(d=>[d.no,d.ord.tr]),
@@ -2156,7 +2159,7 @@ function emoPose(u,g,e,t,w,mv){   // 套用動作姿勢；w＝淡入淡出權重
 function doAct(k){
   if(mode!=='play'||!near||!S||S.ph!=='play')return;
   repStop();
-  if(hasMop()&&near!=='mop'&&near!=='swK'&&near!=='swD'){if(k==='E')toast('先把拖把放回員工廁所的水桶','bad');return}
+  if(hasMop()&&near!=='mop'&&near!=='swK'&&near!=='swD'&&near!=='shut'&&near!=='shut2'){if(k==='E')toast('先把拖把放回員工廁所的水桶','bad');return}
   if(/^lk\d$/.test(near)){if(k==='E')openLocker();return}
   if(isPC(near)){if(k==='E')sitPC(near);return}
   if(isRest(near)){if(k==='E')sitRest(near);return}
@@ -2164,7 +2167,7 @@ function doAct(k){
   if(near==='dpos'){if(k==='E'){if(myRole()==='in')openPOS('cn');else toast('前櫃檯 POS 只有內用職位能操作','bad')}return}
   if((near==='frz'||near==='frz2')&&k==='E'){if(frzOpen)closeFrz();else openFrz();return}
   if(near==='sink'||near==='toilet'){if(k==='E')restroomAct(near);return}
-  if((near==='mop'||near==='swK'||near==='swD'||STN[near].ns)&&!holdFirst)return;   // 開關與機台：按一下只做一次，按住不連續
+  if((near==='mop'||near==='shut'||near==='shut2'||near==='swK'||near==='swD'||STN[near].ns)&&!holdFirst)return;   // 開關與機台：按一下只做一次，按住不連續
   if(isHost)hostAct(me.id,k,near);else send({t:'act',k,s:near});
 }
 let holdT=null,holdFirst=false;
@@ -2834,6 +2837,7 @@ let SITFROM=null;
 let SIT=null;
 const OZ=-5.85;   // 辦公室相對原設計座標的 z 位移（門開在廚房西牆 z=-1.7）
 const BLK=[{x0:-8.12,x1:-7.23,z0:-7.2,z1:-6.6},{x0:-8.75,x1:-6.85,z0:-5.5,z1:-4.35},{x0:-5.7,x1:-4.35,z0:-6.5,z1:-1.55},{x0:-3.05,x1:-1.95,z0:-3.3,z1:-1.5},{x0:-8.7,x1:-6.8,z0:-3.45,z1:-1.5},{x0:-.05,x1:5.58,z0:-2.75,z1:-1.35},{x0:5.585,x1:7.3,z0:-1.89,z1:-1.35},{x0:1.2,x1:3.2,z0:-5.5,z1:-4.1},{x0:3.55,x1:4.05,z0:-5.15,z1:-4.65},{x0:-10.3,x1:-9.1,z0:4.5,z1:5.5},{x0:-12.4,x1:-11.4,z0:-4.45,z1:-4.05},{x0:-14.72,x1:-14.28,z0:-6.55,z1:-5.9},{x0:-14.0,x1:-13.9,z0:-6.55,z1:-5.8},{x0:-14.5,x1:-13.3,z0:-4.5,z1:-4.05}];
+const SH={p:0};   // 鐵捲門放下的比例（0 全開～1 全關）
 function hit(x,z){
   const inA=x>=-9.95&&x<=7.05&&z>=-5.15&&z<=6.3||x>=-6.65&&x<=-4.85&&z>=-6.17&&z<=-5.0,inB=x>=-11.1&&x<=-9.9&&z>=-2.07&&z<=-1.33,inC=x>=-14.8&&x<=-11.0&&z>=-3.35&&z<=0.35,inD=x>=-1.7&&x<=-.7&&z>=-6.45&&z<=-3.8;
   const inK=(x>=-10.95&&x<=-9.95&&z>=-5.15&&z<=-4.45)||(x>=-9.95&&x<=-9.45&&z>=-5.15&&z<=-3.85);   // 新門口與走道
@@ -2842,7 +2846,9 @@ function hit(x,z){
   const inM=x>=-13.2&&x<=-12.4&&z>=-5.85&&z<=-5.35;     // 休息室→廁所的門
   const inE=x>=7.0&&x<=7.8&&z>=.9&&z<=1.7,inR=x>=7.75&&x<=10.0&&z>=.85&&z<=4.25;   // 餐區廁所：門洞與室內
   const inF=x>=-9.95&&x<=-6.6&&z>=-6.85&&z<=-5.0;   // 北側後通道（含小冰箱）
-  if(!(inF||inA||inB||inC||inD||inK||inL||inW||inM||inE||inR))return true;
+  const inG=x>=1.45&&x<=2.6&&z>=6.2&&z<=6.85,inO=x>=-12&&x<=10&&z>=6.75&&z<=15;   // 大門門口、室外
+  if(SH.p>.3&&z>6.2&&z<6.95&&x>.9&&x<3.1)return true;   // 鐵捲門放下時不能穿過
+  if(!(inG||inO||inF||inA||inB||inC||inD||inK||inL||inW||inM||inE||inR))return true;
   const r=.3;
   return BLK.some(b=>x>b.x0-r&&x<b.x1+r&&z>b.z0-r&&z<b.z1+r);
 }
@@ -4293,7 +4299,8 @@ addDoor({x:7.5,z:1.3,hz:1.74,w:.83,blk:[7.35,7.65,.88,1.72]}).npc=1;            
 function doorBlock(x,z){return DOORS.find(d=>Math.abs(d.a)<.9&&x>d.blk[0]&&x<d.blk[1]&&z>d.blk[2]&&z<d.blk[3])}
 function dinerNear(x,z,r){for(const id in dAv){const q=dAv[id].g.position;if(Math.hypot(q.x-x,q.z-z)<r)return q}return null}
 function updateDoor(dt){
-  const sfo=dinerNear(2.02,6.47,1.7)?1.5:0;   // 大門：有客人走近就往室內推開，離開後自動關上
+  const staffNear=Math.hypot(pl.x-2.02,pl.z-6.47)<1.3||Object.entries(avatars).some(([id,a])=>id!==me.id&&a.g.visible&&Math.hypot(a.g.position.x-2.02,a.g.position.z-6.47)<1.3);
+  const sfo=SH.p<.05&&(dinerNear(2.02,6.47,1.7)||staffNear)?1.5:0;   // 大門：有客人走近就往室內推開，離開後自動關上
   SF.forEach(l=>{l.a+=(sfo-l.a)*Math.min(1,dt*4);l.g.rotation.y=-l.s*l.a});
   DOORS.forEach(d=>{
     const dq=d.npc?dinerNear(d.x,d.z,1.2):null;
@@ -5923,6 +5930,7 @@ function moveLocal(dt){
     if(isPC(k)&&(pl.z<-3.7||pl.x>-10.6))continue;
     if(isRest(k)&&(pl.z>-3.7||pl.x>-10.6||pl.x<-12.75&&pl.z>-6.8))continue;   // 不隔牆選到座位
     if(asmLocked(k,S&&S.up))continue;
+    if(k==='shut'&&pl.z>6.55||k==='shut2'&&pl.z<=6.55)continue;   // 不隔著門選到另一面的開關
     const dx=STN[k].x-pl.x,dz=STN[k].z-pl.z,d=Math.hypot(dx,dz);if(d>1.9)continue;
     const dot=d>.01?(dx*fx+dz*fz)/d:1;if(d>.8&&dot<.15)continue;
     const sc=d-dot*.7;if(sc<bs){bs=sc;best=k}
@@ -5945,12 +5953,12 @@ function frame(ts){
     updateWin(dt);updateDoor(dt);updateLights(dt);updateFrz(dt);updateOil();
     renderer.clear();
     if(mode==='play'){
-      const mv=moveLocal(dt);updateAvatars(dt);updateDiners(dt);updateDine(dt);updateCars(dt);updateStations();updateMfry();updateFP();camUpdate(dt,mv);updateThrows(dt);updateThrowBtn();updateRest(dt,ts/1000);updateMachines(dt);updateMop(dt);
+      const mv=moveLocal(dt);updateAvatars(dt);updateDiners(dt);updateDine(dt);updateCars(dt);updateStations();updateMfry();updateFP();camUpdate(dt,mv);updateThrows(dt);updateThrowBtn();updateRest(dt,ts/1000);updateMachines(dt);updateMop(dt);updateShutter();
       if(near&&!isPC(near)&&!isRest(near)&&S&&S.ph==='play'){const isA=near.indexOf('asm')===0||near==='grill';ring.visible=true;ring.position.set(STN[near].x,isA?1.0:.05,STN[near].z);const s=(1+Math.sin(ts/150)*.08)*(isA?(near==='grill'?.9:.62):1);ring.scale.set(s,s,s)}else ring.visible=false;
       renderer.render(scene,cam);
       renderer.clearDepth();renderer.render(fpScene,fpCam);
     }else{
-      ring.visible=false;updateThrows(dt);updateThrowBtn();updateMachines(dt);updateMop(dt);updateDiners(dt);updateCars(dt);updateStations();updateMfry();idleCam(ts/1000);renderer.render(scene,cam);
+      ring.visible=false;updateThrows(dt);updateThrowBtn();updateMachines(dt);updateMop(dt);updateShutter();updateDiners(dt);updateCars(dt);updateStations();updateMfry();idleCam(ts/1000);renderer.render(scene,cam);
     }
   }catch(e){console.error(e)}
   requestAnimationFrame(frame);
@@ -6268,6 +6276,69 @@ function updateMop(dt){
 }
 $('bM').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();toggleMop()});
 
+/* ===== 餐廳鐵捲門：整面店面一起升降；關著就不會有內用客人上門（房主權威） ===== */
+function shutAct(pid){
+  if(!G.shut){
+    if((G.dn||[]).length){ev(pid,'店裡還有客人，不能關鐵捲門','bad','bad');return}
+    const inDoor=p=>p&&p.x>.8&&p.x<3.2&&p.z>6.1&&p.z<7.05;
+    if(lob.p.some(q=>inDoor(posOf(q.i)))){ev(pid,'門口有人，先讓開再關','bad','bad');return}
+  }
+  G.shut=!G.shut;ev(null,G.shut?'鐵捲門關閉中，內用客人不會進來':'鐵捲門打開了','info');
+}
+const shutTex=(bump)=>ctex(64,64,(g,W,H)=>{const q=g.createLinearGradient(0,0,0,H);
+  (bump?[[0,'#222'],[.18,'#fff'],[.7,'#999'],[1,'#222']]:[[0,'#5d646b'],[.18,'#d3d8dc'],[.55,'#aeb5bc'],[.9,'#868d94'],[1,'#4a5056']]).forEach(a=>q.addColorStop(a[0],a[1]));g.fillStyle=q;g.fillRect(0,0,W,H)},[1,1],bump);
+const SHW=17.6,SHH=2.92,SHX=-1.5,RSZ=6.76;
+const shutMap=shutTex(false),shutBump=shutTex(true);
+[shutMap,shutBump].forEach(t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping});
+const shutM=new THREE.MeshStandardMaterial({map:shutMap,bumpMap:shutBump,bumpScale:.02,metalness:.55,roughness:.42});
+const shutCurtain=new THREE.Mesh(new THREE.BoxGeometry(SHW,1,.045),shutM);shutCurtain.visible=false;scene.add(shutCurtain);
+const shutBar=new THREE.Group();scene.add(shutBar);
+(function(){
+  const dk=new THREE.MeshStandardMaterial({color:LC('#4b5157'),metalness:.6,roughness:.45});
+  ME(new THREE.BoxGeometry(SHW+.14,.26,.26),dk,SHX,3.05,RSZ+.1,scene);            // 捲箱
+  [-SHW/2,-SHW/6,SHW/6,SHW/2].forEach(x=>{if(Math.abs(SHX+x-2.02)>1.2)ME(new THREE.BoxGeometry(.07,2.95,.1),dk,SHX+x,1.47,RSZ,scene)});   // 導軌
+  ME(new THREE.BoxGeometry(SHW,.075,.085),dk,0,0,0,shutBar);
+  [-4.2,0,4.2,3.52].forEach(x=>ME(new THREE.BoxGeometry(.22,.035,.05),MOPM.dk,x,.02,.06,shutBar));
+  // 室內、室外的按鈕盒
+  const lab=ctex(128,192,(g,W,H)=>{g.fillStyle='#e9e6df';g.fillRect(0,0,W,H);g.fillStyle='#22252a';g.font='900 26px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText('鐵捲門',W/2,26);
+    [['#2e9e4a','▲ 開',78],['#d62d20','▼ 關',140]].forEach(a=>{g.fillStyle=a[0];g.beginPath();g.arc(W/2,a[2],28,0,7);g.fill();g.fillStyle='#fff';g.font='900 22px '+FONT;g.fillText(a[1],W/2,a[2]+1)})});
+  const face=new THREE.MeshStandardMaterial({map:lab,roughness:.5});
+  [[3.25,6.34,-1],[3.3,6.93,1]].forEach(([x,z,d])=>{
+    ME(new THREE.BoxGeometry(.26,.38,.08),dk,x,1.22,z,scene);
+    const f=ME(new THREE.PlaneGeometry(.22,.33),face,x,1.22,z+d*.042,scene);if(d<0)f.rotation.y=Math.PI;
+    if(d>0)ME(new THREE.CylinderGeometry(.035,.035,1.05,10),dk,x,.52,z,scene);
+  });
+})();
+// 室外停車格的車子與灌木不能穿過
+[-9.9,-5.5,1.1,5.5].forEach(x=>BLK.push({x0:x-1,x1:x+1,z0:9.0,z1:13.0}));
+for(let i=0;i<=4;i++){const x=-9.2+i*2.2;BLK.push({x0:x-.4,x1:x+.4,z0:8.55,z1:9.25})}
+let shutSndB=null,shutClank=null;
+function shutSounds(){
+  if(shutSndB)return;ac();const sr=AC.sampleRate;
+  shutSndB=AC.createBuffer(1,sr*.5,sr);let d=shutSndB.getChannelData(0),a=0;
+  for(let i=0;i<d.length;i++){const t=i/sr,n=Math.random()*2-1;a+=.12*(n-a);const slat=Math.exp(-((t*14)%1)/.09);   // 馬達嗡嗡＋葉片一節節敲擊
+    d[i]=(Math.sin(6.283*98*t)*.22+Math.sin(6.283*196*t)*.12+a*.35+a*slat*1.5+Math.sin(6.283*740*t)*slat*.07)*Math.min(1,t*25,(.5-t)*25)}
+  shutClank=AC.createBuffer(1,sr*.8|0,sr);d=shutClank.getChannelData(0);
+  for(let i=0;i<d.length;i++){const t=i/sr;d[i]=(Math.random()*2-1)*Math.exp(-t/.025)*.8+[92,233,411,655,1180].reduce((v,f,k)=>v+Math.sin(6.283*f*t)*Math.exp(-t/(.22-k*.03))*(.35-k*.05),0)}
+}
+function shutPlay(b,v){if(muted||mode!=='play')return;const q=Math.max(.12,1-Math.hypot(pl.x-2,pl.z-6.5)/16);try{playBuf(b(),v*q,1,0)}catch(e){}}
+let shutNext=0,shutInit=false;
+function updateShutter(){   // 用實際經過時間，畫面卡頓時升降速度不變
+  const tn=performance.now(),dt=Math.min(1,(tn-(updateShutter.l||tn))/1000);updateShutter.l=tn;
+  const want=mode==='play'&&S&&S.rs?1:0;
+  if(mode!=='play'||!S){SH.p=0;shutInit=false}
+  else if(!shutInit){SH.p=want;shutInit=true}   // 中途加入直接顯示目前狀態
+  else if(SH.p!==want){
+    SH.p=want>SH.p?Math.min(1,SH.p+dt/3.2):Math.max(0,SH.p-dt/3.2);
+    const t=performance.now();if(t>shutNext){shutNext=t+470;shutPlay(()=>{shutSounds();return shutSndB},.55)}
+    if(SH.p===want){shutNext=0;shutPlay(()=>{shutSounds();return shutClank},want?.9:.5)}
+  }
+  const h=SHH*SH.p;
+  shutCurtain.visible=h>.01;shutCurtain.scale.y=Math.max(.001,h);shutCurtain.position.set(SHX,SHH-h/2,RSZ);
+  shutMap.repeat.set(1,Math.max(.01,h/.11));shutBump.repeat.copy(shutMap.repeat);
+  shutBar.position.set(SHX,SHH-h,RSZ);
+}
+
 /* ===== HUD ===== */
 function promptFor(s){
   let r=promptFor0(s);
@@ -6281,6 +6352,7 @@ function promptFor(s){
 }
 function promptFor0(s){
   const H=(S.hd&&S.hd[me.id])||[],st=STN[s];
+  if(s==='shut'||s==='shut2'){const n=(S.dn||[]).length;return S.rs?'E 打開鐵捲門':n?'店裡還有 '+n+' 位客人，不能關鐵捲門':'E 關閉鐵捲門'}
   if(s==='mop'){const m=S.mop||[];return m[0]===me.id?'E 把拖把放回水桶':m[0]?'拖把被別人拿走了':H.length?'手上要空著才能拿拖把':'E 拿拖把'}
   if(hasMop()&&s!=='swK'&&s!=='swD')return '手上拿著拖把（X 或「拖」拖地，放回員工廁所水桶）';
   if(/^lk\d$/.test(s))return 'E 打開置物櫃（換裝）';
