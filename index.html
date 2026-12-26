@@ -151,6 +151,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b0f0a;color:#fff;fon
 #bK,#bR{display:none;width:62px;height:62px;z-index:5}
 #bK{right:max(18px,env(safe-area-inset-right));bottom:190px;background:radial-gradient(circle at 35% 25%,#d9c2ff,#9a6ae8 55%,#6a3ab8);color:#fff;text-shadow:0 1px 2px #0008}
 #bR{right:max(90px,env(safe-area-inset-right));bottom:228px;background:radial-gradient(circle at 35% 25%,#c4f5d0,#42c46a 55%,#1f8a46);color:#fff;text-shadow:0 1px 2px #0008}
+#bM{display:none;width:62px;height:62px;z-index:5;right:max(90px,env(safe-area-inset-right));bottom:228px;background:radial-gradient(circle at 35% 25%,#c8ecff,#46aee8 55%,#1c6fae);color:#fff;text-shadow:0 1px 2px #0008}
+#bM b{font-size:21px}#bM small{font-size:9px}#bM.show{display:flex}#bM.on{box-shadow:0 0 0 4px #fff,0 0 14px 6px #46aee8}
 #bK.show,#bR.show{display:flex}#bK b,#bR b{font-size:21px}#bK small,#bR small{font-size:9px}
 #rep{position:absolute;left:50%;top:38%;transform:translateX(-50%);z-index:6;display:none;width:min(330px,88vw);padding:12px 14px;border-radius:14px;background:#140f0ce6;border:2px solid #ffc72c;color:#fff;text-align:center;font-weight:800;pointer-events:auto}
 #rep .bar{height:14px;border-radius:7px;background:#444;overflow:hidden;margin:8px 0}#rep .bar i{display:block;height:100%}
@@ -538,8 +540,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b0f0a;color:#fff;fon
   <div id="cross"></div><div id="joy"><i></i></div>
   <button class="ab" id="bE"><b>E</b><small>操作</small></button><button class="ab" id="bF"><b>F</b><small>放回</small></button>
   <button class="ab" id="bT" type="button"><b>丟</b><small>Q</small></button>
-  <button class="ab" id="bK" type="button"><b>踢</b><small>V</small></button><button class="ab" id="bR" type="button"><b>修</b><small>R</small></button>
-  <div id="tip" class="glass"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移動　<kbd>Shift</kbd> 跑<br><kbd>E</kbd> 操作／拿取　<kbd>F</kbd> 放回　<kbd>Q</kbd> 丟　<kbd>V</kbd> 踢機台　<kbd>R</kbd> 維修<br>點一下畫面鎖定滑鼠看四周</div><button id="emoB" type="button">動作</button><div id="emoM"></div><button id="mute">音效 開</button><div id="frzUI" class="glass"><div class="fh"><b>冷凍冰箱</b><button id="frzX" type="button" aria-label="關門">✕</button></div><div class="fb"><button type="button" data-f="n">雞塊<small></small></button><button type="button" data-f="f">薯條<small></small></button><button type="button" data-f="p">肉排<small></small></button><button type="button" data-f="c">雞排<small></small></button><button type="button" data-f="h">魚排<small></small></button></div></div><button id="tapw">點地走路 關</button>
+  <button class="ab" id="bK" type="button"><b>踢</b><small>V</small></button><button class="ab" id="bR" type="button"><b>修</b><small>R</small></button><button class="ab" id="bM" type="button"><b>拖</b><small>X</small></button>
+  <div id="tip" class="glass"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移動　<kbd>Shift</kbd> 跑<br><kbd>E</kbd> 操作／拿取　<kbd>F</kbd> 放回　<kbd>Q</kbd> 丟　<kbd>V</kbd> 踢機台　<kbd>R</kbd> 維修　<kbd>X</kbd> 拖地<br>點一下畫面鎖定滑鼠看四周</div><button id="emoB" type="button">動作</button><div id="emoM"></div><button id="mute">音效 開</button><div id="frzUI" class="glass"><div class="fh"><b>冷凍冰箱</b><button id="frzX" type="button" aria-label="關門">✕</button></div><div class="fb"><button type="button" data-f="n">雞塊<small></small></button><button type="button" data-f="f">薯條<small></small></button><button type="button" data-f="p">肉排<small></small></button><button type="button" data-f="c">雞排<small></small></button><button type="button" data-f="h">魚排<small></small></button></div></div><button id="tapw">點地走路 關</button>
 </div>
 
 <canvas id="splat"></canvas><div id="splatMsg" role="status"></div>
@@ -630,6 +632,7 @@ const STN={
   pickup:{n:'取餐區',x:-3.1,z:-.45,sx:-3.1,sz:-.95},          // 餐點放到取餐口，內用客人自己來拿
   tb0:{n:'餐桌 1',x:-6.2,z:2.65,sx:-6.2,sz:1.2},tb1:{n:'餐桌 2',x:-2.6,z:2.65,sx:-2.6,sz:1.2},tb2:{n:'餐桌 3',x:.6,z:2.65,sx:.6,sz:1.2},tb3:{n:'餐桌 4',x:3.2,z:2.65,sx:3.2,sz:1.2},
   tb4:{n:'餐桌 5',x:-1.4,z:5.3,sx:-1.4,sz:4.0},tb5:{n:'卡座 1',x:5.9,z:3.0,sx:4.5,sz:3.4},tb6:{n:'卡座 2',x:5.9,z:4.6,sx:4.5,sz:4.2},   // 吃完的桌子要整理
+  mop:{n:'拖把與水桶',x:-13.5,z:-6.25,sx:-13.5,sz:-5.75},   // 員工廁所
   wcm:{n:'餐區廁所清潔',x:8.6,z:2.4,sx:8.3,sz:2.0}              // 餐區廁所要定期清潔
 };
 // 漢堡疊法：麵包 → 肉 → 生菜 → 沙拉醬 → 麵包（代號同手上物品）
@@ -1158,7 +1161,7 @@ function hRole(o){const p=lob.p.find(x=>x.i===o.f);if(p&&ROLES[o.r]){p.r=o.r;bca
 function dropPlayer(id){
   const i=lob.p.findIndex(p=>p.i===id);if(i<0)return;
   if(lob.ph!=='lobby')gone[lob.p[i].n]={c:lob.p[i].c,r:lob.p[i].r};
-  lob.p.splice(i,1);if(G&&G.hd)delete G.hd[id];if(G&&G.rep)delete G.rep[id];delete remote[id];bcastLob();
+  lob.p.splice(i,1);if(G&&G.hd)delete G.hd[id];if(G&&G.rep)delete G.rep[id];if(G&&G.mop===id){G.mop=null;G.mopOn=false}delete remote[id];bcastLob();
 }
 function bcastLob(){send({t:'lob',h:me.id,p:lob.p,ph:lob.ph});if(mode==='lobby')renderLobby()}
 function hCmd(o){if(G&&G.ph==='play')doCmd(o.f,o.a,o.k,o.n)}
@@ -1269,7 +1272,7 @@ function newGame(){
      up:sv?Object.assign({spd:0,pat:0,menu:0,shelf:0,grill:0,drink:0,hand:0,asm:0,mc:0},sv.up):{spd:0,pat:0,menu:0,shelf:0,grill:0,drink:0,hand:0,asm:0,mc:0},day:sv?sv.day:1,
      st:{},sh:Array(SHMAX).fill(null),hd:{},fk:[null,null,null],mk:[null,null],moil:OILMAX,rk:[],as:[0,1,2,3].map(()=>({L:[],b:0,c:0})),oil:OILMAX,ik:[null,null],lt:{k:1,d:1},dn:[],dnId:0,dnT:3,wc:[0,0],dine:false,wd:0,wdW:0,cs:[0,0,0,0]};
   DSEAT.forEach(x=>{x.o=0;x.dirty=0});
-  G.hp={};DMG.forEach(k=>{const v=sv&&sv.hp?sv.hp[k]:100;G.hp[k]=Number.isFinite(v)?Math.max(0,Math.min(100,v)):100});G.rep={};
+  G.hp={};DMG.forEach(k=>{const v=sv&&sv.hp?sv.hp[k]:100;G.hp[k]=Number.isFinite(v)?Math.max(0,Math.min(100,v)):100});G.rep={};G.mop=null;G.mopOn=false;
   applyUp(G.up);
   for(const k in STN)if(STN[k].ns)G.st[k]=Array(STN[k].ns).fill(-1);
   lob.p.forEach(p=>G.hd[p.i]=[]);
@@ -1303,7 +1306,7 @@ function hostTick(){
   if(G.ph!=='play')return;
   G.t+=dt;
   if(G.open)G.openT+=dt;
-  hostRepair();
+  hostRepair();dnThrowBack();
   for(const k in G.st)G.st[k]=G.st[k].map(t=>t>=0?t+dt:t);
   let idx=0;
   for(const c of G.cars){
@@ -1721,6 +1724,11 @@ function hostAct(pid,k,s){
   if(s==='wcm'){if(k==='E')wcClean(pid);bcSnap();return}
   if(s==='pickup'){if(k==='E')pickupAct(pid,H);bcSnap();return}
   delete G.rep[pid];   // 做其他事就中斷維修
+  if(s==='mop'){
+    if(G.mop===pid){if(k==='E'||k==='F'){G.mop=null;G.mopOn=false;ev(pid,null,null,'drop')}}
+    else if(k==='E'){if(G.mop)ev(pid,'拖把被別人拿走了','bad','bad');else if(H.length)ev(pid,'手上要空著才能拿拖把','bad','bad');else{G.mop=pid;G.mopOn=false;ev(pid,'拿到拖把了，按 X 或「拖」開始拖地','info','drop')}}
+    bcSnap();return}
+  if(G.mop===pid&&s!=='swK'&&s!=='swD'){ev(pid,'先把拖把放回員工廁所的水桶','bad','bad');bcSnap();return}
   if(k==='E'&&G.hp[s]<=0&&!(G.st[s]||[]).some(t=>stState(s,t)>=2)){ev(pid,STN[s].n+'故障了，先維修才能製作','bad','bad');bcSnap();return}
   if(s==='frz'||s==='frz2')frzAct(pid,H,k);
   else if(k==='F'){
@@ -1749,7 +1757,7 @@ function snapObj(){
   return{t:'snap',ph:G.ph,T:+G.t.toFixed(1),dur:G.dur,op:G.open?1:0,C:G.cash,OT:Math.round(G.openT),stk:G.stock,M:G.M,D:G.D,L:G.L,np:lob.p.length,
     cars:G.cars.map(c=>({i:c.id,x:+c.x.toFixed(2),k:c.k,v:c.v,s:c.s,o:c.ord})),
     st:Object.fromEntries(Object.entries(G.st).map(([k,a])=>[k,a.map(t=>t<0?-1:+t.toFixed(1))])),
-    sh:G.sh,oil:G.oil,hp:G.hp,rep:Object.fromEntries(Object.entries(G.rep).map(([k,r])=>[k,r.s])),hd:G.hd,fk:G.fk,mk:G.mk,moil:G.moil,rk:G.rk,as:G.as,ik:G.ik,up:G.up,day:G.day,lt:G.lt,
+    sh:G.sh,oil:G.oil,mop:[G.mop,G.mopOn],hp:G.hp,rep:Object.fromEntries(Object.entries(G.rep).map(([k,r])=>[k,r.s])),hd:G.hd,fk:G.fk,mk:G.mk,moil:G.moil,rk:G.rk,as:G.as,ik:G.ik,up:G.up,day:G.day,lt:G.lt,
     dn:(G.dn||[]).map(d=>[d.i,+d.x.toFixed(2),+d.z.toFixed(2),+d.a.toFixed(2),d.s,d.o[0],d.o[1],d.o[2],d.sk,d.hr,d.fem?1:0,(d.ph==='q'||d.ph==='pay')?d.ord:0,d.no,d.e?1:0,d.seat]),
     dine:G.dine?1:0,wd:Math.round(G.wd||0),ds:DSEAT.map((x,i)=>x.dirty?i:-1).filter(i=>i>=0),
     pk:(G.dn||[]).filter(d=>d.ord&&d.ord.tr.length&&!d.ord.got&&d.ph!=='out').map(d=>[d.no,d.ord.tr]),
@@ -1761,12 +1769,32 @@ function bcSnap(){const o=snapObj();send(o);applySnap(JSON.parse(JSON.stringify(
 const THROW_R=8,THROW_CD=800,thrownAt={};
 function hostThrow(pid,to){
   const H=G&&G.hd[pid];if(!H||!H.length||pid===to)return;
-  const by=lob.p.find(p=>p.i===pid),tg=lob.p.find(p=>p.i===to);if(!by||!tg||!G.hd[to])return;
+  const by=lob.p.find(p=>p.i===pid);if(!by)return;
+  const cu=String(to)[0]==='#'?(G.dn||[]).find(d=>'#'+d.i===to):null;   // 丟內用客人
+  const tg=cu?{n:'內用客人 #'+cu.no}:lob.p.find(p=>p.i===to);if(!tg||(!cu&&!G.hd[to]))return;
   const pos=id=>id===me.id?pl:remote[id]&&remote[id].tx!==undefined?{x:remote[id].tx,z:remote[id].tz}:null;
-  const a=pos(pid),b=pos(to);if(!a||!b||Math.hypot(a.x-b.x,a.z-b.z)>THROW_R+1.5)return;   // 多給一點網路延遲的寬限
+  const a=pos(pid),b=cu||pos(to);if(!a||!b||Math.hypot(a.x-b.x,a.z-b.z)>THROW_R+1.5)return;   // 多給一點網路延遲的寬限
   if(now()-(thrownAt[pid]||0)<THROW_CD)return;thrownAt[pid]=now();
   const o={t:'hit',by:pid,to,it:H.pop(),n:by.n,tn:tg.n};
-  delete G.rep[pid];send(o);cHit(o);bcSnap();
+  delete G.rep[pid];send(o);cHit(o);
+  // 手上／托盤有餐點的客人，有機會回丟
+  if(cu&&!cu.rb&&dnFood(cu).length&&Math.random()<DN_BACK)cu.rb={to:pid,at:now()+900+Math.random()*700};
+  bcSnap();
+}
+const DN_BACK=.65;
+const dnFood=d=>d.ord&&d.ord.got&&d.ph!=='done'?d.ord.tr:[];   // 拿到餐、還沒吃完
+function dnThrowBack(){
+  let ch=false;
+  for(const d of G.dn||[]){
+    if(!d.rb||now()<d.rb.at)continue;
+    const to=d.rb.to;d.rb=null;
+    const F=dnFood(d),tg=lob.p.find(p=>p.i===to),p=to===me.id?pl:remote[to]&&remote[to].tx!==undefined?{x:remote[to].tx,z:remote[to].tz}:null;
+    if(!F.length||!tg||!p||Math.hypot(d.x-p.x,d.z-p.z)>THROW_R+1.5||wallBetween(d.x,d.z,p.x,p.z))continue;   // 走遠或躲到牆後就丟不到
+    const it=F.splice(Math.random()*F.length|0,1)[0];
+    const o={t:'hit',by:'#'+d.i,to,it,n:'內用客人 #'+d.no,tn:tg.n};
+    send(o);cHit(o);ch=true;
+  }
+  if(ch)bcSnap();
 }
 const RAY=new THREE.Raycaster();
 function wallBetween(x,z,tx,tz){   // 胸口與頭部兩條線都被擋住才算有牆
@@ -1791,6 +1819,11 @@ function throwTarget(){   // 面前扇形範圍內、最接近準心的玩家
     const dot=d>.01?(dx*fx+dz*fz)/d:1;if(dot<(d<1.5?.5:.82))continue;
     const sc=(1-dot)*12+d*.2;if(sc<bs){bs=sc;best={id,x:g.position.x,z:g.position.z}}
   }
+  for(const id in dAv){   // 內用客人
+    const g=dAv[id].g,dx=g.position.x-pl.x,dz=g.position.z-pl.z,d=Math.hypot(dx,dz);if(d>THROW_R)continue;
+    const dot=d>.01?(dx*fx+dz*fz)/d:1;if(dot<(d<1.5?.5:.82))continue;
+    const sc=(1-dot)*12+d*.2;if(sc<bs){bs=sc;best={id:'#'+id,x:g.position.x,z:g.position.z}}
+  }
   return best;
 }
 let lastThrow=0;
@@ -1800,7 +1833,7 @@ function doThrow(){
   if(!H.length){toast('手上沒有東西可以丟','bad');return}
   if(now()-lastThrow<THROW_CD)return;
   const t=throwTarget();
-  if(!t){toast('面向附近的玩家再丟','bad');return}
+  if(!t){toast('面向附近的玩家或內用客人再丟','bad');return}
   if(wallBetween(pl.x,pl.z,t.x,t.z)){toast('中間有牆擋住了','bad');return}
   lastThrow=now();EMO=null;repStop();
   if(isHost)hostThrow(me.id,t.id);else send({t:'throw',to:t.id});
@@ -1845,6 +1878,7 @@ function splatSnd(){
 }
 
 const FLY=[],PARTS=[];let swing=0;
+const thrEnt=id=>String(id)[0]==='#'?dAv[String(id).slice(1)]:avatars[id];
 function cHit(o){
   if(mode!=='play'||!o)return;
   let from;
@@ -1852,20 +1886,21 @@ function cHit(o){
     swing=performance.now();
     from=new THREE.Vector3(pl.x-Math.sin(LK.yaw)*.5,1.35,pl.z-Math.cos(LK.yaw)*.5);
   }else{
-    const a=avatars[o.by];if(!a)return;
+    const a=thrEnt(o.by);if(!a)return;
+    dnSay(a,o.by,'還給你！');
     a.swing=performance.now();from=a.g.position.clone();from.y=1.35;
   }
-  const to=o.to===me.id?new THREE.Vector3(pl.x,1.45,pl.z):avatars[o.to]&&avatars[o.to].g.position;
+  const to=o.to===me.id?new THREE.Vector3(pl.x,1.45,pl.z):thrEnt(o.to)&&thrEnt(o.to).g.position;
   if(!to)return;
   const m=itemMesh(o.it);m.scale.setScalar(1.3);m.position.copy(from);scene.add(m);
   FLY.push({o,m,from,t:performance.now(),dur:Math.min(.75,.22+Math.hypot(to.x-from.x,to.z-from.z)*.065)});
   snd(330,.16,'triangle',.05,260);
 }
 function landHit(o){
-  const p=splOf(o.it),cols=(p.c||[]).concat(p.b.map(b=>b[1])),a=avatars[o.to],me2=o.to===me.id;
+  const p=splOf(o.it),cols=(p.c||[]).concat(p.b.map(b=>b[1])),a=thrEnt(o.to),me2=o.to===me.id;
   const at=me2?new THREE.Vector3(pl.x,1.4,pl.z):a?a.g.position.clone().setY(a.g.position.y+1.4):null;
   splatSnd();
-  if(a&&!me2)dressAvatar(a,o.it);
+  if(a&&!me2){dressAvatar(a,o.it);dnSay(a,o.to,'喂！')}
   if(at){
     if(!me2)for(let i=0;i<22;i++){
       const m=new THREE.Mesh(new THREE.SphereGeometry(.018+Math.random()*.03,6,4),new THREE.MeshBasicMaterial({color:cols[i%cols.length]||'#c9a050',transparent:true}));
@@ -1874,6 +1909,10 @@ function landHit(o){
     }
   }
   if(me2)splatScreen(o);else if(o.by===me.id)toast('命中 '+o.tn+'！','ok');
+}
+function dnSay(v,id,text){   // 客人頭上的對話泡泡
+  if(String(id)[0]!=='#'||!v.sp)return;
+  v.bub=2.2;v.bt=6;v.sp.material.map=dbTex(text);v.sp.material.needsUpdate=true;v.sp.visible=true;
 }
 function killTree(o){   // 特效用完就釋放（itemMesh 的材質有共用快取，不在這裡釋放）
   if(o.parent)o.parent.remove(o);
@@ -1910,7 +1949,7 @@ function updateThrows(dt){
     return;
   }
   for(let i=FLY.length-1;i>=0;i--){
-    const f=FLY[i],k=(t-f.t)/1000/f.dur,a=avatars[f.o.to];
+    const f=FLY[i],k=(t-f.t)/1000/f.dur,a=thrEnt(f.o.to);
     const to=f.o.to===me.id?new THREE.Vector3(pl.x-Math.sin(LK.yaw)*.25,1.5,pl.z-Math.cos(LK.yaw)*.25):a?a.g.position.clone().setY(1.4):null;
     if(!to||k>=1){scene.remove(f.m);FLY.splice(i,1);if(to)landHit(f.o);continue}
     f.m.position.lerpVectors(f.from,to,k);f.m.position.y+=Math.sin(k*Math.PI)*.55;
@@ -1924,8 +1963,8 @@ function updateThrows(dt){
     if(p.t>1.6){scene.remove(p.m);p.m.geometry.dispose();p.m.material.dispose();PARTS.splice(i,1)}
   }
   // 丟的人揮手、被丟的人後仰甩手、身上的東西往下流
-  for(const id in avatars){
-    const a=avatars[id],g=a.g,u=g.userData;
+  for(const a of Object.values(avatars).concat(Object.values(dAv))){
+    const g=a.g,u=g.userData;
     g.rotation.order='YXZ';g.rotation.x=0;
     if(a.swing){
       const k=(t-a.swing)/450;
@@ -2117,6 +2156,7 @@ function emoPose(u,g,e,t,w,mv){   // 套用動作姿勢；w＝淡入淡出權重
 function doAct(k){
   if(mode!=='play'||!near||!S||S.ph!=='play')return;
   repStop();
+  if(hasMop()&&near!=='mop'&&near!=='swK'&&near!=='swD'){if(k==='E')toast('先把拖把放回員工廁所的水桶','bad');return}
   if(/^lk\d$/.test(near)){if(k==='E')openLocker();return}
   if(isPC(near)){if(k==='E')sitPC(near);return}
   if(isRest(near)){if(k==='E')sitRest(near);return}
@@ -2124,7 +2164,7 @@ function doAct(k){
   if(near==='dpos'){if(k==='E'){if(myRole()==='in')openPOS('cn');else toast('前櫃檯 POS 只有內用職位能操作','bad')}return}
   if((near==='frz'||near==='frz2')&&k==='E'){if(frzOpen)closeFrz();else openFrz();return}
   if(near==='sink'||near==='toilet'){if(k==='E')restroomAct(near);return}
-  if((near==='swK'||near==='swD'||STN[near].ns)&&!holdFirst)return;   // 開關與機台：按一下只做一次，按住不連續
+  if((near==='mop'||near==='swK'||near==='swD'||STN[near].ns)&&!holdFirst)return;   // 開關與機台：按一下只做一次，按住不連續
   if(isHost)hostAct(me.id,k,near);else send({t:'act',k,s:near});
 }
 let holdT=null,holdFirst=false;
@@ -2136,7 +2176,7 @@ addEventListener('keydown',e=>{
   if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();
   if(keys[k])return;keys[k]=1;
   if(k==='e')holdStart('E');else if(k==='f')holdStart('F');
-  else if(k==='q')doThrow();else if(k==='v')doKick();else if(k==='r')toggleRepair();else if(k==='t')payRepair();else if(k==='g')emoMenu();else if($('emoM').classList.contains('on')&&/^[1-5]$/.test(k))doEmote(+k-1);
+  else if(k==='q')doThrow();else if(k==='v')doKick();else if(k==='r')toggleRepair();else if(k==='t')payRepair();else if(k==='x')toggleMop();else if(k==='g')emoMenu();else if($('emoM').classList.contains('on')&&/^[1-5]$/.test(k))doEmote(+k-1);
 });
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();keys[k]=0;if(k==='e'||k===' '||k==='f')holdStop()});
 addEventListener('blur',()=>{Object.keys(keys).forEach(k=>keys[k]=0);holdStop()});
@@ -5532,7 +5572,7 @@ function updateDiners(dt){
     }
     v.tx=a[1];v.tz=a[2];v.ta=a[3];v.s=a[4];
   }
-  for(const id in dAv)if(!seen[id]){scene.remove(dAv[id].g);delete dAv[id]}
+  for(const id in dAv)if(!seen[id]){if(dAv[id].gunk)killTree(dAv[id].gunk);scene.remove(dAv[id].g);delete dAv[id]}
   const ids=Object.keys(dAv);
   for(const id of ids){
     const v=dAv[id],g=v.g,u=g.userData,k=Math.min(1,dt*9);
@@ -5588,6 +5628,7 @@ function updateAvatars(dt){
       else emoPose(u,g,em.e,et,Math.min(1,et/.25,(dur-et)/.25),moving);
     }
     if(a.kickT){const q=(performance.now()-a.kickT)/450;if(q>=1)a.kickT=0;else{const w=Math.sin(q*Math.PI);u.legR.rotation.x=-1.45*w;u.knR.rotation.x=.25*(1-w)}}
+    mopPose(id,u,g);
     // 手上拿的東西
     const H=(S&&S.hd&&S.hd[id])||[],hk=H.join(',');
     if(hk!==u.hk){
@@ -5904,12 +5945,12 @@ function frame(ts){
     updateWin(dt);updateDoor(dt);updateLights(dt);updateFrz(dt);updateOil();
     renderer.clear();
     if(mode==='play'){
-      const mv=moveLocal(dt);updateAvatars(dt);updateDiners(dt);updateDine(dt);updateCars(dt);updateStations();updateMfry();updateFP();camUpdate(dt,mv);updateThrows(dt);updateThrowBtn();updateRest(dt,ts/1000);updateMachines(dt);
+      const mv=moveLocal(dt);updateAvatars(dt);updateDiners(dt);updateDine(dt);updateCars(dt);updateStations();updateMfry();updateFP();camUpdate(dt,mv);updateThrows(dt);updateThrowBtn();updateRest(dt,ts/1000);updateMachines(dt);updateMop(dt);
       if(near&&!isPC(near)&&!isRest(near)&&S&&S.ph==='play'){const isA=near.indexOf('asm')===0||near==='grill';ring.visible=true;ring.position.set(STN[near].x,isA?1.0:.05,STN[near].z);const s=(1+Math.sin(ts/150)*.08)*(isA?(near==='grill'?.9:.62):1);ring.scale.set(s,s,s)}else ring.visible=false;
       renderer.render(scene,cam);
       renderer.clearDepth();renderer.render(fpScene,fpCam);
     }else{
-      ring.visible=false;updateThrows(dt);updateThrowBtn();updateMachines(dt);updateDiners(dt);updateCars(dt);updateStations();updateMfry();idleCam(ts/1000);renderer.render(scene,cam);
+      ring.visible=false;updateThrows(dt);updateThrowBtn();updateMachines(dt);updateMop(dt);updateDiners(dt);updateCars(dt);updateStations();updateMfry();idleCam(ts/1000);renderer.render(scene,cam);
     }
   }catch(e){console.error(e)}
   requestAnimationFrame(frame);
@@ -5939,6 +5980,7 @@ function posOf(id){return id===me.id?pl:remote[id]&&remote[id].tx!==undefined?{x
 function hostMc(pid,a,st){
   if(!G||G.ph!=='play')return;
   if(a==='stop'){delete G.rep[pid];bcSnap();return}
+  if(a==='mopOn'||a==='mopOff'){if(G.mop===pid){G.mopOn=a==='mopOn';delete G.rep[pid];bcSnap()}return}
   if(!DMG.includes(st)||!G.hd[pid]||asmLocked(st,G.up))return;
   const p=posOf(pid);if(!p||Math.hypot(p.x-STN[st].x,p.z-STN[st].z)>2.8)return;
   if(a==='kick'){
@@ -5971,6 +6013,7 @@ function canMc(){return mode==='play'&&S&&S.ph==='play'&&S.hp&&!pcOpen&&!posOpen
 function repStop(){if(!MYREP)return;MYREP=null;mcReq('stop')}
 function toggleRepair(){
   if(!canMc())return;
+  if(hasMop()){toast('拿著拖把不能維修，先放回水桶','bad');return}
   if(MYREP){repStop();toast('已停止維修','info');return}
   if(!DMG.includes(near)){toast('靠近機台才能維修','bad');return}
   if(S.hp[near]>=100){toast('這台不用修','info');return}
@@ -6116,7 +6159,7 @@ function updateMachines(dt){
   // 按鈕與維修面板
   const nm=on&&!SIT&&DMG.includes(near)?near:null;
   $('bK').classList.toggle('show',!!nm);
-  $('bR').classList.toggle('show',!!(nm&&S.hp[nm]<100&&S.hp[nm]>0&&!MYREP));
+  $('bR').classList.toggle('show',!!(nm&&S.hp[nm]<100&&S.hp[nm]>0&&!MYREP&&!hasMop()));
   const st=MYREP?MYREP.s:(nm&&S.hp[nm]<=0?nm:null),pn=$('rep');
   const key=on&&st?st+'|'+S.hp[st]+'|'+!!MYREP+'|'+(S.C>=FIXCOST):'';
   if(pn.dataset.k!==key){
@@ -6132,6 +6175,99 @@ $('bK').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation(
 $('bR').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();toggleRepair()});
 $('rep').addEventListener('pointerdown',e=>{e.stopPropagation();const b=e.target.closest('button');if(!b)return;e.preventDefault();if(b.dataset.a==='pay')payRepair();else toggleRepair()});
 
+/* ===== 拖地：員工廁所的拖把與水桶（一支拖把，誰拿著誰拖；房主權威） ===== */
+const hasMop=()=>!!(S&&S.mop&&S.mop[0]===me.id);
+function toggleMop(){
+  if(mode!=='play'||!S||S.ph!=='play'||pcOpen||posOpen||lkOpen||frzOpen||SIT)return;
+  if(!hasMop()){toast('要先到員工廁所拿拖把','bad');return}
+  EMO=null;mcReq(S.mop[1]?'mopOff':'mopOn');
+}
+const MOPM={pole:new THREE.MeshStandardMaterial({color:LC('#c99a5b'),roughness:.55}),head:new THREE.MeshStandardMaterial({color:LC('#3f7fd0'),roughness:.7}),
+  yarn:new THREE.MeshStandardMaterial({color:LC('#e4e0d2'),roughness:.95}),yarn2:new THREE.MeshStandardMaterial({color:LC('#a9bcd0'),roughness:.95}),
+  bk:new THREE.MeshStandardMaterial({color:LC('#f2c21a'),roughness:.38,side:THREE.DoubleSide}),dk:new THREE.MeshStandardMaterial({color:LC('#2b2e33'),roughness:.5}),
+  water:new THREE.MeshStandardMaterial({color:LC('#7fa9b8'),roughness:.08,metalness:.2,transparent:true,opacity:.85})};
+function mopModel(){   // 原點在布頭底部，木柄沿 +y
+  const g=new THREE.Group();
+  ME(new THREE.CylinderGeometry(.017,.017,1.24,10),MOPM.pole,0,.72,0,g);
+  ME(new THREE.SphereGeometry(.027,10,8),MOPM.head,0,1.35,0,g);
+  ME(new THREE.CylinderGeometry(.045,.062,.09,14),MOPM.head,0,.11,0,g);
+  for(let i=0;i<46;i++){
+    const a=i*2.399,r=.025+.045*Math.sqrt((i+.5)/46),c=Math.cos(a),sn=Math.sin(a),
+      pts=[[c*r*.6,.085,sn*r*.6],[c*(r+.035),.05,sn*(r+.035)],[c*(r+.07+hsh(i)*.03),.01,sn*(r+.07+hsh(i*3)*.03)]].map(q=>new THREE.Vector3(...q));
+    ME(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),7,.009,5),i%4?MOPM.yarn:MOPM.yarn2,0,0,0,g);
+  }
+  return g;
+}
+const mopStand=mopModel();mopStand.position.set(-13.52,.09,-6.24);mopStand.rotation.set(-.16,0,-.08);scene.add(mopStand);
+(function(){   // 黃色拖把水桶：桶身、水、擠水器、提把、輪子
+  const g=new THREE.Group();g.position.set(-13.5,0,-6.24);scene.add(g);
+  ME(new THREE.CylinderGeometry(.2,.155,.3,24,1,true),MOPM.bk,0,.2,0,g);
+  ME(new THREE.CylinderGeometry(.155,.155,.012,24),MOPM.bk,0,.056,0,g);
+  ME(new THREE.TorusGeometry(.2,.012,8,28),MOPM.bk,0,.35,0,g).rotation.x=Math.PI/2;
+  ME(new THREE.CircleGeometry(.183,24),MOPM.water,0,.27,0,g).rotation.x=-Math.PI/2;
+  ME(new THREE.BoxGeometry(.15,.09,.12),MOPM.bk,.13,.39,0,g);for(let i=0;i<4;i++)ME(new THREE.BoxGeometry(.006,.075,.1),MOPM.dk,.075+i*.035,.4,.012,g);
+  ME(new THREE.TorusGeometry(.2,.006,6,24,Math.PI),MOPM.dk,0,.33,0,g).rotation.set(1.15,0,0);
+  [[-.11,-.1],[.11,-.1],[-.11,.1],[.11,.1]].forEach(a=>ME(new THREE.SphereGeometry(.028,10,8),MOPM.dk,a[0],.028,a[1],g));
+})();
+BLK.push({x0:-13.72,x1:-13.28,z0:-6.45,z1:-6.05});
+/* 第一人稱手上的拖把 */
+const fpMop=new THREE.Group();fpMop.visible=false;fpScene.add(fpMop);const fpMopM=mopModel();fpMop.add(fpMopM);
+const UPV=new THREE.Vector3(0,1,0);
+function aimMop(m,hx,hy,hz,tx,ty,tz){   // 布頭放在 (hx,hy,hz)，木柄指向握把點
+  m.position.set(hx,hy,hz);m.quaternion.setFromUnitVectors(UPV,new THREE.Vector3(tx-hx,ty-hy,tz-hz).normalize());
+}
+const AVMOP={};
+function mopPose(id,u,g){
+  const has=S&&S.mop&&S.mop[0]===id;let m=AVMOP[id];
+  if(!has){if(m)m.visible=false;return}
+  if(!m)m=AVMOP[id]=mopModel();
+  if(m.parent!==g)g.add(m);
+  m.visible=true;
+  const on=S.mop[1],t=performance.now()/1000,w=on?Math.sin(t*5.2):0,push=on?Math.cos(t*10.4)*.07:0;
+  aimMop(m,w*.42,on?0:.02,(on?.82:.5)+push,w*.08+.04,1.12,.2);
+  u.armR.rotation.x=-.75-push*2;u.armL.rotation.x=-1.0-push*2;u.elL.rotation.x=-.35;u.elR.rotation.x=-.55;
+  u.armL.rotation.z=w*.22;u.armR.rotation.z=w*.22;
+  if(on){g.rotation.y+=w*.16}
+}
+/* 地板水痕與刷地聲 */
+const wetTex=ctex(128,128,(g,W)=>{g.clearRect(0,0,W,W);for(let i=0;i<16;i++){const x=64+(hsh(i*2.7)-.5)*62,y=64+(hsh(i*5.9)-.5)*40,r=14+hsh(i*1.3)*20,q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,'rgba(120,165,190,.3)');q.addColorStop(1,'rgba(120,165,190,0)');g.fillStyle=q;g.fillRect(0,0,W,W)}
+  for(let i=0;i<14;i++){g.fillStyle='rgba(255,255,255,.85)';g.beginPath();g.arc(24+hsh(i*8.1)*80,32+hsh(i*3.3)*64,1+hsh(i)*2.4,0,7);g.fill()}});
+const WET=[],WETG=new THREE.PlaneGeometry(.62,.42);
+function addWet(x,z,a){
+  const m=new THREE.Mesh(WETG,new THREE.MeshBasicMaterial({map:wetTex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));
+  m.rotation.set(-Math.PI/2,0,a);m.position.set(x,.014+Math.random()*.004,z);scene.add(m);WET.push({m,t:0});
+  if(WET.length>110){const o=WET.shift();scene.remove(o.m);o.m.material.dispose()}
+}
+let swishB=null,swishN=0;
+function swish(x,z){
+  if(muted||mode!=='play')return;const v=Math.max(0,1-Math.hypot(pl.x-x,pl.z-z)/9);if(v<=.03)return;
+  try{ac();if(!swishB){const sr=AC.sampleRate;swishB=AC.createBuffer(1,sr*.42|0,sr);const d=swishB.getChannelData(0);let a=0,b=0;
+      for(let i=0;i<d.length;i++){const q=i/d.length,n=Math.random()*2-1;a+=(.08+.3*Math.sin(q*Math.PI))*(n-a);b+=.03*(a-b);d[i]=(a-b)*Math.pow(Math.sin(q*Math.PI),1.5)*1.6+(Math.random()<.0015*Math.sin(q*Math.PI)?n*.25:0)}}
+    playBuf(swishB,.5*v,.88+Math.random()*.25,0)}catch(e){}
+}
+const mopAcc={t:0,last:0};
+function updateMop(dt){
+  const on=mode==='play'&&S&&S.ph==='play'&&S.mop,who=on?S.mop[0]:null,act=who&&S.mop[1],t=performance.now()/1000;
+  mopStand.visible=!who;
+  const mine=who===me.id&&!EMO;fpMop.visible=!!mine;
+  if(mine){const w=act?Math.sin(t*5.2):0,push=act?Math.cos(t*10.4)*.06:0;
+    aimMop(fpMop,w*.45,-.52,-1.4-push,.1+w*.06,-.25,-.36)}
+  if(act){
+    let x,z,a;
+    if(who===me.id){x=pl.x;z=pl.z;a=pl.a}else{const r=remote[who];if(r&&r.x!==undefined){x=r.x;z=r.z;a=r.a}}
+    if(x!==undefined){
+      const phase=Math.floor((t*5.2+Math.PI/2)/Math.PI);   // 每一下左右來回
+      mopAcc.t+=dt;
+      if(mopAcc.t>.07){mopAcc.t=0;const w=Math.sin(t*5.2)*.42,f=.84,cx=x+Math.sin(a)*f+Math.cos(a)*w,cz=z+Math.cos(a)*f-Math.sin(a)*w;
+        addWet(cx,cz,a)}
+      if(phase!==mopAcc.last){mopAcc.last=phase;swish(x,z)}
+    }
+  }
+  for(let i=WET.length-1;i>=0;i--){const o=WET[i];o.t+=dt;o.m.material.opacity=o.t<6?.9:Math.max(0,.9*(1-(o.t-6)/8));if(o.t>14){scene.remove(o.m);o.m.material.dispose();WET.splice(i,1)}}
+  const b=$('bM');b.classList.toggle('show',!!(on&&who===me.id&&!SIT));b.classList.toggle('on',!!(mine&&act));
+}
+$('bM').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();toggleMop()});
+
 /* ===== HUD ===== */
 function promptFor(s){
   let r=promptFor0(s);
@@ -6145,6 +6281,8 @@ function promptFor(s){
 }
 function promptFor0(s){
   const H=(S.hd&&S.hd[me.id])||[],st=STN[s];
+  if(s==='mop'){const m=S.mop||[];return m[0]===me.id?'E 把拖把放回水桶':m[0]?'拖把被別人拿走了':H.length?'手上要空著才能拿拖把':'E 拿拖把'}
+  if(hasMop()&&s!=='swK'&&s!=='swD')return '手上拿著拖把（X 或「拖」拖地，放回員工廁所水桶）';
   if(/^lk\d$/.test(s))return 'E 打開置物櫃（換裝）';
   if(isRest(s))return SIT===s?'坐著休息中（推搖桿站起來）':'E 坐下休息';
   if(isPC(s))return SIT===s?'E 使用電腦（移動即站起來）':'E 坐下使用電腦';
