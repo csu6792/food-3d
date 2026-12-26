@@ -2189,7 +2189,8 @@ addEventListener('blur',()=>{Object.keys(keys).forEach(k=>keys[k]=0);holdStop()}
   j.addEventListener('pointerdown',e=>{id=e.pointerId;j.setPointerCapture(id);mv(e)});
   j.addEventListener('pointermove',e=>{if(e.pointerId===id)mv(e)});
   const up=e=>{if(e.pointerId===id){id=null;joy={x:0,y:0};knob.style.transform=''}};
-  j.addEventListener('pointerup',up);j.addEventListener('pointercancel',up);
+  j.addEventListener('pointerup',up);j.addEventListener('pointercancel',up);j.addEventListener('lostpointercapture',up);
+  addEventListener('blur',()=>up({pointerId:id}));
   $('bT').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();doThrow()});
   [['bE','E'],['bF','F']].forEach(([b,k])=>{
     const el=$(b);
@@ -2992,12 +2993,15 @@ safe('walls',()=>{
 });
 
 /* ===== 南側落地窗與大門 ===== */
-const SF=[];   // 大門兩扇門板（客人靠近時往室內打開）
+const SF=[],SFD={x:2.02,z:6.47,dir:1,on:false,shutting:false,t:0};   // 大門兩扇門板與開關狀態
 const DSG={};   // 前櫃檯營業／休息的招牌貼圖（內用開放時換圖）
 safe('storefront',()=>{
   const ZW=6.47;
   for(let i=0;i<6;i++){const x=-10.3+i*3.52;box(.11,2.92,.14,BRONZE,x,1.5,ZW);}
-  box(LW,.08,.14,BRONZE,CX,2.9,ZW,scene,false);box(LW,.2,.16,BRONZE,CX,.2,ZW,scene,false);
+  box(LW,.08,.14,BRONZE,CX,2.9,ZW,scene,false);
+  // 下框與窗台在大門處斷開，不橫過門口
+  const seg=(h,d,c,y,z,l=1.12,r=2.92)=>[[CX-LW/2,l],[r,CX+LW/2]].forEach(([a,b])=>box(b-a,h,d,c,(a+b)/2,y,z,scene,false));
+  seg(.2,.16,BRONZE,.2,ZW);
   box(LW,.05,.12,BRONZE,CX,2.2,ZW,scene,false);
   for(let i=0;i<5;i++){
     const cx=-8.54+i*3.52;
@@ -3008,13 +3012,15 @@ safe('storefront',()=>{
     box(3.4,.05,.012,REDP,cx,1.2,ZW-.012,scene,false);box(3.4,.02,.012,YELP,cx,1.14,ZW-.012,scene,false);
   }
   // 窗台
-  box(LW,.04,.3,'#cfc9bd',CX,.9,6.36,scene,false);
+  seg(.04,.3,'#cfc9bd',.9,6.36,.26,3.78);   // 窗台停在大門區兩側立柱，不延伸到門邊
+  // 大門兩側固定玻璃與門框
+  [[.26,1.12],[2.92,3.78]].forEach(([a,b])=>{const g=box(b-a-.06,1.95,.02,GLASS,(a+b)/2,1.22,ZW,scene,false);g.castShadow=false;g.receiveShadow=false});
+  [1.11,2.93].forEach(x=>box(.08,2.2,.14,BRONZE,x,1.1,ZW));
   // 雙開玻璃門（第 4 格）
   const dx=2.02;
   for(let s=-1;s<=1;s+=2){
     const lx=dx+s*.46,hx=lx+s*.41,lg=new THREE.Group();lg.position.set(hx,0,ZW);scene.add(lg);   // 鉸鏈在門板外緣
     const X=v=>v-hx,Z=v=>v-ZW;
-    box(.07,2.2,.07,BRONZE,lx-.46*s,1.1,ZW);   // 中間立柱（固定）
     box(.07,2.1,.07,BRONZE,X(lx),1.15,Z(ZW-.02),lg);
     const gl=box(.82,2.0,.02,GLASS,X(lx),1.2,0,lg,false);gl.castShadow=false;gl.receiveShadow=false;
     box(.82,.12,.05,BRONZE,X(lx),.2,0,lg);box(.82,.07,.05,BRONZE,X(lx),2.18,0,lg);
@@ -3022,11 +3028,12 @@ safe('storefront',()=>{
     // 推把
     cyl(.018,.018,.7,CHROME,X(lx-s*.3),1.0,Z(ZW-.09),lg,10);
     box(.04,.04,.04,CHROME,X(lx-s*.3),1.32,Z(ZW-.06),lg,false);box(.04,.04,.04,CHROME,X(lx-s*.3),.68,Z(ZW-.06),lg,false);
+    lg.traverse(o=>{const i=STL.indexOf(o);if(i>=0)STL.splice(i,1)});   // 門板會動：不可併入靜態合併，否則畫面上永遠是關著的
     SF.push({g:lg,s,a:0});
   }
   box(1.9,.5,.06,BRONZE,dx,2.5,ZW);
   const dg=box(1.8,.5,.02,GLASS,dx,2.55,ZW-.03,scene,false);dg.castShadow=false;
-  box(1.9,.04,.3,'#cfc9bd',dx,.02,6.35,scene,false);
+  box(1.76,.012,.3,BRONZE,dx,.008,6.42,scene,false);
   // 緊急出口燈
   const ex=ctex(128,64,(g,W,H)=>{g.fillStyle='#0b7a35';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.font='900 28px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText('出口 EXIT',W/2,H/2)});
   const eg=new THREE.Group();eg.position.set(dx,2.92,6.28);scene.add(eg);
@@ -4299,9 +4306,19 @@ addDoor({x:7.5,z:1.3,hz:1.74,w:.83,blk:[7.35,7.65,.88,1.72]}).npc=1;            
 function doorBlock(x,z){return DOORS.find(d=>Math.abs(d.a)<.9&&x>d.blk[0]&&x<d.blk[1]&&z>d.blk[2]&&z<d.blk[3])}
 function dinerNear(x,z,r){for(const id in dAv){const q=dAv[id].g.position;if(Math.hypot(q.x-x,q.z-z)<r)return q}return null}
 function updateDoor(dt){
-  const staffNear=Math.hypot(pl.x-2.02,pl.z-6.47)<1.3||Object.entries(avatars).some(([id,a])=>id!==me.id&&a.g.visible&&Math.hypot(a.g.position.x-2.02,a.g.position.z-6.47)<1.3);
-  const sfo=SH.p<.05&&(dinerNear(2.02,6.47,1.7)||staffNear)?1.5:0;   // 大門：有客人走近就往室內推開，離開後自動關上
-  SF.forEach(l=>{l.a+=(sfo-l.a)*Math.min(1,dt*4);l.g.rotation.y=-l.s*l.a});
+  // 大門：有人走近就往「遠離那個人」的方向推開，離開後自動關上（用實際時間，掉幀也一樣快）
+  const t=performance.now(),rdt=Math.min(.25,(t-(SFD.t||t))/1000);SFD.t=t;
+  const nz=(x,z)=>Math.abs(x-2.02)<1.5&&Math.abs(z-6.47)<2.3;
+  let who=nz(pl.x,pl.z)?pl:null;
+  if(!who)for(const id in avatars){const a=avatars[id];if(id!==me.id&&a.g.visible&&nz(a.g.position.x,a.g.position.z)){who=a.g.position;break}}
+  if(!who)who=dinerNear(2.02,6.47,2.1)||null;
+  const open=!!who&&SH.p<.05;
+  if(open&&!SFD.on){SFD.dir=who.z<6.47?-1:1;doorOpen(SFD)}
+  if(!open&&SFD.on)SFD.shutting=true;
+  SFD.on=open;
+  const sfo=open?1.6*SFD.dir:0;
+  SF.forEach(l=>{const d=sfo-l.a;l.a+=Math.sign(d)*Math.min(Math.abs(d),rdt*(open?2.6:1.8),Math.abs(d)*rdt*7+rdt*.3);l.g.rotation.y=-l.s*l.a});
+  if(SFD.shutting&&!open&&SF[0]&&Math.abs(SF[0].a)<.04){SFD.shutting=false;doorClose(SFD)}
   DOORS.forEach(d=>{
     const dq=d.npc?dinerNear(d.x,d.z,1.2):null;
     if(dq&&Math.abs(d.t)<.1){d.t=dq.x>d.x?1.55:-1.55;doorOpen(d)}
@@ -5872,40 +5889,46 @@ function clickFloor(cx,cy){
     if(b){p.x=STN[b].sx;p.z=STN[b].sz;act=true;PTGT=b}}
   const path=findPath(p.x,p.z);if(!path)return;
   PATH=path;PACT=false;   // 點地板只走過去，要按 E 才操作
-  stuck=0;const e=path[path.length-1];mk.position.set(e.x,.06,e.z);mk.visible=true;SFX.pick&&SFX.pick();
+  stuck=0;handLook=false;const e=path[path.length-1];mk.position.set(e.x,.06,e.z);mk.visible=true;SFX.pick&&SFX.pick();
 }
 
 
 /* ===== 輸入：滑鼠鎖定／拖曳看四周、WASD 移動 ===== */
-let locked=false,noLock=false;
+let locked=false,noLock=false,everLocked=false,lockFail=0,handLook=false;   // handLook：走路途中手動轉過視角，就不再自動轉向
+function lockFailed(){if(!everLocked&&++lockFail>=3)noLock=true}   // 剛按 ESC 時瀏覽器會暫時拒絕鎖定，不能因此永久停用
 const LOOKS=touch?.0055:.0024;
-function look(dx,dy){LK.yaw-=dx*LOOKS;LK.pitch=Math.max(-1.35,Math.min(1.35,LK.pitch-dy*LOOKS))}
-document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===cv;$('cross').style.opacity=locked?1:.55;if(!locked)holdStop()});
-document.addEventListener('pointerlockerror',()=>{noLock=true});
+function look(dx,dy){handLook=true;LK.yaw-=dx*LOOKS;LK.pitch=Math.max(-1.35,Math.min(1.35,LK.pitch-dy*LOOKS))}
+document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===cv;if(locked){everLocked=true;lockFail=0}$('cross').style.opacity=locked?1:.55;if(!locked)holdStop()});
+document.addEventListener('pointerlockerror',lockFailed);
 document.addEventListener('mousemove',e=>{if(locked&&mode==='play')look(e.movementX,e.movementY)});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 (function(){
-  const P=new Map();let moved=0;
+  const P=new Map();let moved=0,lid=null;   // lid：目前負責轉視角的手指（最後按下的那一指），漏收放開事件也不會卡住
+  const reset=()=>{P.clear();lid=null};
+  addEventListener('blur',reset);document.addEventListener('visibilitychange',reset);
   cv.addEventListener('pointerdown',e=>{
     if(mode!=='play')return;
-    if(locked)return;   // 滑鼠左右鍵不操作，避免誤按
-    cv.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY});if(P.size===1)moved=0;
+    if(locked){reset();return}   // 滑鼠左右鍵不操作，避免誤按
+    if(e.isPrimary)P.clear();   // 第一指按下＝之前殘留的觸控紀錄全部作廢
+    try{cv.setPointerCapture(e.pointerId)}catch(_){}
+    P.set(e.pointerId,{x:e.clientX,y:e.clientY});lid=e.pointerId;moved=0;
   });
   cv.addEventListener('pointermove',e=>{
     const p=P.get(e.pointerId);if(!p||locked)return;
     const dx=e.clientX-p.x,dy=e.clientY-p.y;moved+=Math.abs(dx)+Math.abs(dy);
-    if(P.size===1&&moved>8)look(dx,dy);
+    if(e.pointerId===lid&&moved>8)look(dx,dy);
     p.x=e.clientX;p.y=e.clientY;
   });
   const up=e=>{
-    if(locked){holdStop();return}
+    if(locked){reset();holdStop();return}
     const was=P.has(e.pointerId);P.delete(e.pointerId);
     if(was&&P.size===0&&moved<=8&&mode==='play'&&S&&S.ph==='play'){
-      if(!touch&&e.pointerType==='mouse'&&!noLock){try{const r=cv.requestPointerLock();if(r&&r.catch)r.catch(()=>{noLock=true})}catch(_){noLock=true}}
+      if(!touch&&e.pointerType==='mouse'&&!noLock){try{const r=cv.requestPointerLock();if(r&&r.catch)r.catch(lockFailed)}catch(_){lockFailed()}}
       else clickFloor(e.clientX,e.clientY);
     }
   };
   cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',e=>P.delete(e.pointerId));
+  cv.addEventListener('lostpointercapture',e=>P.delete(e.pointerId));
 })();
 function moveLocal(dt){
   if(pcOpen||posOpen||lkOpen)return false;
@@ -5916,7 +5939,7 @@ function moveLocal(dt){
   else if(PATH&&PATH.length){const w=PATH[0],dx=w.x-pl.x,dz=w.z-pl.z,d=Math.hypot(dx,dz);
     if(d<.1){PATH.shift();if(!PATH.length){PATH=null;if(PACT){PACT=false;const tg=PTGT;setTimeout(()=>{if(tg)near=tg;holdFirst=true;doAct('E');holdFirst=false},0)}}}
     else{const st=Math.min(sp,d);mx=dx/d*st;mz=dz/d*st;
-      let ty=Math.atan2(-mx,-mz),dy=ty-LK.yaw;while(dy>Math.PI)dy-=2*Math.PI;while(dy<-Math.PI)dy+=2*Math.PI;LK.yaw+=dy*Math.min(1,dt*6);LK.pitch+=(-.12-LK.pitch)*Math.min(1,dt*3)}}
+      if(!handLook){let ty=Math.atan2(-mx,-mz),dy=ty-LK.yaw;while(dy>Math.PI)dy-=2*Math.PI;while(dy<-Math.PI)dy+=2*Math.PI;LK.yaw+=dy*Math.min(1,dt*6);LK.pitch+=(-.12-LK.pitch)*Math.min(1,dt*3)}}}
   if(EMO&&(l>.1||PATH))EMO=null;
   const ox=pl.x,oz=pl.z;doorPush=false;
   if(SIT){if(mx||mz){SIT=null;if(SITFROM){pl.x=SITFROM.x;pl.z=SITFROM.z;SITFROM=null;mx=mz=0}}else{near=SIT;mk.visible=false;return false}}   // 坐著時固定在椅子上，推搖桿就站起來
