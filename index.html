@@ -702,9 +702,10 @@ const UPG={
   asm:{n:'漢堡組裝檯',max:2,cost:[350,800],d:l=>'組裝檯 '+(2+l)+' 個'},
   shelf:{n:'完成區擴充',max:1,cost:[300],d:l=>'容量 '+(6+l*2)+' 份'},
   grill:{n:'煎肉機抽屜',max:4,cost:[200,400,650,1000],d:l=>'抽屜 '+(4+l)+' 個'},
-  drink:{n:'飲料機出水口',max:3,cost:[150,300,500],d:l=>'出水口 '+(2+l)+' 個'}
+  drink:{n:'飲料機出水口',max:3,cost:[150,300,500],d:l=>'出水口 '+(2+l)+' 個'},
+  drain:{n:'油炸區濾油網',max:4,cost:[200,350,500,700],d:l=>'可放 '+(4+l)+' 份'}
 };
-const CAPF={grill:l=>4+l,drink:l=>2+l,shelf:l=>6+2*Math.min(l,1)};   // 各設備目前可用的容量（依升級等級）
+const CAPF={drain:l=>4+Math.min(l,4),grill:l=>4+l,drink:l=>2+l,shelf:l=>6+2*Math.min(l,1)};   // 各設備目前可用的容量（依升級等級）
 const SHMAX=8,OILMAX=12;   // OILMAX：一桶炸油可以炸幾籃
 const handCap=u=>3+((u&&u.hand)||0),asmCap=u=>2+((u&&u.asm)||0);
 const asmLocked=(k,u)=>(k==='mfry'&&!(u&&u.mc))||(/^asm\d$/.test(k)&&+k[3]>=asmCap(u))||(k==='nori'&&((u&&u.menu)||0)<4)||((k==='coffee'||k==='mugS')&&((u&&u.menu)||0)<5);   // 尚未開通／解鎖的站點
@@ -1595,7 +1596,7 @@ function fryerAct(pid,H){
     ev(pid,G.oil<=0?'這是最後一籃，炸完要換油':null,G.oil<=0?'info':null,'start');return;
   }
   const di=a.findIndex(t=>stState('fryer',t)===2);
-  if(di>=0&&G.rk.length<4){   // 取出後直接上濾油網，不佔手
+  if(di>=0&&G.rk.length<capOf('drain',G.up)){   // 取出後直接上濾油網，不佔手
     G.rk.push(fk[di]==='n'?'n':'f');a[di]=-1;fk[di]=null;
     ev(pid,'已放上濾油網，拿盒子／袋子來裝','info','drop');return;
   }
@@ -1610,7 +1611,7 @@ function drainAct(pid,H){
   const rk=G.rk;
   if(H.some(t=>HOT[t])){
     let mv=0;
-    for(let i=0;i<H.length;){if(HOT[H[i]]&&rk.length<4){rk.push(HOT[H[i]]);H.splice(i,1);mv++}else i++}
+    for(let i=0;i<H.length;){if(HOT[H[i]]&&rk.length<capOf('drain',G.up)){rk.push(HOT[H[i]]);H.splice(i,1);mv++}else i++}
     ev(pid,mv?'放上濾油網，拿盒子／袋子來裝':'濾油網滿了',mv?'info':'bad',mv?'drop':'bad');return;
   }
   const bi=H.findIndex(t=>t==='box_f'||t==='bag_n');
@@ -5711,9 +5712,9 @@ function updateFryer(sts){
   }
 }
 const rackViz=[];
-for(let i=0;i<4;i++){
+for(let i=0;i<8;i++){   // 前排 4 格＋後排 4 格（升級後才放得到後排）
   const f=itemMesh('hot_f'),n=itemMesh('hot_n');
-  [f,n].forEach(m=>{m.position.set(3.85+(i-1.5)*.19,1.04,-2.25);m.scale.setScalar(.68);m.visible=false;scene.add(m)});
+  [f,n].forEach(m=>{m.position.set(3.85+(i%4-1.5)*.2,1.04,i<4?-2.12:-2.38);m.scale.setScalar(.68);m.visible=false;scene.add(m)});
   rackViz.push({f,n});
 }
 
@@ -6722,7 +6723,7 @@ function promptFor0(s){
     if(H.some(t=>HOT[t]))return 'E 放上濾油網';
     if(H.includes('box_f'))return nf?'E 把薯條裝進盒子':'濾油網上沒有薯條';
     if(H.includes('bag_n'))return nn?'E 把雞塊裝進袋子':'濾油網上沒有雞塊';
-    return rk.length?'拿薯條盒／雞塊袋來裝（網上：薯條 '+nf+'・雞塊 '+nn+'）':'濾油網是空的';
+    return rk.length?'拿薯條盒／雞塊袋來裝（網上 '+rk.length+'/'+capOf('drain',S.up)+'：薯條 '+nf+'・雞塊 '+nn+'）':'濾油網是空的';
   }
   if(s==='trash')return H.length?'E 把手上的東西丟進垃圾桶':'垃圾桶（手上沒有東西）';
   if(s==='icem'){const v=(S.stk&&S.stk.ice)||0;return H.includes('dn')?(v<1?'缺貨！到辦公室採購冰塊':'E 加冰塊（庫存 '+v+'）'):H.includes('drink')?'這杯已經加過冰了':'先拿做好的飲料，再到這裡加冰塊'}
@@ -6775,7 +6776,7 @@ function promptFor0(s){
     if((S.oil==null?1:S.oil)<=0&&sts.every(x=>x===0))return ((S.stk&&S.stk.oil)||0)>0?'E 更換炸油（庫存 '+S.stk.oil+'）':'炸油用完了！到辦公室採購';
     const hasFz=H.some(t=>FZ[t]);
     if(hasFz&&sts.includes(0))return 'E 放入油鍋';
-    if(sts.includes(2))return (S.rk||[]).length>=4?'濾油網滿了，先把上面的裝起來':'E 撈起炸好的（自動放上濾油網）';
+    if(sts.includes(2))return (S.rk||[]).length>=capOf('drain',S.up)?'濾油網滿了，先把上面的裝起來':'E 撈起炸好的（自動放上濾油網）';
     if(sts.includes(3))return 'E 清除燒焦的食物';
     if(hasFz)return '油鍋都在忙';
     return sts.includes(1)?'油炸中…':'先到冷凍冰箱拿冷凍薯條／雞塊';
