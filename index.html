@@ -238,6 +238,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b0f0a;color:#fff;fon
 .eNav em{margin-left:auto;font-style:normal;font-size:10px;font-weight:700;background:var(--er);color:#fff;border-radius:99px;padding:1px 6px;min-width:18px;text-align:center}.eNav em:empty{display:none}
 .eMain{flex:1;min-width:0;overflow:auto;padding:16px 18px 20px}
 .pane{display:none}.pane.on{display:block}
+.cctv{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.cctv figure{position:relative;margin:0;background:#000;border-radius:6px;overflow:hidden;aspect-ratio:4/3}
+.cctv canvas{display:block;width:100%;height:100%}
+.cctv figcaption{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;gap:4px;padding:3px 6px;font-size:11px;font-weight:700;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000;white-space:nowrap}
+.cctv figcaption em{font-style:normal;color:#ff5a4f}
 .eH{margin:0 0 12px;font-size:17px;font-weight:700;display:flex;align-items:baseline;gap:10px}.eH small{font-size:11px;font-weight:600;color:var(--mu);letter-spacing:.5px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:12px}
 .kpi{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:12px 14px;border-top:3px solid var(--pr)}
@@ -449,6 +454,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b0f0a;color:#fff;fon
     <nav class="eNav">
       <button class="on" data-tab="dash"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>營運總覽</button>
       <button data-tab="inv"><svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>庫存與採購<em id="pcInvN"></em></button>
+      <button data-tab="cam"><svg viewBox="0 0 24 24"><path d="M3 7h12v10H3z"/><path d="M15 10l6-3v10l-6-3"/></svg>監視器</button>
       <button data-tab="up"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>店面升級</button>
       <button data-tab="ops"><svg viewBox="0 0 24 24"><path d="M12 3v9"/><path d="M6.4 6.6a8 8 0 1 0 11.2 0"/></svg>營業管理</button>
     </nav>
@@ -473,6 +479,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b0f0a;color:#fff;fon
         <h2 class="eH">庫存與採購<small>INVENTORY &amp; PROCUREMENT</small></h2>
         <div class="tool"><div class="seg" id="pcFlt"><button class="on" data-f="all">全部<em id="pcFa"></em></button><button data-f="out">缺貨<em id="pcFo"></em></button><button data-f="low">需補貨<em id="pcFl"></em></button></div><span class="mu">水位以 100 件為滿格；庫存 &lt; 5 視為需補貨</span></div>
         <div class="panel"><div class="tw"><table class="tb"><thead><tr><th>料號</th><th>品項</th><th class="r">單價</th><th class="r">庫存</th><th>水位</th><th>狀態</th><th class="r">採購</th></tr></thead><tbody id="pcList"></tbody></table></div></div>
+      </section>
+      <section class="pane" id="pane_cam">
+        <h2 class="eH">監視器<small>CCTV LIVE</small></h2>
+        <div class="cctv" id="cctv"></div>
       </section>
       <section class="pane" id="pane_up">
         <h2 class="eH">店面升級<small>UPGRADES</small></h2>
@@ -5943,6 +5953,48 @@ function updateOrderBoards(){
   drawOrderBoard(ORDB.in,'內用 餐點進度','#c8281c',din,!S.op?'休息中':!S.dine?'內用休息中':'等待客人點餐');
 }
 safe('orderBoards',()=>{ORDB={dt:makeOrderBoard(-1,2.74,-5.43,0),in:makeOrderBoard(-4.75,2.48,-.48,Math.PI)}});
+/* ===== 監視器：得來速窗口外、廚房、桌椅區、大門外；ERP 電腦裡看 4 宮格即時畫面 ===== */
+const CCTV=[   // 名稱、鏡頭位置、拍攝目標
+  {n:'得來速窗口（外）',p:[-3.0,2.95,-7.9],t:[-.6,1.2,-7.3]},
+  {n:'廚房',p:[6.7,2.95,-5.2],t:[.5,.6,-2.2]},
+  {n:'桌椅區',p:[6.7,2.95,5.9],t:[-1.5,.4,2.2]},
+  {n:'大門口（外）',p:[3.7,2.85,7.95],t:[1.7,.7,6.5]}];
+let cctvI=0,cctvT=0;
+safe('cctv',()=>{
+  const white=new SM({color:'#e8eaec',roughness:.4}),dark=new SM({color:'#15171a',roughness:.2,metalness:.5});
+  CCTV.forEach((c,i)=>{
+    const v=new THREE.PerspectiveCamera(78,4/3,.12,300);v.position.set(...c.p);v.lookAt(...c.t);c.cam=v;
+    const g=new THREE.Group();g.position.set(...c.p);g.lookAt(...c.t);scene.add(g);c.model=g;   // +z 朝拍攝方向
+    ME(new THREE.BoxGeometry(.16,.13,.28),white,0,0,-.14,g);
+    ME(new THREE.CylinderGeometry(.05,.056,.06,18),dark,0,0,.025,g).rotation.x=Math.PI/2;
+    ME(new THREE.SphereGeometry(.012,8,6),new THREE.MeshBasicMaterial({color:'#ff2a1a'}),.055,.045,.005,g);
+    ME(new THREE.BoxGeometry(.19,.018,.32),white,0,.078,-.11,g);                   // 遮雨罩
+    ME(new THREE.CylinderGeometry(.018,.018,.16,8),white,0,.15,-.2,g);             // 支架
+    const f=document.createElement('figure');
+    f.innerHTML='<canvas width="320" height="240"></canvas><figcaption><span>CAM'+(i+1)+' '+c.n+'</span><em>● REC</em></figcaption>';
+    $('cctv').appendChild(f);c.g=f.querySelector('canvas').getContext('2d');
+  });
+});
+// 每次只重畫一格（四格輪流），用主畫布左下角繪製後複製出來；之後主畫面會整張蓋掉
+function updateCctv(){
+  if(!pcOpen||!$('pane_cam').classList.contains('on'))return;
+  const tn=performance.now();if(tn-cctvT<70)return;cctvT=tn;
+  const c=CCTV[cctvI=(cctvI+1)%CCTV.length];if(!c.cam)return;
+  const pr=renderer.getPixelRatio(),w=Math.min(320,innerWidth),h=w*.75;
+  const a=avatars[me.id],av=a&&a.g.visible,ay=a&&a.g.position.y,rv=ring.visible,sh=renderer.shadowMap.autoUpdate;
+  if(a){a.g.visible=true;a.g.position.y=SIT?-.35:0}          // 監視器要拍得到自己
+  ring.visible=false;c.model.visible=false;renderer.shadowMap.autoUpdate=false;
+  if(skyMesh)skyMesh.position.copy(c.cam.position);
+  const hid=[];scene.traverseVisible(o=>{if(o.isSprite&&!o.material.depthTest)hid.push(o)});hid.forEach(o=>o.visible=false);   // 穿牆顯示的標籤不入鏡
+  renderer.setViewport(0,0,w,h);renderer.setScissor(0,0,w,h);renderer.setScissorTest(true);
+  renderer.clear();renderer.render(scene,c.cam);
+  c.g.drawImage(renderer.domElement,0,renderer.domElement.height-h*pr,w*pr,h*pr,0,0,320,240);
+  renderer.setScissorTest(false);renderer.setViewport(0,0,innerWidth,innerHeight);renderer.clear();
+  if(a){a.g.visible=av;a.g.position.y=ay}
+  hid.forEach(o=>o.visible=true);
+  ring.visible=rv;c.model.visible=true;renderer.shadowMap.autoUpdate=sh;
+  if(skyMesh)skyMesh.position.copy(cam.position);
+}
 function updateDine(dt){
   if(!S)return;
   const on=!!S.dine;
@@ -6367,6 +6419,7 @@ function frame(ts){
     if(mode==='play'){
       const mv=moveLocal(dt);updateAvatars(dt);updateDiners(dt);updateDine(dt);updateCars(dt);updateStations();updateMfry();updateFP();camUpdate(dt,mv);updateThrows(dt);updateThrowBtn();updateRest(dt,ts/1000);updateMachines(dt);updateMop(dt);updateRepair(dt);updateShutter();
       if(near&&!isPC(near)&&!isRest(near)&&S&&S.ph==='play'){const isA=near.indexOf('asm')===0||near==='grill';ring.visible=true;ring.position.set(STN[near].x,isA?1.0:.05,STN[near].z);const s=(1+Math.sin(ts/150)*.08)*(isA?(near==='grill'?.9:.62):1);ring.scale.set(s,s,s)}else ring.visible=false;
+      updateCctv();
       renderer.render(scene,cam);
       renderer.clearDepth();renderer.render(fpScene,fpCam);
     }else{
