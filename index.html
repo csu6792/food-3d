@@ -238,9 +238,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b0f0a;color:#fff;fon
 .eNav em{margin-left:auto;font-style:normal;font-size:10px;font-weight:700;background:var(--er);color:#fff;border-radius:99px;padding:1px 6px;min-width:18px;text-align:center}.eNav em:empty{display:none}
 .eMain{flex:1;min-width:0;overflow:auto;padding:16px 18px 20px}
 .pane{display:none}.pane.on{display:block}
-.ytBar{display:flex;gap:8px;margin-bottom:8px}.ytBar input{flex:1;min-width:0;font-size:16px;padding:7px 10px;border:1px solid var(--bd);border-radius:6px;user-select:text;-webkit-user-select:text;touch-action:auto}
-#ytMsg{color:var(--mu);margin-bottom:8px}#ytBox iframe{display:block;width:100%;aspect-ratio:16/9;min-height:200px;border:0;border-radius:8px;background:#000}
-#ytHis{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .eH{margin:0 0 12px;font-size:17px;font-weight:700;display:flex;align-items:baseline;gap:10px}.eH small{font-size:11px;font-weight:600;color:var(--mu);letter-spacing:.5px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:12px}
 .kpi{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:12px 14px;border-top:3px solid var(--pr)}
@@ -452,7 +449,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b0f0a;color:#fff;fon
     <nav class="eNav">
       <button class="on" data-tab="dash"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>營運總覽</button>
       <button data-tab="inv"><svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>庫存與採購<em id="pcInvN"></em></button>
-      <button data-tab="web"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>瀏覽器</button>
       <button data-tab="up"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>店面升級</button>
       <button data-tab="ops"><svg viewBox="0 0 24 24"><path d="M12 3v9"/><path d="M6.4 6.6a8 8 0 1 0 11.2 0"/></svg>營業管理</button>
     </nav>
@@ -484,19 +480,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b0f0a;color:#fff;fon
       </section>
       <section class="pane" id="pane_ops">
         <h2 class="eH">營業管理<small>OPERATIONS</small></h2>
+        <div class="panel"><div class="pH">得來速服務</div><div class="pB"><p>關閉後不再有新車進來，窗口的黑色拉門會在已結帳的車取餐後自動關上。店面沒有營業時，拉門一律自動關閉。</p><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="eOpen" id="pcDto">關閉得來速</button><span class="bdg" id="pcDtoB"></span></div></div></div>
         <div class="panel"><div class="pH">營業開關</div><div class="pB"><p>使用右上角的「開始營業／關閉營業」切換。沒有倒數計時，營業到你關店為止；每道餐點都會消耗庫存，缺料就做不出來。</p></div></div>
         <div class="panel"><div class="pH">前櫃檯內用服務</div><div class="pB"><p>開放後會有客人進餐廳，到<b>前櫃檯</b>點餐（用前櫃檯 POS 結帳）、入座等餐；餐點做好請放到<b>取餐區</b>，客人會自己來拿。吃完的桌子要<b>整理</b>，否則座位會被占用；<b>餐區廁所</b>要定期清潔，太髒會讓進來的客人變少。</p><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="eOpen" id="pcDine">開放內用</button><span class="bdg" id="pcDineB"></span></div><p class="mu" id="pcDineT" style="margin-top:8px"></p><div style="height:8px;background:#d9d9d9;border-radius:4px;overflow:hidden"><i id="pcWdB" style="display:block;height:100%;width:0;background:#4caf50"></i></div></div></div>
         <div class="panel"><div class="pH">餐廳背景音樂</div><div class="pB"><p>餐廳裡的背景音樂（天花板喇叭，音量很小，以操作音效為主）。在辦公室裡聽起來會比較悶、比較小聲，不想聽可以在這裡直接關掉；設定只影響你自己，會記在這台裝置上。</p><p class="mu" id="pcMusT"></p><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="eb" id="pcMus">關閉背景音樂</button><button class="eb" id="pcMusN">下一首</button><label style="display:flex;gap:6px;align-items:center;font-size:12px">音量 <input type="range" id="pcMusV" min="0" max="100" step="5"><b id="pcMusVn" style="min-width:36px"></b></label></div></div></div>
         <div class="panel"><div class="pH">日結作業</div><div class="pB"><p>「結束今日」不會清空：現金、庫存、升級與天數由房主保留，下次進房會接著玩。</p><button class="eb er" id="pcEnd">結束今日（僅房主）</button></div></div>
-      </section>
-      <section class="pane" id="pane_web">
-        <div class="panel"><div class="pH">影片瀏覽器（YouTube）</div><div class="pB">
-          <div class="ytBar"><input id="ytUrl" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="貼上 YouTube 影片網址"><button class="eb" id="ytGo" type="button">播放</button></div>
-          <div class="ytBar"><button class="eb" id="ytOpen" type="button">開新分頁找影片</button><button class="eb er" id="ytOff" type="button">停止</button></div>
-          <div id="ytMsg">到 YouTube 找影片 → 分享 → 複製連結 → 回來貼上。</div>
-          <div id="ytBox"></div>
-          <div id="ytHis"></div>
-        </div></div>
       </section>
     </main>
   </div>
@@ -725,7 +713,7 @@ function loadSave(){try{const v=JSON.parse(localStorage.getItem(SAVE_KEY));retur
 function clearSave(){try{localStorage.removeItem(SAVE_KEY)}catch(e){}}
 function saveProg(){
   if(!isHost||!G)return;
-  try{localStorage.setItem(SAVE_KEY,JSON.stringify({cash:G.cash,stock:G.stock,up:G.up,hp:G.hp,day:G.ph==='end'?G.day+1:G.day}))}catch(e){}
+  try{localStorage.setItem(SAVE_KEY,JSON.stringify({cash:G.cash,stock:G.stock,up:G.up,hp:G.hp,dto:G.dto,day:G.ph==='end'?G.day+1:G.day}))}catch(e){}
 }
 function stState(k,t){const s=STN[k];if(t<0)return 0;if(t<s.cook)return 1;if(s.burn&&t>=s.burn)return 3;return 2}
 
@@ -1210,6 +1198,10 @@ function doCmd(pid,a,k,n){
     else if(!c.ord.paid){c.ord.paid=true;c.ord.pm=n|0;ev(null,'訂單 #'+c.id+' 已結帳，開始製作！','ok','ok')}
   }else if(a==='dine'){
     G.dine=!G.dine;ev(null,G.dine?'前櫃檯內用服務已開放':'前櫃檯內用服務已休息（已結帳的客人會等到餐點）','info','pick');
+  }else if(a==='dto'){
+    G.dto=!G.dto;
+    if(!G.dto)G.cars.forEach(c=>{if(!c.ord||!c.ord.paid)c.s='leave'});   // 還沒結帳的車離開；已結帳的照常出餐
+    ev(null,G.dto?'得來速已開啟':'得來速已關閉（已結帳的車會等到餐點）','info','pick');saveProg();
   }else if(a==='open'){
     if(G.open)return;G.open=true;G.spawn=2;ev(null,'開始營業！','ok','ok');
   }else if(a==='close'){
@@ -1301,7 +1293,7 @@ function newGame(){
      up:sv?Object.assign({spd:0,pat:0,menu:0,shelf:0,grill:0,drink:0,hand:0,asm:0,mc:0},sv.up):{spd:0,pat:0,menu:0,shelf:0,grill:0,drink:0,hand:0,asm:0,mc:0},day:sv?sv.day:1,
      st:{},sh:Array(SHMAX).fill(null),hd:{},fk:[null,null,null],mk:[null,null],moil:OILMAX,rk:[],as:[0,1,2,3].map(()=>({L:[],b:0,c:0})),oil:OILMAX,ik:[null,null],lt:{k:1,d:1,o:1,r:1},bl:1,dn:[],dnId:0,dnT:3,wc:[0,0],dine:false,wd:0,wdW:0,cs:[0,0,0,0]};
   DSEAT.forEach(x=>{x.o=0;x.dirty=0});
-  G.hp={};DMG.forEach(k=>{const v=sv&&sv.hp?sv.hp[k]:100;G.hp[k]=Number.isFinite(v)?Math.max(0,Math.min(100,v)):100});G.rep={};G.mop=null;G.mopOn=false;G.shut=false;
+  G.hp={};DMG.forEach(k=>{const v=sv&&sv.hp?sv.hp[k]:100;G.hp[k]=Number.isFinite(v)?Math.max(0,Math.min(100,v)):100});G.rep={};G.mop=null;G.mopOn=false;G.shut=false;G.dto=!sv||sv.dto!==false;
   applyUp(G.up);
   for(const k in STN)if(STN[k].ns)G.st[k]=Array(STN[k].ns).fill(-1);
   lob.p.forEach(p=>G.hd[p.i]=[]);
@@ -1347,7 +1339,7 @@ function hostTick(){
   }
   G.cars=G.cars.filter(c=>c.x>DT.end);
   // 不計時：沒有「待結帳」的車（POS 結完帳）才來下一台；車道最多 3 台
-  if(G.open&&liveCars().length<3&&!liveCars().some(c=>!c.ord||!c.ord.paid))spawnCar();
+  if(G.open&&G.dto&&liveCars().length<3&&!liveCars().some(c=>!c.ord||!c.ord.paid))spawnCar();
   dnTick(dt);
   G.snapAcc+=dt;if(G.snapAcc>=.2){G.snapAcc=0;bcSnap()}
   G.saveAcc+=dt;if(G.saveAcc>=8){G.saveAcc=0;saveProg()}
@@ -1788,7 +1780,7 @@ function hostAct(pid,k,s){
   bcSnap();
 }
 function snapObj(){
-  return{t:'snap',ph:G.ph,T:+G.t.toFixed(1),dur:G.dur,op:G.open?1:0,C:G.cash,OT:Math.round(G.openT),stk:G.stock,M:G.M,D:G.D,L:G.L,np:lob.p.length,
+  return{t:'snap',ph:G.ph,T:+G.t.toFixed(1),dur:G.dur,op:G.open?1:0,dto:G.dto?1:0,C:G.cash,OT:Math.round(G.openT),stk:G.stock,M:G.M,D:G.D,L:G.L,np:lob.p.length,
     cars:G.cars.map(c=>({i:c.id,x:+c.x.toFixed(2),k:c.k,v:c.v,s:c.s,o:c.ord})),
     st:Object.fromEntries(Object.entries(G.st).map(([k,a])=>[k,a.map(t=>t<0?-1:+t.toFixed(1))])),
     sh:G.sh,oil:G.oil,mop:[G.mop,G.mopOn],rs:!!G.shut,hp:G.hp,rep:Object.fromEntries(Object.entries(G.rep).map(([k,r])=>[k,r.s])),hd:G.hd,fk:G.fk,mk:G.mk,moil:G.moil,rk:G.rk,as:G.as,ik:G.ik,up:G.up,day:G.day,lt:G.lt,bl:G.bl,
@@ -3000,7 +2992,8 @@ function hit(x,z){
   // 室外：車道圍起來的範圍內（含車道本身），扣掉建築物；不能走到車道外側
   const inO=!DT_SOLID.some(b=>x>b[0]-.3&&x<b[1]+.3&&z>b[2]-.3&&z<b[3]+.3)&&(DT.inLoop(x,z)||DT.segD(DT.loop,x,z)<=DT_W/2-.2);
   if(SH.p>.3&&z>6.2&&z<6.95&&x>.9&&x<3.1)return true;   // 鐵捲門放下時不能穿過
-  if(!(inG||inO||inF||inA||inB||inC||inD||inK||inL||inW||inM||inE||inR))return true;
+  const inS=x>=7.0&&x<=7.8&&z>=-2.62&&z<=-2.05,inT=x>=7.75&&x<=9.95&&z>=-4.6&&z<=-.95;   // 倉庫：門洞與室內
+  if(!(inS||inT||inG||inO||inF||inA||inB||inC||inD||inK||inL||inW||inM||inE||inR))return true;
   const r=.3;
   return BLK.some(b=>x>b.x0-r&&x<b.x1+r&&z>b.z0-r&&z<b.z1+r);
 }
@@ -3729,8 +3722,6 @@ safe('kitchen-misc',()=>{
   panel(.4,.4,-10.28,2.55,-3.5,Math.PI/2,ck);
   cyl(.07,.07,.4,'#c2271c',-4.5,.75,-.52,scene,12);box(.1,.06,.04,BLACK,-4.5,1.0,-.52);
   const hw=ctex(128,128,(g,W,H)=>{g.fillStyle='#1d6fb8';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.font='900 26px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText('勤洗手',W/2,40);g.fillText('保衛生',W/2,80)});
-  const rt=lightbox(1.6,.8,7.26,2.5,-3.7,-Math.PI/2,menuBoard('今日營業',[['得來速','開放','burger'],['前櫃檯','休息','cup']]));
-  DSG.rt=rt.children[1];DSG.rtOff=DSG.rt.material.map;DSG.rtOn=menuBoard('今日營業',[['得來速','開放','burger'],['前櫃檯','開放','cup']]);
 });
 
 /* ===== 餐區（參考實景照片：橘色皮革卡座、淺木桌、薄荷綠金屬椅、水磨石高桌） ===== */
@@ -4225,10 +4216,10 @@ safe('wc2',()=>{
   const wl=new THREE.PointLight(LC('#fff4e4'),.7,6.5,2);wl.position.set(8.9,2.7,2.5);scene.add(wl);
   BLK.push({x0:8.25,x1:8.65,z0:3.8,z1:4.3},{x0:9.35,x1:9.75,z0:3.8,z1:4.3},{x0:8.97,x1:9.03,z0:3.28,z1:4.33},{x0:9.6,x1:10.1,z0:1.5,z1:2.5},{x0:9.92,x1:10.1,z0:2.6,z1:2.9},{x0:9.77,x1:10.03,z0:3.07,z1:3.33});
 });
+let WHSIGN=null;
 safe('storage',()=>{
-  // ===== 廚房東側外加：倉庫（冰箱旁；已蓋好，門先鎖著，暫不開放） =====
+  // ===== 廚房東側外加：倉庫（冰箱旁；可推門進入，門牌維持「暫未開放」） =====
   // 室內 x 7.7~10.1、z -4.65~-0.85；門在廚房東牆 z -2.8~-1.9。
-  // 之後要開放：把這扇門改成 addDoor()，並在 hit() 加入室內範圍（x 7.7~10.1, z -4.65~-0.85）與門洞即可。
   const X0=7.7,X1=10.1,Z0=-4.65,Z1=-.85,DZ=-2.35,CXm=(X0+X1)/2,CZm=(Z0+Z1)/2;
   const FRM='#4a4f55',CARD=['#c9a36b','#d5b17a','#b89560','#cfae7c'];
   // 外殼與屋頂
@@ -4241,15 +4232,11 @@ safe('storage',()=>{
   plane2(.4,.9,new SM({color:'#8d8f92',roughness:.9}),7.5,DZ,.004);box(.4,.02,.9,ALU,7.5,.01,DZ,scene,false);
   // 門框（深灰鋼框）與關著的鋼門（廚房側）
   box(.4,2.1,.07,FRM,7.5,1.05,-2.765);box(.4,2.1,.07,FRM,7.5,1.05,-1.935);box(.4,.07,.94,FRM,7.5,2.07,DZ);
-  box(.05,2.0,.76,STEEL_D,7.5,1.0,DZ);box(.052,.22,.7,STEEL,7.5,.12,DZ);
-  [.55,1.0,1.45].forEach(y=>box(.056,.03,.7,STEEL,7.5,y,DZ,scene,false));          // 門板橫向加強肋
-  box(.03,.3,.1,CHROME,7.455,1.05,-1.99);                                            // 把手
-  box(.03,.1,.14,CHROME,7.455,1.1,-2.7);cyl(.025,.025,.07,'#d9a21b',7.44,.98,-2.7,scene,10);   // 掛鎖
   // 門上牌子與門楣標示
-  panel(.5,.32,7.46,1.65,DZ,-Math.PI/2,ctex(256,160,(g,W,H)=>{
+  WHSIGN=panel(.5,.32,7.46,1.65,DZ,-Math.PI/2,ctex(256,160,(g,W,H)=>{
     g.fillStyle='#ffd23a';g.fillRect(0,0,W,H);g.fillStyle='#2a1a12';
     for(let i=-2;i<14;i++){[0,H-16].forEach(y=>{g.beginPath();g.moveTo(i*24,y);g.lineTo(i*24+12,y);g.lineTo(i*24-4,y+16);g.lineTo(i*24-16,y+16);g.closePath();g.fill()})}
-    g.textAlign='center';g.textBaseline='middle';g.font='900 46px '+FONT;g.fillText('暫不開放',W/2,H/2-10);g.font='800 26px '+FONT;g.fillText('CLOSED',W/2,H/2+34)}));
+    g.textAlign='center';g.textBaseline='middle';g.font='900 46px '+FONT;g.fillText('暫未開放',W/2,H/2-10);g.font='800 26px '+FONT;g.fillText('CLOSED',W/2,H/2+34)}));
   panel(.7,.2,7.285,2.5,DZ,-Math.PI/2,ctex(256,80,(g,W,H)=>{g.fillStyle='#4a4f55';g.fillRect(0,0,W,H);g.fillStyle='#ffc72c';g.font='900 40px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText('倉庫',W/2,H/2+2)}));
   // 倉庫內部：鋼製貨架（東牆、北牆）、棧板與紙箱
   const rack=(x,z,len,alongZ)=>{
@@ -4621,6 +4608,15 @@ const DOOR=addDoor({x:-10.5,z:-1.7,hz:-1.25,w:.86,blk:[-10.65,-10.35,-2.07,-1.33
 addDoor({x:-10.5,z:-4.8,hz:-4.285,w:1.0,blk:[-10.65,-10.35,-5.15,-4.45]});                       // 休息室
 addDoor({x:-12.75,z:-5.6,hz:-5.135,w:.9,th:.04,blk:[-12.9,-12.6,-5.85,-5.35]});                // 休息室→廁所
 addDoor({x:7.5,z:1.3,hz:1.74,w:.83,blk:[7.35,7.65,.88,1.72]}).npc=1;                              // 餐區廁所（用餐客人進出時也會自動推開）
+(function(){   // 倉庫鋼門：走過去推開，門牌跟著門板轉
+  const d=addDoor({x:7.5,z:-2.35,hz:-1.97,w:.76,blk:[7.35,7.65,-2.78,-1.92]}),g=d.g;
+  while(g.children.length)g.remove(g.children[0]);
+  box(.05,2.0,.76,STEEL_D,0,1.0,-.38,g);box(.056,.22,.7,STEEL,0,.12,-.38,g);
+  [.55,1.0,1.45].forEach(y=>box(.056,.03,.7,STEEL,0,y,-.38,g));
+  [-1,1].forEach(q=>box(.03,.3,.1,CHROME,q*.042,1.05,-.68,g));
+  if(WHSIGN){g.updateMatrixWorld(true);g.attach(WHSIGN)}
+  BLK.push({x0:9.55,x1:10.1,z0:-4.65,z1:-1.65},{x0:7.8,x1:9.2,z0:-4.65,z1:-4.1},{x0:8.45,x1:9.4,z0:-2.3,z1:-1.45});   // 貨架與棧板
+})();
 function doorBlock(x,z){return DOORS.find(d=>Math.abs(d.a)<.9&&x>d.blk[0]&&x<d.blk[1]&&z>d.blk[2]&&z<d.blk[3])}
 function dinerNear(x,z,r){for(const id in dAv){const q=dAv[id].g.position;if(Math.hypot(q.x-x,q.z-z)<r)return q}return null}
 function updateDoor(dt){
@@ -4660,13 +4656,13 @@ const posScr=(function(){
   return{ctx:c.getContext('2d'),tex,key:''};
 })();
 function updatePosScreen(){
-  const n=S.cars.filter(c=>c.s!=='leave'&&c.o&&!c.o.paid).length,mine=myRole()==='dt',key=S.op+'|'+n+'|'+mine;
+  const n=S.cars.filter(c=>c.s!=='leave'&&c.o&&!c.o.paid).length,mine=myRole()==='dt',key=S.op+'|'+S.dto+'|'+n+'|'+mine;
   if(key===posScr.key)return;posScr.key=key;
   const g=posScr.ctx,W=256,H=144;
   g.fillStyle='#0f1a2b';g.fillRect(0,0,W,H);g.fillStyle=RED;g.fillRect(0,0,W,24);emblem(g,14,12,9);
   g.fillStyle='#fff';g.font='800 13px '+FONT;g.textAlign='left';g.textBaseline='middle';g.fillText('漢堡城 得來速 POS',30,13);
   g.textAlign='center';
-  if(!S.op){g.fillStyle='#9fb3cc';g.font='900 28px '+FONT;g.fillText('休息中',W/2,80)}
+  if(!winOpen()){g.fillStyle='#9fb3cc';g.font='900 28px '+FONT;g.fillText('休息中',W/2,80)}
   else if(!mine){g.fillStyle='#9fb3cc';g.font='900 22px '+FONT;g.fillText('得來速職位專用',W/2,80)}
   else if(n){g.fillStyle=YEL;g.font='900 22px '+FONT;g.fillText('待結帳',W/2,60);g.fillStyle='#ff6a5a';g.font='900 44px '+FONT;g.fillText(n+' 單',W/2,104)}
   else{g.fillStyle='#8dff9a';g.font='900 24px '+FONT;g.fillText('等待客人',W/2,80)}
@@ -5562,14 +5558,27 @@ const winViz=(function(){
     [[.82,.04,0,.6],[.82,.04,0,-.6],[.04,1.2,.4,0],[.04,1.2,-.4,0]].forEach(a=>{const b=new THREE.Mesh(new THREE.BoxGeometry(a[0],a[1],.03),fm);b.position.set(a[2],a[3],0);g.add(b)});
     scene.add(g);return g;
   };
-  return{L:mk(-6.92),R:mk(-6.975),t:0};
+  // 全黑自動拉門（室內側）：左右兩片從窗框往中間闔上
+  const bk=new THREE.MeshBasicMaterial({color:0x000000});
+  const leaf=(x,dir)=>{
+    const g=new THREE.Group();g.position.set(x,1.675,-6.872);scene.add(g);
+    const pane=new THREE.Mesh(new THREE.BoxGeometry(1,1.26,.022),bk);g.add(pane);
+    const grip=new THREE.Mesh(new THREE.BoxGeometry(.022,.3,.03),fm);g.add(grip);
+    return{g,pane,grip,dir};
+  };
+  [1.04,2.31].forEach(y=>{const b=new THREE.Mesh(new THREE.BoxGeometry(1.72,.035,.05),fm);b.position.set(-1,y,-6.872);scene.add(b)});
+  return{L:mk(-6.92),R:mk(-6.975),D:[leaf(-1.84,1),leaf(-.16,-1)],t:0};
 })();
+// 窗口是否開著：營業中且開啟得來速；剛關閉得來速時，等已結帳的車取完餐才關門
+function winOpen(){return!!(S&&S.op&&(S.dto||S.cars.some(c=>c.s!=='leave')))}
 function updateWin(dt){
-  const w=winViz,target=(S&&S.op)?1:0;
+  const w=winViz,target=winOpen()?1:0;
   w.t+=(target-w.t)*Math.min(1,dt*3);
   if(Math.abs(target-w.t)<.002)w.t=target;
   const e=w.t*w.t*(3-2*w.t);
   w.L.position.x=-1.4;w.R.position.x=-.6-.8*e;
+  const len=.84-.8*e;   // 營業時收到兩側只露出一點邊
+  w.D.forEach(d=>{d.g.position.x=(d.dir>0?-1.84:-.16)+d.dir*len/2;d.pane.scale.x=len;d.grip.position.x=d.dir*(len/2-.025)});
 }
 
 /* ===== 漢堡組裝檯：漢堡盒與一層一層疊上去的食材 ===== */
@@ -5880,12 +5889,66 @@ const MESS=[],TSP=[],PKV=[],WCD=[];let pkKey='',wcSp=null;
   });
   wcSp=textSprite('廁所需要清潔','#d62d20','#fff',1.5,.375,28);wcSp.position.set(7.15,2.45,1.3);wcSp.visible=false;scene.add(wcSp);
 })();
+/* ===== 牆上餐點進度電子看板：得來速（窗口亭上方）、內用（前櫃檯牆面） ===== */
+let ORDB=null;
+function makeOrderBoard(x,y,z,ry){
+  const c=document.createElement('canvas');c.width=768;c.height=340;
+  const tex=new THREE.CanvasTexture(c);tex.encoding=THREE.sRGBEncoding;tex.anisotropy=8;
+  const b=lightbox(1.9,.84,x,y,z,ry,tex);b.children[1].material.toneMapped=false;
+  return{g:c.getContext('2d'),tex,key:''};
+}
+function drawOrderBoard(b,title,color,rows,idle){
+  const key=JSON.stringify([rows,idle]);if(b.key===key)return;b.key=key;
+  const g=b.g,W=768,H=340;
+  g.fillStyle='#121317';g.fillRect(0,0,W,H);g.fillStyle=color;g.fillRect(0,0,W,58);
+  g.textBaseline='middle';g.textAlign='left';g.fillStyle='#fff';g.font='900 34px '+FONT;g.fillText(title,18,31);
+  g.textAlign='right';g.font='800 24px '+FONT;g.fillText(rows.length?'進行中 '+rows.length+' 單':'',W-18,31);
+  if(!rows.length){g.textAlign='center';g.fillStyle='#8d96a6';g.font='900 52px '+FONT;g.fillText(idle,W/2,200);b.tex.needsUpdate=true;return}
+  rows.slice(0,3).forEach((r,i)=>{
+    const y=64+i*92;
+    g.fillStyle='#1f222a';g.fillRect(10,y,W-20,86);
+    g.textAlign='left';g.fillStyle='#fff';g.font='900 40px '+FONT;g.fillText('#'+r.no,22,y+27);
+    g.fillStyle=r.sc;g.font='900 32px '+FONT;g.fillText(r.st,22,y+64);
+    if(r.items){
+      let size=36,w;
+      do{g.font='900 '+size+'px '+FONT;w=r.items.reduce((a,it)=>a+g.measureText(it[0]).width+30,0)}while(w>578&&--size>14);
+      let px=170;
+      r.items.forEach(([t,col,done])=>{const tw=g.measureText(t).width+20;
+        g.fillStyle=done?'#2e9e4a':col;g.fillRect(px,y+8,tw,54);g.fillStyle=done||lum(col)<.6?'#fff':'#17130f';g.fillText(t,px+10,y+36);px+=tw+10});
+    }else{g.fillStyle='#8d96a6';g.font='800 40px '+FONT;g.fillText(r.note,170,y+44)}
+    if(r.pct!=null){g.fillStyle='#3a3f4a';g.fillRect(170,y+68,578,9);g.fillStyle=r.pct>.5?'#4caf50':r.pct>.25?'#ffc72c':'#ff3b2f';g.fillRect(170,y+68,578*r.pct,9)}
+  });
+  b.tex.needsUpdate=true;
+}
+function lum(c){const m=/^#([0-9a-f]{6})$/i.exec(c);if(!m)return 0;const n=parseInt(m[1],16);return(.3*(n>>16)+.59*(n>>8&255)+.11*(n&255))/255}
+function updateOrderBoards(){
+  if(!ORDB)return;
+  const el=(performance.now()-S.at)/1000;
+  const pct=o=>Math.round(Math.max(0,Math.min(1,(o.p-el)/o.m))*50)/50;
+  const items=o=>IKEYS.filter(k=>o.a[k]).map(k=>[ITEMS[k].n+(o.n[k]<=0?' ✓':' ×'+o.n[k]),ITEMS[k].c,o.n[k]<=0]);
+  // 得來速：依車道順序
+  const dt=S.cars.filter(c=>c.s!=='leave'&&c.o).map((c,i)=>{
+    if(!c.o.paid)return{no:c.i,st:'待結帳',sc:'#ffc72c',note:'請到 POS 機結帳'};
+    const win=i===0&&Math.abs(c.x-SLOT[0])<.5;
+    return{no:c.i,st:win?'窗口等餐':'製作中',sc:win?'#ff7a5c':'#7fd0ff',items:items(c.o),pct:pct(c.o)};
+  });
+  drawOrderBoard(ORDB.dt,'得來速 餐點進度','#1d7a2f',dt,!S.op?'休息中':!S.dto?'得來速關閉中':'等待客人點餐');
+  // 內用：待結帳、製作中、取餐區
+  const dk=S.dk||[],pk=(S.pk||[]).map(a=>a[0]);
+  const din=[];
+  (S.dn||[]).forEach(a=>{if(a[11]&&!a[11].paid)din.push({no:a[12],st:'待結帳',sc:'#ffc72c',note:'請到前櫃檯 POS 結帳'})});
+  dk.forEach(c=>din.push({no:c.i,st:'製作中',sc:'#7fd0ff',items:items(c.o),pct:pct(c.o)}));
+  pk.filter(no=>!dk.some(c=>c.i===no)).forEach(no=>din.push({no,st:'可取餐',sc:'#6ee07e',note:'已放到取餐區，等客人拿取'}));
+  din.sort((a,b)=>a.no-b.no);
+  drawOrderBoard(ORDB.in,'內用 餐點進度','#c8281c',din,!S.op?'休息中':!S.dine?'內用休息中':'等待客人點餐');
+}
+safe('orderBoards',()=>{ORDB={dt:makeOrderBoard(-1,2.74,-5.43,0),in:makeOrderBoard(-4.75,2.48,-.48,Math.PI)}});
 function updateDine(dt){
   if(!S)return;
   const on=!!S.dine;
-  if(DSG.rt&&DSG.on!==on){
+  updateOrderBoards();
+  if(DSG.on!==on){
     DSG.on=on;
-    DSG.rt.material.map=on?DSG.rtOn:DSG.rtOff;DSG.rt.material.needsUpdate=true;
     if(DSG.cs){DSG.cs.material.map=on?DSG.csOn:DSG.csOff;DSG.cs.material.needsUpdate=true}
     (DSG.kts||[]).forEach(m=>{m.map=on?DSG.ktOn:DSG.ktOff;m.needsUpdate=true});
   }
@@ -6802,7 +6865,7 @@ function promptFor0(s){
   if(SWZ[s]){const on=!S.lt||S.lt[SWZ[s][0]]!==0;return 'E '+(on?'關':'開')+SWZ[s][1]+'電燈'}
   if(s==='sink')return REST.t>=0?'洗手中…':'E 洗手';
   if(s==='toilet')return REST.t>=0?'沖水中…':'E 沖水';
-  if(s==='window'){const c=S.cars.filter(c=>c.s!=='leave')[0];return c&&c.o&&Math.abs(c.x-SLOT[0])<.4?(!c.o.paid?'客人還沒結帳，先到 POS 機結帳':H.length?'E 出餐給客人':'窗口有客人，先備餐'):(S.op?'等待客人到窗口':'休息中，窗戶關閉（到辦公室電腦開店）')}
+  if(s==='window'){const c=S.cars.filter(c=>c.s!=='leave')[0];return c&&c.o&&Math.abs(c.x-SLOT[0])<.4?(!c.o.paid?'客人還沒結帳，先到 POS 機結帳':H.length?'E 出餐給客人':'窗口有客人，先備餐'):(S.op&&!S.dto?'得來速已關閉（到辦公室電腦開啟）':S.op?'等待客人到窗口':'休息中，窗戶關閉（到辦公室電腦開店）')}
   if(s==='frz'||s==='frz2')return (frzOpen?'選擇標籤拿食材（鍵盤 1～'+(S.up&&S.up.mc?5:3)+'）　E 關門':'E 打開冰箱')+(H.some(x=>x==='pz'||x==='rc'||x==='rf'||FZ[x])?'　F 放回':'');
   if(s==='drain'){
     const rk=S.rk||[],nf=rk.filter(x=>x==='f').length,nn=rk.length-nf;
@@ -6966,7 +7029,6 @@ function rmLabel(){
   a.textContent=rmFail>=RM_FILES.length?'找不到音樂檔（請放入 music1.mp3～music5.mp3）':!rmOn?'已關閉':rmCur>=0?'播放中：第 '+(rmCur+1)+' 首（'+RM_FILES[rmCur]+'）':'準備中…';
 }
 function rmZone(){   // 依玩家所在位置決定音量與悶度
-  if(ytOn)return{v:0,lp:650};                  // 看影片時背景音樂靜音
   if(isOutside(pl.x,pl.z))return{v:0,lp:650};  // 走出店外：聽不到店內音樂
   if(pl.x<-9.95)return{v:.3,lp:650};          // 辦公室／休息室／廁所：隔著牆，小聲又悶
   if(pl.z<-.3)return{v:.62,lp:2300};           // 廚房：隔著隔間牆
@@ -6995,43 +7057,6 @@ setInterval(rmTick,200);
   rmLabel();
 })();
 
-/* ===== 電腦裡的影片瀏覽器：YouTube 不允許整個網站被嵌入，只能用官方嵌入播放器播放貼上的影片 ===== */
-let ytOn=false;
-function ytParse(t){
-  t=(t||'').trim();if(!t)return null;
-  if(/^[\w-]{11}$/.test(t))return{v:t};
-  let u;try{u=new URL(/^https?:/i.test(t)?t:'https://'+t)}catch(e){return null}
-  const h=u.hostname.replace(/^(www|m|music)\./,'');
-  if(h!=='youtu.be'&&h!=='youtube.com'&&h!=='youtube-nocookie.com')return null;
-  const m=u.pathname.match(/^\/(?:shorts|live|embed)\/([\w-]{11})/);
-  let v=h==='youtu.be'?u.pathname.slice(1,12):m?m[1]:u.searchParams.get('v'),l=u.searchParams.get('list');
-  if(!/^[\w-]{11}$/.test(v||''))v=null;if(!/^[\w-]{10,}$/.test(l||''))l=null;
-  return v||l?{v,l}:null;
-}
-const ytList=()=>{try{return JSON.parse(localStorage.getItem('dtr_yt'))||[]}catch(e){return[]}};
-function ytPlay(text){
-  const r=ytParse(text);
-  if(!r){$('ytMsg').textContent='看不懂這個網址，請貼上 YouTube 的影片或播放清單連結。';return}
-  ytStop();
-  const f=document.createElement('iframe');
-  f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';f.title='YouTube';
-  f.src='https://www.youtube.com/embed/'+(r.v||'videoseries')+'?autoplay=1&playsinline=1&rel=0'+(r.l?'&list='+r.l:'');
-  $('ytBox').appendChild(f);ytOn=true;$('ytMsg').textContent='播放中（沒自動播放就點一下畫面；少數影片禁止嵌入）';
-  try{localStorage.setItem('dtr_yt',JSON.stringify([text.trim()].concat(ytList().filter(x=>x!==text.trim())).slice(0,5)))}catch(e){}
-  ytHistory();
-}
-function ytStop(){const b=$('ytBox');if(b)b.innerHTML='';ytOn=false}
-function ytHistory(){
-  const box=$('ytHis');box.innerHTML='';
-  ytList().forEach(t=>{const r=ytParse(t);if(!r)return;const b=document.createElement('button');b.type='button';b.className='eb';b.textContent='最近：'+(r.v||r.l).slice(0,11);b.onclick=()=>ytPlay(t);box.appendChild(b)});
-}
-(function(){
-  $('ytGo').onclick=()=>ytPlay($('ytUrl').value);
-  $('ytUrl').addEventListener('keydown',e=>{if(e.key==='Enter')ytPlay($('ytUrl').value)});
-  $('ytOff').onclick=()=>{ytStop();$('ytMsg').textContent='已停止。'};
-  $('ytOpen').onclick=()=>window.open('https://www.youtube.com/','_blank','noopener');
-  ytHistory();
-})();
 /* ===== 辦公室電腦介面 ===== */
 const clock=()=>new Date().toLocaleTimeString('zh-TW',{hour12:false,hour:'2-digit',minute:'2-digit'});
 const fmtT=t=>{t=Math.floor(t);return Math.floor(t/3600)?Math.floor(t/3600)+':'+String(Math.floor(t/60)%60).padStart(2,'0')+':'+String(t%60).padStart(2,'0'):Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
@@ -7043,6 +7068,7 @@ let pcOpen=false,pcFlt='all';
   $('pcWarn').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b&&!b.disabled)pcCmd('buy',b.dataset.k,+b.dataset.n)});
   $('pcOpenBtn').onclick=()=>pcCmd(S&&S.op?'close':'open');
   $('pcDine').onclick=()=>pcCmd('dine');
+  $('pcDto').onclick=()=>pcCmd('dto');
   $('pcRole').querySelectorAll('button').forEach(b=>b.onclick=()=>{setRole(b.dataset.r);pcRender()});
   $('pcEnd').onclick=()=>{if(isHost&&confirm('確定結束今日營業嗎？（現金、庫存與升級會保留到明天）'))pcCmd('end');};
   $('pcX').onclick=()=>closePC();
@@ -7050,7 +7076,6 @@ let pcOpen=false,pcFlt='all';
   document.querySelectorAll('.eNav button').forEach(b=>b.onclick=()=>{
     document.querySelectorAll('.eNav button').forEach(x=>x.classList.toggle('on',x===b));
     document.querySelectorAll('.pane').forEach(x=>x.classList.toggle('on',x.id==='pane_'+b.dataset.tab));
-    if(b.dataset.tab!=='web')ytStop();
     $('pc').querySelector('.eMain').scrollTop=0;
   });
   $('pcFlt').querySelectorAll('button').forEach(b=>b.onclick=()=>{pcFlt=b.dataset.f;$('pcFlt').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));pcRender()});
@@ -7079,7 +7104,7 @@ function openPC(){
   const me0=lob.p.find(p=>p.i===me.id);$('pcUser').textContent=me0?me0.n:'店員';
   $('pcMsg').textContent='';$('pc').classList.add('on');pcRender();
 }
-function closePC(){ytStop();pcOpen=false;$('pc').classList.remove('on')}
+function closePC(){pcOpen=false;$('pc').classList.remove('on')}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&pcOpen)closePC()});
 function pcRender(){
   if(!pcOpen||!S)return;
@@ -7092,6 +7117,8 @@ function pcRender(){
   const rl=myRole();$('pcRole').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.r===rl));
   const no=Object.keys(ROLES).filter(r=>(r==='dt'||S.dine)&&!lob.p.some(p=>p.r===r));
   $('pcRoleT').textContent=(rl==='dt'?'只顯示得來速訂單，可操作得來速 POS。':'只顯示內用訂單，可操作前櫃檯 POS。')+(no.length?'　⚠ 目前沒有人負責'+no.map(r=>ROLES[r]).join('、')+'，客人沒人結帳。':'');
+  const tb=$('pcDto');tb.textContent=S.dto?'關閉得來速':'開啟得來速';tb.className='eOpen'+(S.dto?' stop':'');
+  const tbb=$('pcDtoB');tbb.textContent=S.dto?(S.op?'得來速營業中':'已開啟（開始營業後接客）'):'得來速關閉';tbb.className='bdg '+(S.dto?'ok':'');
   const db=$('pcDine');db.textContent=S.dine?'休息（關閉內用）':'開放內用';db.className='eOpen'+(S.dine?' stop':'');
   const dbb=$('pcDineB');dbb.textContent=S.dine?'內用開放中':'內用休息中';dbb.className='bdg '+(S.dine?'ok':'');
   const wd=Math.round(S.wd||0);$('pcDineT').textContent='內用客人 '+(S.dn||[]).length+' 位　待整理座位 '+(S.ds||[]).length+'　餐區廁所整潔度 '+(100-wd)+'%'+(wd>=60?'（太髒了！客人變少）':'');
