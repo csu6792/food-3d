@@ -618,6 +618,9 @@ const STN={
   sink:{n:'洗手台',x:-13.95,z:-4.4,sx:-13.95,sz:-4.85},   // 廁所：洗手台（只在本機播動畫與聲音）
   toilet:{n:'馬桶',x:-14.5,z:-6.0,sx:-14.5,sz:-5.5},
   swK:{n:'廚房電燈開關',x:6.75,z:-3.4,sx:6.75,sz:-3.4},   // 廚房東牆、倉庫門旁
+  swO:{n:'辦公室電燈開關',x:-10.8,z:-1.0,sx:-11.15,sz:-1.3},   // 辦公室門邊
+  swR:{n:'休息室電燈開關',x:-10.8,z:-5.55,sx:-11.15,sz:-5.55}, // 休息室東牆
+  blind:{n:'辦公室百葉窗',x:-15.0,z:-1.35,sx:-14.6,sz:-1.35},   // 辦公室西牆窗戶
   swD:{n:'餐區電燈開關',x:6.75,z:.55,sx:6.75,sz:.55},        // 餐區東牆、廁所門旁
   lk0:{n:'置物櫃 1',x:-14.08,z:-8.85,sx:-14.08,sz:-8.45},lk1:{n:'置物櫃 2',x:-13.56,z:-8.85,sx:-13.56,sz:-8.45},
   lk2:{n:'置物櫃 3',x:-13.04,z:-8.85,sx:-13.04,sz:-8.45},lk3:{n:'置物櫃 4',x:-12.52,z:-8.85,sx:-12.52,sz:-8.45},
@@ -1295,7 +1298,7 @@ function newGame(){
   G={ph:'play',t:0,dur:300,M:0,D:0,L:0,cars:[],cid:0,spawn:2.5,endAcc:0,snapAcc:0,saveAcc:0,open:false,openT:0,
      cash:sv?sv.cash:500,spent:0,stock:sv?Object.assign({},stock0,sv.stock):stock0,
      up:sv?Object.assign({spd:0,pat:0,menu:0,shelf:0,grill:0,drink:0,hand:0,asm:0,mc:0},sv.up):{spd:0,pat:0,menu:0,shelf:0,grill:0,drink:0,hand:0,asm:0,mc:0},day:sv?sv.day:1,
-     st:{},sh:Array(SHMAX).fill(null),hd:{},fk:[null,null,null],mk:[null,null],moil:OILMAX,rk:[],as:[0,1,2,3].map(()=>({L:[],b:0,c:0})),oil:OILMAX,ik:[null,null],lt:{k:1,d:1},dn:[],dnId:0,dnT:3,wc:[0,0],dine:false,wd:0,wdW:0,cs:[0,0,0,0]};
+     st:{},sh:Array(SHMAX).fill(null),hd:{},fk:[null,null,null],mk:[null,null],moil:OILMAX,rk:[],as:[0,1,2,3].map(()=>({L:[],b:0,c:0})),oil:OILMAX,ik:[null,null],lt:{k:1,d:1,o:1,r:1},bl:1,dn:[],dnId:0,dnT:3,wc:[0,0],dine:false,wd:0,wdW:0,cs:[0,0,0,0]};
   DSEAT.forEach(x=>{x.o=0;x.dirty=0});
   G.hp={};DMG.forEach(k=>{const v=sv&&sv.hp?sv.hp[k]:100;G.hp[k]=Number.isFinite(v)?Math.max(0,Math.min(100,v)):100});G.rep={};G.mop=null;G.mopOn=false;G.shut=false;
   applyUp(G.up);
@@ -1740,10 +1743,14 @@ function hostAct(pid,k,s){
   if(!G||G.ph!=='play')return;
   const H=G.hd[pid],st=STN[s];if(!H||!st||isPC(s)||isRest(s)||s==='pos'||s==='dpos')return;
   if(asmLocked(s,G.up))return;   // 尚未解鎖的站點
-  if(s==='swK'||s==='swD'){   // 電燈開關：狀態存在房主端，快照同步給所有人
+  if(SWZ[s]){   // 電燈開關：狀態存在房主端，快照同步給所有人
     if(k==='F')return;
-    const z=s==='swK'?'k':'d';G.lt=G.lt||{k:1,d:1};G.lt[z]=G.lt[z]?0:1;
-    ev(pid,(z==='k'?'廚房':'餐區')+'電燈：'+(G.lt[z]?'開':'關'),'info','sw');bcSnap();return;
+    const z=SWZ[s][0];G.lt=G.lt||{};G.lt[z]=G.lt[z]===0?1:0;
+    ev(pid,SWZ[s][1]+'電燈：'+(G.lt[z]?'開':'關'),'info','sw');bcSnap();return;
+  }
+  if(s==='blind'){   // 百葉窗：狀態同樣存在房主端（1＝開、0＝關）
+    if(k==='F')return;
+    G.bl=G.bl===0?1:0;ev(pid,'百葉窗：'+(G.bl?'開啟':'關閉'),'info','sw');bcSnap();return;
   }
   if(/^tb\d$/.test(s)){if(k==='E')tbClean(pid,+s[2]);bcSnap();return}
   if(s==='wcm'){if(k==='E')wcClean(pid);bcSnap();return}
@@ -1754,7 +1761,7 @@ function hostAct(pid,k,s){
     else if(k==='E'){if(G.mop)ev(pid,'拖把被別人拿走了','bad','bad');else if(H.length)ev(pid,'手上要空著才能拿拖把','bad','bad');else{G.mop=pid;G.mopOn=false;ev(pid,'拿到拖把了，按 X 或「拖」開始拖地','info','drop')}}
     bcSnap();return}
   if(s==='shut'||s==='shut2'){if(k==='E')shutAct(pid);bcSnap();return}
-  if(G.mop===pid&&s!=='swK'&&s!=='swD'){ev(pid,'先把拖把放回員工廁所的水桶','bad','bad');bcSnap();return}
+  if(G.mop===pid&&!SWZ[s]){ev(pid,'先把拖把放回員工廁所的水桶','bad','bad');bcSnap();return}
   if(k==='E'&&G.hp[s]<=0&&!(G.st[s]||[]).some(t=>stState(s,t)>=2)){ev(pid,STN[s].n+'故障了，先維修才能製作','bad','bad');bcSnap();return}
   if(s==='frz'||s==='frz2')frzAct(pid,H,k);
   else if(k==='F'){
@@ -1783,7 +1790,7 @@ function snapObj(){
   return{t:'snap',ph:G.ph,T:+G.t.toFixed(1),dur:G.dur,op:G.open?1:0,C:G.cash,OT:Math.round(G.openT),stk:G.stock,M:G.M,D:G.D,L:G.L,np:lob.p.length,
     cars:G.cars.map(c=>({i:c.id,x:+c.x.toFixed(2),k:c.k,v:c.v,s:c.s,o:c.ord})),
     st:Object.fromEntries(Object.entries(G.st).map(([k,a])=>[k,a.map(t=>t<0?-1:+t.toFixed(1))])),
-    sh:G.sh,oil:G.oil,mop:[G.mop,G.mopOn],rs:!!G.shut,hp:G.hp,rep:Object.fromEntries(Object.entries(G.rep).map(([k,r])=>[k,r.s])),hd:G.hd,fk:G.fk,mk:G.mk,moil:G.moil,rk:G.rk,as:G.as,ik:G.ik,up:G.up,day:G.day,lt:G.lt,
+    sh:G.sh,oil:G.oil,mop:[G.mop,G.mopOn],rs:!!G.shut,hp:G.hp,rep:Object.fromEntries(Object.entries(G.rep).map(([k,r])=>[k,r.s])),hd:G.hd,fk:G.fk,mk:G.mk,moil:G.moil,rk:G.rk,as:G.as,ik:G.ik,up:G.up,day:G.day,lt:G.lt,bl:G.bl,
     dn:(G.dn||[]).map(d=>[d.i,+d.x.toFixed(2),+d.z.toFixed(2),+d.a.toFixed(2),d.s,d.o[0],d.o[1],d.o[2],d.sk,d.hr,d.fem?1:0,(d.ph==='q'||d.ph==='pay')?d.ord:0,d.no,d.e?1:0,d.seat]),
     dine:G.dine?1:0,wd:Math.round(G.wd||0),ds:DSEAT.map((x,i)=>x.dirty?i:-1).filter(i=>i>=0),
     pk:(G.dn||[]).filter(d=>d.ord&&d.ord.tr.length&&!d.ord.got&&d.ph!=='out').map(d=>[d.no,d.ord.tr]),
@@ -2182,7 +2189,7 @@ function emoPose(u,g,e,t,w,mv){   // 套用動作姿勢；w＝淡入淡出權重
 function doAct(k){
   if(mode!=='play'||!near||!S||S.ph!=='play')return;
   repStop();
-  if(hasMop()&&near!=='mop'&&near!=='swK'&&near!=='swD'&&near!=='shut'&&near!=='shut2'){if(k==='E')toast('先把拖把放回員工廁所的水桶','bad');return}
+  if(hasMop()&&near!=='mop'&&!SWZ[near]&&near!=='shut'&&near!=='shut2'){if(k==='E')toast('先把拖把放回員工廁所的水桶','bad');return}
   if(!SIT&&(!canReach(near,pl.x,pl.z)||Math.hypot(STN[near].x-pl.x,STN[near].z-pl.z)>2.6))return;
   if(/^lk\d$/.test(near)){if(k==='E')openLocker();return}
   if(isPC(near)){if(k==='E')sitPC(near);return}
@@ -2191,7 +2198,7 @@ function doAct(k){
   if(near==='dpos'){if(k==='E'){if(myRole()==='in')openPOS('cn');else toast('前櫃檯 POS 只有內用職位能操作','bad')}return}
   if((near==='frz'||near==='frz2')&&k==='E'){if(frzOpen)closeFrz();else openFrz();return}
   if(near==='sink'||near==='toilet'){if(k==='E')restroomAct(near);return}
-  if((near==='mop'||near==='shut'||near==='shut2'||near==='swK'||near==='swD'||STN[near].ns)&&!holdFirst)return;   // 開關與機台：按一下只做一次，按住不連續
+  if((near==='mop'||near==='shut'||near==='shut2'||SWZ[near]||near==='blind'||STN[near].ns)&&!holdFirst)return;   // 開關與機台：按一下只做一次，按住不連續
   if(isHost)hostAct(me.id,k,near);else send({t:'act',k,s:near});
 }
 let holdT=null,holdFirst=false;
@@ -2382,47 +2389,135 @@ function rbox(w,h,d,r,c,x,y,z,p,sh){
   geo.translate(0,0,-(d-2*bv)/2);
   const m=new THREE.Mesh(geo,typeof c==='string'?mat(c):c);m.position.set(x||0,y||0,z||0);m.castShadow=sh!==false;m.receiveShadow=true;(p||scene).add(m);return m;
 }
-/* ===== 擬真人物：頭部（眼白＋虹膜、眉、鼻、嘴、耳、髮）與半身像（客人用）===== */
+/* ===== 人物模型：平滑一體成形的頭、身體、四肢 ===== */
 const SKIN=['#f1c9a5','#e2b48f','#c98f64','#8d5a3b','#f4d3b5'],HAIRC=['#1e1612','#3b2616','#6a4524','#9a7a45','#14141a','#7a2f1f'];
+const PG={},pgeo=(k,f)=>PG[k]||(PG[k]=f());
+/* 旋轉成形：pts＝[半徑,高度]（由下往上） */
+const ppLathe=(k,pts,sg)=>pgeo('L'+k,()=>new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(p[0],p[1])),sg||24));
+/* 頭型：單位球上的方向 → 實際座標（下巴收窄、後腦飽滿、鼻樑隆起、眼窩微凹） */
+function headPt(dx,dy,dz){
+  let x=dx*.09,y=dy*.116,z=dz*.101;
+  if(dy<0){const t=dy*dy;x*=1-.3*t;z*=dz>0?1-.08*t:1-.38*t}
+  if(dz<0&&dy>-.2)z*=1.06;
+  if(dz>0){
+    const G=(a,b,sa,sb)=>Math.exp(-((x-a)*(x-a))/(sa*sa)-((y-b)*(y-b))/(sb*sb));
+    z+=.015*G(0,-.016,.0095,.012)+.007*G(0,.004,.0075,.022)-.0045*(G(-.033,.012,.016,.012)+G(.033,.012,.016,.012))+.003*G(0,.038,.05,.009)+.004*G(0,-.09,.022,.014)+.002*G(0,-.045,.022,.01);
+  }
+  return[x,y,z];
+}
+function headGeo(){return pgeo('head',()=>{
+  const g=new THREE.SphereGeometry(1,64,56),p=g.attributes.position,uv=g.attributes.uv;
+  for(let i=0;i<p.count;i++){
+    const dz=p.getZ(i),v=headPt(p.getX(i),p.getY(i),dz);p.setXYZ(i,v[0],v[1],v[2]);
+    const u=Math.max(0,Math.min(1,v[0]/.22+.5)),w=Math.max(0,Math.min(1,(v[1]+.12)/.24));
+    uv.setXY(i,dz>-.05?u:(v[0]<0?.004:.996),w);      // 臉部貼圖用正面投影，後腦勺取邊緣的膚色
+  }
+  g.computeVertexNormals();return g;
+})}
+const shade=(hex,f)=>{const n=parseInt(hex.slice(1),16),c=v=>Math.max(0,Math.min(255,Math.round(f<0?v*(1+f):v+(255-v)*f)));return'#'+[n>>16,n>>8&255,n&255].map(v=>c(v).toString(16).padStart(2,'0')).join('')};
+const FACE={};
+function faceMat(skin,hair,eye,fem){
+  const k=skin+hair+eye+(fem?1:0);if(FACE[k])return FACE[k];
+  const t=ctex(512,560,(g,W,H)=>{
+    const X=x=>(x/.22+.5)*W,Y=y=>H-(y+.12)/.24*H,U=W/.22;
+    g.fillStyle=skin;g.fillRect(0,0,W,H);
+    const soft=(x,y,r,c,a)=>{const gr=g.createRadialGradient(X(x),Y(y),0,X(x),Y(y),r*U);gr.addColorStop(0,c+a);gr.addColorStop(1,c+'00');g.fillStyle=gr;g.fillRect(0,0,W,H)};
+    [-1,1].forEach(s=>{soft(s*.046,-.022,.027,'#d0453a',fem?'30':'14');soft(s*.033,.015,.022,'#5a2a18','22')});
+    soft(0,-.022,.015,'#c0503c','2c');
+    g.lineCap='round';g.lineJoin='round';
+    [-1,1].forEach(s=>{
+      const cx=X(s*.033),cy=Y(.011),w=.0125*U,h=(fem?.0064:.0056)*U;
+      const almond=()=>{g.beginPath();g.moveTo(cx-w,cy+1);g.quadraticCurveTo(cx,cy-h*1.7,cx+w,cy-1);g.quadraticCurveTo(cx,cy+h*1.4,cx-w,cy+1);g.closePath()};
+      g.save();almond();g.fillStyle='#f3ede8';g.fill();g.clip();
+      g.fillStyle=eye;g.beginPath();g.arc(cx,cy,.0060*U,0,7);g.fill();
+      g.fillStyle='#120b08';g.beginPath();g.arc(cx,cy,.0029*U,0,7);g.fill();
+      g.fillStyle='#ffffff';g.beginPath();g.arc(cx+.0022*U,cy-.0022*U,.0014*U,0,7);g.fill();
+      g.fillStyle='#00000030';g.fillRect(cx-w,cy-h*1.7,w*2,h*.8);g.restore();
+      g.strokeStyle='#2a1710';g.lineWidth=fem?7:5;g.beginPath();g.moveTo(cx-w,cy+1);g.quadraticCurveTo(cx,cy-h*1.7,cx+w,cy-1);g.stroke();
+      if(fem){g.lineWidth=4;g.beginPath();g.moveTo(cx+s*w,cy-1);g.lineTo(cx+s*(w+9),cy-8);g.stroke()}
+      g.strokeStyle='#5a2a1840';g.lineWidth=3;g.beginPath();g.moveTo(cx-w,cy-h);g.quadraticCurveTo(cx,cy-h*2.5,cx+w,cy-h);g.stroke();
+      g.beginPath();g.moveTo(cx-w*.8,cy+h);g.quadraticCurveTo(cx,cy+h*1.9,cx+w*.8,cy+h*.8);g.stroke();
+      // 眉毛：由粗到細
+      const br=shade(hair,-.15);g.strokeStyle=br+'d8';
+      for(let i=0;i<10;i++){const a=i/9,x=s*(.017+a*.033),y=.0305+Math.sin(a*2.4)*(fem?.0065:.0045);g.lineWidth=(fem?7:11)*(1-a*.55);g.beginPath();g.moveTo(X(x),Y(y));g.lineTo(X(x+s*.0045),Y(y+(a<.6?.001:-.0012)));g.stroke()}
+    });
+    // 鼻翼陰影與鼻孔
+    g.strokeStyle='#6a2e1c55';g.lineWidth=4;[-1,1].forEach(s=>{g.beginPath();g.moveTo(X(s*.0095),Y(-.014));g.quadraticCurveTo(X(s*.0135),Y(-.025),X(s*.006),Y(-.0255));g.stroke();
+      g.fillStyle='#5a2416aa';g.beginPath();g.ellipse(X(s*.0055),Y(-.0245),5,3,s*.4,0,7);g.fill()});
+    // 嘴唇
+    const lip=fem?'#c4585a':shade(skin,-.24),m=-.046,w=.0175;
+    g.fillStyle=lip;g.beginPath();g.moveTo(X(-w),Y(m+.001));g.quadraticCurveTo(X(-.007),Y(m+.0075),X(0),Y(m+.0045));g.quadraticCurveTo(X(.007),Y(m+.0075),X(w),Y(m+.001));
+    g.quadraticCurveTo(X(0),Y(m-.0115),X(-w),Y(m+.001));g.fill();
+    g.strokeStyle='#5c201caa';g.lineWidth=3.5;g.beginPath();g.moveTo(X(-w-.0015),Y(m+.002));g.quadraticCurveTo(X(0),Y(m-.0035),X(w+.0015),Y(m+.002));g.stroke();
+    soft(0,-.05,.006,'#ffffff','40');soft(0,-.062,.012,'#5a2a18','20');
+  });
+  return FACE[k]=new SM({map:t,roughness:.62,envMapIntensity:.35});
+}
+/* 髮型殼：順著頭型外擴，髮際線以下的點收到髮際線上，邊緣自然收薄 */
+function hairGeo(k,o){return pgeo('H'+k,()=>{
+  const g=new THREE.SphereGeometry(1,56,40),p=g.attributes.position;
+  const line=o.line,at=a=>{for(let i=1;i<line.length;i++)if(a<=line[i][0]){const q=line[i-1],r=line[i],t=(a-q[0])/(r[0]-q[0]);return q[1]+(r[1]-q[1])*t}return line[line.length-1][1]};
+  for(let i=0;i<p.count;i++){
+    let x=p.getX(i),y=p.getY(i),z=p.getZ(i);
+    const a=Math.atan2(Math.abs(x),z),lo=at(a)+(o.part&&z>0?x*o.part:0);
+    let edge=Math.max(0,Math.min(1,(y-lo)/.35));
+    if(y<lo){const r=Math.hypot(x,z)||1e-6,nr=Math.sqrt(Math.max(0,1-lo*lo));x*=nr/r;z*=nr/r;y=lo;edge=0}
+    let th=1.012+o.th*Math.sqrt(edge)*(1+(o.top||0)*Math.max(0,y));
+    th+=o.wave*edge*Math.sin(x*23+y*7)*Math.sin(z*19-y*11)+(o.streak||0)*edge*Math.sin(Math.atan2(x,z)*34+y*5);
+    const v=headPt(x,y,z);p.setXYZ(i,v[0]*th,v[1]*th+.003*edge,v[2]*th-.002);
+  }
+  g.computeVertexNormals();return g;
+})}
+const HL_M=[[0,.6],[.6,.55],[1.0,.45],[1.3,.1],[1.55,.12],[1.9,-.2],[2.4,-.52],[3.15,-.6]];
+const HL_F=[[0,.55],[.7,.42],[1.15,.05],[1.45,-.3],[2,-.55],[3.15,-.66]];
 function makeHead(skin,hair,opt){
   opt=opt||{};
-  const g=new THREE.Group();
-  const S=(c,x,y,z,sx,sy,sz,rg)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(1,20,14),mat(c,{roughness:rg||.55}));m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;g.add(m);return m};
-  S(skin,0,0,0,.092,.115,.1);                    // 頭顱（橢球）
-  S(skin,0,-.062,.012,.076,.07,.08);             // 下巴與臉頰
-  S(skin,0,-.012,.098,.014,.018,.02);            // 鼻
+  const g=new THREE.Group(),st=opt.style|0,fem=!!opt.fem;
+  const hm=mat(hair,{roughness:.58,metalness:.08,envMapIntensity:.7}),sk=mat(skin,{roughness:.62,envMapIntensity:.35});
+  const add=(geo,m,x,y,z,sx,sy,sz)=>{const o=new THREE.Mesh(geo,m);o.position.set(x||0,y||0,z||0);if(sx)o.scale.set(sx,sy,sz);o.castShadow=true;g.add(o);return o};
+  const ball=pgeo('ball',()=>new THREE.SphereGeometry(1,20,14));
+  add(headGeo(),faceMat(skin,hair,opt.eye||'#4a2a17',fem));
   [-1,1].forEach(s=>{
-    S(skin,s*.093,-.002,-.004,.014,.028,.02);                 // 耳
-    S('#ffffff',s*.037,.022,.087,.018,.0125,.01,.3);          // 眼白
-    S(opt.eye||'#3a2416',s*.037,.022,.095,.0085,.0085,.004,.2); // 虹膜
-    const br=new THREE.Mesh(new THREE.BoxGeometry(.042,.007,.008),mat(hair,{roughness:.9}));br.position.set(s*.038,.056,.092);br.rotation.z=-s*.12;g.add(br);
+    const ear=add(pgeo('ear',()=>new THREE.TorusGeometry(.016,.0072,10,20)),sk,s*.089,-.004,-.006,.85,1.3,.8);ear.rotation.y=s*(Math.PI/2-.35);
+    add(ball,sk,s*.087,-.006,-.006,.006,.017,.012);
   });
-  const sm=new THREE.Mesh(new THREE.TorusGeometry(.018,.0028,6,14,Math.PI),mat('#a4554c',{roughness:.5}));sm.rotation.z=Math.PI;sm.position.set(0,-.048,.092);g.add(sm);   // 微笑
-  const st=opt.style|0,H=(x,y,z,sx,sy,sz)=>S(hair,x,y,z,sx,sy,sz,.9),TIE=(x,y,z,r)=>S('#d62d20',x,y,z,r,r*.8,r,.6);
-  if(!st){
-    H(0,.022,-.022,.099,.108,.104);        // 頭髮（臉的部分被頭顱蓋住，只露出頭頂與後側）
-    if(opt.fem){H(0,-.01,-.122,.036,.075,.036);TIE(0,.035,-.1,.02)}   // 馬尾與髮圈
-  }else switch(st){
-    case 1:H(0,.022,-.022,.099,.108,.104);break;                                        // 短髮
-    case 2:H(0,.015,-.015,.094,.1,.1);break;                                            // 平頭
-    case 3:H(0,.022,-.022,.099,.108,.104);H(-.035,.092,.058,.07,.028,.05).rotation.z=.25;break;   // 旁分瀏海
-    case 4:H(0,.03,-.015,.108,.115,.11);                                                // 捲髮：一圈小髮球
-      for(let i=0;i<11;i++){const a=i/10*Math.PI;H(Math.cos(a)*.108,.045+(i%3)*.035,-Math.sin(a)*.1-.02,.045,.045,.045)}
-      for(let i=0;i<4;i++)H((i-1.5)*.05,.125,-.03,.045,.04,.045);break;
-    case 5:break;                                                                       // 光頭
-    case 6:H(0,.022,-.022,.099,.108,.104);H(0,.04,-.13,.034,.04,.034);H(0,-.05,-.15,.03,.1,.03);TIE(0,.035,-.11,.02);break;   // 馬尾
-    case 7:H(0,.022,-.022,.099,.108,.104);H(0,-.09,-.07,.104,.2,.055);[-1,1].forEach(q=>H(q*.088,-.05,-.005,.02,.13,.06));break;   // 長直髮
-    case 8:H(0,.022,-.022,.099,.108,.104);[-1,1].forEach(q=>{H(q*.105,.012,-.05,.03,.035,.035);H(q*.125,-.1,-.06,.03,.12,.03);TIE(q*.108,.012,-.05,.018)});break;   // 雙馬尾
-    case 9:H(0,.022,-.022,.099,.108,.104);H(0,.075,-.12,.05,.05,.05);TIE(0,.045,-.108,.03);break;   // 包包頭
-    case 10:H(0,.022,-.022,.099,.108,.104);H(0,-.035,-.045,.108,.095,.09);H(0,.078,.085,.085,.02,.03);break;   // 鮑伯頭
+  const shell=(k,o)=>add(hairGeo(k,o),hm);
+  const base=()=>shell('base',{line:fem?HL_F:HL_M,th:.075,top:.6,wave:.012,streak:.006,part:fem?.18:.1});
+  // 垂下的髮束：旋轉成形後壓扁
+  const lock=(x,y,z,len,r,sz,rx,rz)=>{const o=add(ppLathe('lock',[[0,-1],[.35,-.93],[.72,-.62],[1,-.2],[.95,.05],[.6,.16],[0,.2]],16),hm,x,y,z,r,len,sz);o.rotation.x=rx||0;o.rotation.z=rz||0;return o};
+  const tie=(x,y,z)=>add(pgeo('tie',()=>new THREE.TorusGeometry(.017,.007,8,18)),mat('#d62d20',{roughness:.6}),x,y,z);
+  if(!st){base();if(fem){lock(0,.035,-.108,.17,.032,.03,.22);tie(0,.032,-.11).rotation.x=1.35}}
+  else switch(st){
+    case 1:shell('short',{line:HL_M,th:.08,top:.7,wave:.02,streak:.008,part:.08});break;
+    case 2:shell('buzz',{line:HL_M,th:.012,wave:.004});break;
+    case 3:shell('part',{line:[[0,.5],[.6,.45],[1.0,.4],[1.3,.1],[1.55,.12],[1.9,-.2],[2.4,-.52],[3.15,-.6]],th:.11,top:.8,wave:.008,streak:.012,part:.34});break;
+    case 4:shell('curl',{line:HL_M,th:.15,top:.45,wave:.075});break;
+    case 5:break;
+    case 6:base();lock(0,.05,-.112,.22,.042,.038,.32);tie(0,.045,-.112).rotation.x=1.35;break;
+    case 7:base();lock(0,.04,-.068,.29,.092,.042,.1);[-1,1].forEach(q=>lock(q*.082,.04,-.012,.23,.022,.04,0,q*.07));break;
+    case 8:base();[-1,1].forEach(q=>{lock(q*.1,.005,-.04,.2,.032,.03,.06,q*.2);tie(q*.1,.004,-.042).rotation.y=Math.PI/2});break;
+    case 9:base();add(ball,hm,0,.09,-.098,.046,.042,.044);tie(0,.066,-.09).rotation.x=1.0;break;
+    case 10:shell('bob',{line:[[0,.42],[.6,.4],[.85,.3],[1.1,-.55],[1.6,-.72],[3.15,-.74]],th:.14,top:.25,wave:.006,streak:.006});break;
   }
   return g;
 }
+/* 手掌：手指自然微彎，拇指朝前 */
+function makeHand(skin,s){
+  const g=new THREE.Group(),m=mat(skin,{roughness:.62,envMapIntensity:.35});
+  const add=(geo,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;g.add(o);return o};
+  add(pgeo('ball',()=>new THREE.SphereGeometry(1,20,14)),0,-.022,0).scale.set(.017,.038,.031);
+  const fg=ppLathe('finger',[[0,-1],[.7,-.95],[.9,-.75],[1,0],[0,.1]],8);
+  [[.021,.04],[.007,.046],[-.007,.044],[-.02,.035]].forEach(([z,len])=>{const f=add(fg,-s*.001,-.043,z);f.scale.set(.0078,len,.0075);f.rotation.z=-s*.22});
+  const t=add(fg,-s*.008,-.012,.024);t.scale.set(.0095,.042,.0095);t.rotation.x=-.6;t.rotation.z=-s*.25;
+  return g;
+}
+const TORSO=fem=>fem?[[.15,1.0],[.122,1.07],[.128,1.14],[.157,1.24],[.158,1.3],[.152,1.37],[.132,1.425],[.085,1.458],[.045,1.475],[0,1.478]]
+  :[[.146,1.0],[.14,1.07],[.15,1.15],[.167,1.25],[.176,1.33],[.172,1.385],[.145,1.43],[.09,1.462],[.048,1.478],[0,1.48]];
 function makeBust(skin,hair,shirt,fem){
-  const g=new THREE.Group(),M=(geo,c,x,y,z)=>{const m=new THREE.Mesh(geo,mat(c,{roughness:.7}));m.position.set(x,y,z);m.castShadow=true;g.add(m);return m};
-  M(new THREE.CylinderGeometry(.045,.05,.1,12),skin,0,-.15,0);
-  M(new THREE.CylinderGeometry(.17,.15,.44,16),shirt,0,-.4,0).scale.z=.7;
-  [-1,1].forEach(s=>M(new THREE.SphereGeometry(.07,12,8),shirt,s*.17,-.22,0));
+  const g=new THREE.Group(),M=(geo,c,y)=>{const m=new THREE.Mesh(geo,mat(c,{roughness:.75}));m.position.y=y;m.castShadow=true;g.add(m);return m};
+  M(ppLathe('nk',[[.05,-.19],[.043,-.13],[.045,-.07]],16),skin,0);
+  M(ppLathe('bust'+(fem?1:0),[[.14,.9]].concat(TORSO(fem))),shirt,-1.64).scale.set(1.08,1,.66);
+  [-1,1].forEach(s=>{const a=M(ppLathe('bArm',[[0,-.3],[.038,-.28],[.05,-.1],[.06,0],[.045,.045],[0,.055]],16),shirt,-.26);a.position.x=s*.19;a.rotation.z=s*.1});
   g.add(makeHead(skin,hair,{fem}));
   return g;
 }
@@ -2890,6 +2985,7 @@ function canReach(k,x,z){
       const u=(lo-p)/d,v=(hi-p)/d;a=Math.max(a,Math.min(u,v));b=Math.min(b,Math.max(u,v));if(a>b)return false}
     return true});
 }
+const SWZ={swK:['k','廚房'],swD:['d','餐區'],swO:['o','辦公室'],swR:['r','休息室']};   // 電燈開關 → [燈組, 名稱]
 const SH={p:0};   // 鐵捲門放下的比例（0 全開～1 全關）
 function hit(x,z){
   const inA=x>=-9.95&&x<=7.05&&z>=-5.15&&z<=6.3||x>=-6.65&&x<=-4.85&&z>=-6.17&&z<=-5.0,inB=x>=-11.1&&x<=-9.9&&z>=-2.07&&z<=-1.33,inC=x>=-14.8&&x<=-11.0&&z>=-3.35&&z<=0.35,inD=x>=-1.7&&x<=-.7&&z>=-6.45&&z<=-3.8;
@@ -2926,7 +3022,7 @@ const GLASS=new SM({color:'#cfe9f7',transparent:true,opacity:.13,roughness:.04,m
 const GLASS2=new SM({color:'#9fc6dc',transparent:true,opacity:.28,roughness:.05,metalness:.1,envMapIntensity:1.4,depthWrite:false});
 const LAMP=new THREE.MeshBasicMaterial({color:'#fff3cf'});
 const LED=new THREE.MeshBasicMaterial({color:'#fffdf2'});
-const LEDK=LED.clone(),LEDD=LED.clone(),LEDON=LED.color.clone();   // 廚房／餐區燈具發光面（各自可開關）
+const LEDK=LED.clone(),LEDD=LED.clone(),LEDO=LED.clone(),LEDR=LED.clone(),LEDON=LED.color.clone();   // 廚房／餐區燈具發光面（各自可開關）
 const OAKM=new SM({map:TX.oak,roughness:.42,envMapIntensity:.5});
 TX.oak.wrapS=TX.oak.wrapT=THREE.RepeatWrapping;
 const WOOD_D=new SM({color:'#4a3020',roughness:.5});
@@ -2961,7 +3057,7 @@ const hemi=new THREE.HemisphereLight(LC('#e6eef7'),LC('#a99b88'),.55);scene.add(
 const sun=new THREE.DirectionalLight(LC('#fff0d6'),1.55);sun.position.set(-10,22,12);sun.castShadow=true;
 sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0004;sun.shadow.normalBias=.04;
 Object.assign(sun.shadow.camera,{left:-22,right:22,top:20,bottom:-20,near:1,far:70});sun.shadow.camera.updateProjectionMatrix();scene.add(sun);
-const LGT={k:[],d:[]};   // 可開關的室內燈：k＝廚房、d＝餐區
+const LGT={k:[],d:[],o:[],r:[]};   // 可開關的室內燈：k＝廚房、d＝餐區、o＝辦公室、r＝員工休息室（含員工廁所）
 [[-8,2.75,-3.2],[-3,2.75,-3.2],[2.5,2.75,-3.2],[6,2.75,-3.2],[-7,2.75,2],[-2,2.75,2],[3.5,2.75,2],[-5,2.75,5.2],[2,2.75,5.2]].forEach(p=>{
   const l=new THREE.PointLight(LC('#ffefd8'),.42,8.5,2);l.position.set(...p);scene.add(l);(p[2]<0?LGT.k:LGT.d).push(l);
 });
@@ -3923,8 +4019,8 @@ safe('office',()=>{
   plane2(4.4,4.3,new SM({map:rep(cp,4.4/.5,4.3/.5),roughness:.95,envMapIntensity:.15}),-12.9,4.35,.01);
   const cm=new SM({map:rep(TX.ceil,4.4/.6,4.3/.6),roughness:.95,envMapIntensity:.25});
   const ce=new THREE.Mesh(new THREE.PlaneGeometry(4.4,4.3),cm);ce.rotation.x=Math.PI/2;ce.position.set(-12.9,WALLH-.02,4.35);ce.castShadow=true;scene.add(ce);reg(ce);
-  [[-13.7,3.4],[-12.1,5.2]].forEach(a=>{box(1.26,.035,.66,ALU,a[0],WALLH-.045,a[1],scene,false);box(1.16,.012,.56,LED,a[0],WALLH-.065,a[1],scene,false)});
-  [[-13.0,2.7,3.6],[-12.6,2.7,5.4]].forEach(p=>{const l=new THREE.PointLight(LC('#ffefd8'),.5,7,2);l.position.set(...p);scene.add(l)});
+  [[-13.7,3.4],[-12.1,5.2]].forEach(a=>{box(1.26,.035,.66,ALU,a[0],WALLH-.045,a[1],scene,false);box(1.16,.012,.56,LEDO,a[0],WALLH-.065,a[1],scene,false)});
+  [[-13.0,2.7,3.6],[-12.6,2.7,5.4]].forEach(p=>{const l=new THREE.PointLight(LC('#ffefd8'),.5,7,2);l.position.set(...p);scene.add(l);LGT.o.push(l)});
   box(.03,.1,4.3,RUBBER,-15.085,.05,4.35,scene,false);box(4.4,.1,.03,RUBBER,-12.9,.05,2.215,scene,false);box(4.4,.1,.03,RUBBER,-12.9,.05,6.485,scene,false);
   aoStrip(-12.9,2.5,4.4,.6,0);aoStrip(-14.8,4.35,4.3,.6,Math.PI/2);aoStrip(-12.9,6.2,4.4,.6,Math.PI);
   // 四組辦公桌＋電腦＋椅子：北牆兩張、南牆兩張（桌子群組本地座標：-z 靠牆、+z 是座位）
@@ -3986,9 +4082,9 @@ safe('annex',()=>{
   plane2(4.4,2.8,new SM({map:rep(TX.oak,4,2.8),roughness:.42,envMapIntensity:.5}),-12.9,-8.2,.01);   // 擴建區地板
   plane2(2.3,2.45,DTILE(2.3,2.45),-13.95,-5.275,.01);
   [[2.0,2.75,-11.7,-5.425],[2.3,2.45,-13.95,-5.275],[4.4,2.8,-12.9,-8.2]].forEach(a=>{const c=new THREE.Mesh(new THREE.PlaneGeometry(a[0],a[1]),new SM({map:rep(TX.ceil,a[0]/.6,a[1]/.6),roughness:.95,envMapIntensity:.25}));c.rotation.x=Math.PI/2;c.position.set(a[2],WALLH-.02,a[3]);c.castShadow=true;scene.add(c);reg(c)});
-  box(.9,.03,.5,LED,-11.7,WALLH-.05,-5.3,scene,false);box(.7,.03,.4,LED,-13.95,WALLH-.05,-5.3,scene,false);
-  box(1.3,.03,.4,LED,-13.9,WALLH-.05,-8.2,scene,false);box(1.0,.03,.4,LED,-11.7,WALLH-.05,-8.2,scene,false);
-  [[-11.7,2.7,-5.3],[-13.95,2.7,-5.3],[-13.0,2.7,-8.2]].forEach(p=>{const l=new THREE.PointLight(LC('#ffefd8'),.5,6,2);l.position.set(...p);scene.add(l)});
+  box(.9,.03,.5,LEDR,-11.7,WALLH-.05,-5.3,scene,false);box(.7,.03,.4,LEDR,-13.95,WALLH-.05,-5.3,scene,false);
+  box(1.3,.03,.4,LEDR,-13.9,WALLH-.05,-8.2,scene,false);box(1.0,.03,.4,LEDR,-11.7,WALLH-.05,-8.2,scene,false);
+  [[-11.7,2.7,-5.3],[-13.95,2.7,-5.3],[-13.0,2.7,-8.2]].forEach(p=>{const l=new THREE.PointLight(LC('#ffefd8'),.5,6,2);l.position.set(...p);scene.add(l);LGT.r.push(l)});
   aoStrip(-13.95,-6.4,2.3,.5,0);aoStrip(-14.95,-5.3,2.4,.5,Math.PI/2);
   aoStrip(-12.9,-9.5,4.4,.5,0);aoStrip(-14.95,-8.2,2.8,.5,Math.PI/2);
   // 踢腳板
@@ -4413,12 +4509,33 @@ safe('facade',()=>{
     const m=new THREE.Mesh(new THREE.PlaneGeometry(1.5,3.0),mm);m.rotation.set(-Math.PI/2,0,Math.PI/2);g.add(m)});
   BLK.push({x0:6.9,x1:9.2,z0:6.7,z1:7.85},{x0:3.7,x1:3.9,z0:-6.7,z1:-6.4},{x0:7.1,x1:7.3,z0:-6.7,z1:-6.4});
 });
+safe('cubicles',()=>{
+  // ===== 辦公室分區：四個屏風隔間（A~D 區），中間走道由門口直通窗戶 =====
+  const FAB=new SM({color:'#8d97a3',roughness:.95,envMapIntensity:.15}),FR=new SM({color:'#4a4f57',roughness:.45,metalness:.5});
+  const H=1.38;
+  // 屏風（沿 z 方向），z0~z1
+  const screen=(x,z0,z1)=>{const c=(z0+z1)/2,d=z1-z0;
+    box(.05,H-.14,d,FAB,x,(H-.14)/2+.1,c,scene,false);box(.07,.035,d+.02,FR,x,H,c,scene,false);
+    [z0,z1].forEach(z=>box(.07,H,.04,FR,x,H/2,z,scene,false));
+    BLK.push({x0:x-.04,x1:x+.04,z0,z1});ACT_WALLS.push([x-.03,x+.03,z0,z1])};
+  [[-3.64,-2.22],[-.78,.64]].forEach(([a,b])=>[-14.86,-13.075,-11.32].forEach(x=>screen(x,a,b)));
+  // 各區地毯、區牌、桌上小物
+  [['A',-13.97,-2.93,-1,'#b4524a'],['B',-12.2,-2.93,-1,'#4a7fb4'],['C',-13.97,-.07,1,'#4f9a5e'],['D',-12.2,-.07,1,'#c08a2e']].forEach(([n,x,z,s,col])=>{
+    plane2(1.66,1.42,new SM({color:col,roughness:.95,envMapIntensity:.12}),x,z,.014);
+    const t=ctex(256,96,(g,W,H2)=>{g.fillStyle=col;g.fillRect(0,0,W,H2);g.strokeStyle='#fff';g.lineWidth=6;g.strokeRect(5,5,W-10,H2-10);g.fillStyle='#fff';g.font='900 56px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText(n+' 區',W/2,H2/2+3)});
+    // 區牌掛在各區桌子上方的牆面
+    panel(.64,.24,x,2.33,s<0?-3.638:.638,s<0?0:Math.PI,t);
+    // 桌上：馬克杯、文件、便利貼（顏色跟著分區）
+    const dz=z+s*.34;
+    cyl(.035,.03,.09,col,x+.55,.79,dz-s*.05,scene,14);box(.22,.012,.3,'#f6f4ee',x-.5,.747,dz-s*.1,scene,false);box(.2,.006,.28,col,x-.5,.757,dz-s*.1,scene,false).rotation.y=.12;
+  });
+});
 safe('merge',()=>{mergeStatic()});
 STAT=false;
 const KZ2=scene.children.length;
 
 /* ===== 電燈開關：廚房（東牆、倉庫門旁）、餐區（東牆、廁所門旁）；真的控制該區的燈具與光源 ===== */
-const SWV={},LV={k:1,d:1};let AMB=0;
+const SWV={},LV={k:1,d:1,o:1,r:1};let AMB=0;
 SFX.sw=()=>{snd(2000,.025,'square',.04);setTimeout(()=>snd(1300,.035,'square',.04),35)};
 safe('switches',()=>{
   [['k',-3.4,'廚房'],['d',.55,'餐區']].forEach(([key,z,name])=>{
@@ -4429,18 +4546,57 @@ safe('switches',()=>{
     panel(.16,.055,7.268,1.43,z,-Math.PI/2,ctex(128,48,(c,W,H)=>{c.fillStyle='#2a1a12';c.fillRect(0,0,W,H);c.fillStyle='#fff';c.font='900 28px '+FONT;c.textAlign='center';c.textBaseline='middle';c.fillText(name,W/2,H/2+2)}));
     SWV[key]={rk,led};
   });
+  // 辦公室、休息室的開關裝在東牆上
+  [['o',-1.0,'辦公室'],['r',-5.55,'休息室']].forEach(([key,z,name])=>{
+    const g=new THREE.Group();g.position.set(-10.725,1.3,z);scene.add(g);
+    box(.02,.14,.09,'#f2f1ec',0,0,0,g,false);
+    const rk=box(.014,.06,.05,'#e4e3dc',-.012,0,0,g,false);
+    const led=new THREE.Mesh(new THREE.SphereGeometry(.007,8,6),new THREE.MeshBasicMaterial({color:'#7dff8a'}));led.position.set(-.012,.052,0);g.add(led);
+    panel(.18,.055,-10.732,1.43,z,-Math.PI/2,ctex(144,48,(c,W,H)=>{c.fillStyle='#2a1a12';c.fillRect(0,0,W,H);c.fillStyle='#fff';c.font='900 28px '+FONT;c.textAlign='center';c.textBaseline='middle';c.fillText(name,W/2,H/2+2)}));
+    SWV[key]={rk,led};
+  });
 });
+/* 辦公室百葉窗：p＝1 完全收起（開），0＝整片放下（關） */
+const BLIND=(function(){
+  const g=new THREE.Group();g.position.set(-15.04,0,-1.35);scene.add(g);
+  const N=24,TOP=2.34,BOT=.99,slatM=new SM({color:'#e8e4d8',roughness:.55,metalness:.1}),railM=new SM({color:'#b9bcbf',roughness:.4,metalness:.5}),cordM=new SM({color:'#d9d6cc',roughness:.8});
+  const mk=(geo,m,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(0,y,z||0);o.castShadow=true;g.add(o);return o};
+  mk(new THREE.BoxGeometry(.09,.08,1.96),railM,TOP+.04);
+  const sg=new THREE.BoxGeometry(.008,.064,1.9),slats=[];for(let i=0;i<N;i++)slats.push(mk(sg,slatM,TOP));
+  const bottom=mk(new THREE.BoxGeometry(.04,.035,1.92),railM,BOT);
+  const tapes=[-.62,.62].map(z=>mk(new THREE.BoxGeometry(.004,1,.02),cordM,TOP,z));
+  mk(new THREE.CylinderGeometry(.004,.004,.8,6),cordM,TOP-.4,.9).position.x=.05;
+  mk(new THREE.SphereGeometry(.022,10,8),railM,TOP-.82,.9).position.x=.05;
+  const set=p=>{   // 放下時葉片均分並轉成直立；收起時一片片疊在上方
+    const step=(TOP-BOT-.03)/N,y1=BOT+(TOP-.14-BOT)*p;
+    slats.forEach((o,i)=>{const down=TOP-step*(i+.5),stack=y1+(N-i)*.0045;o.position.y=Math.max(down,stack);o.rotation.z=down>stack?.14:Math.PI/2*.92});
+    bottom.position.y=y1;tapes.forEach(t=>{t.scale.y=Math.max(.01,TOP-y1);t.position.y=(TOP+y1)/2;t.position.x=.012});
+  };
+  set(1);
+  return{p:1,set};
+})();
+function updateBlind(dt){
+  const t=S&&S.bl===0?0:1;if(BLIND.p===t)return;
+  BLIND.p+=Math.max(-dt*1.4,Math.min(dt*1.4,t-BLIND.p));BLIND.set(BLIND.p);
+}
+/* 玩家在哪個燈區 */
+const lightZone=(x,z)=>x<-10.5&&x>-15.6&&z<1.1&&z>-10?(z>-3.85?'o':'r'):z>-.2?'d':'k';
 function updateLights(dt){
+  updateBlind(dt);
   const lt=S&&S.lt;
-  [['k',LGT.k,LEDK],['d',LGT.d,LEDD]].forEach(([z,ls,mt])=>{
-    const t=!lt||lt[z]?1:0,v=LV[z]+(t-LV[z])*Math.min(1,dt*9);
+  const zn=typeof pl!=='undefined'?lightZone(pl.x,pl.z):'k',side=zn==='o'||zn==='r';
+  for(const [z,mt] of [['k',LEDK],['d',LEDD],['o',LEDO],['r',LEDR]]){
+    const t=!lt||lt[z]!==0?1:0,v=LV[z]+(t-LV[z])*Math.min(1,dt*9);
     LV[z]=Math.abs(t-v)<.003?t:v;
-    ls.forEach(l=>{if(l.userData.b===undefined)l.userData.b=l.intensity;l.intensity=l.userData.b*LV[z]});
     mt.color.copy(LEDON).multiplyScalar(.1+.9*LV[z]);
     const w=SWV[z];if(w){w.rk.rotation.z=t?.22:-.22;w.led.material.color.set(t?'#7dff8a':'#ff4a3a')}
-  });
+  }
+  // 點光源不會被牆擋住：玩家那一側能照到的燈都跟著所在區域走，隔壁的開關才不會改變眼前的亮度
+  for(const z in LGT)LGT[z].forEach(l=>{if(l.userData.b===undefined)l.userData.b=l.intensity;
+    const f=side?(z==='o'||z==='r'||l.position.x<-4?LV[zn]:LV[z]):(z==='k'||z==='d'?LV[z]:LV[z]*LV[zn]);
+    l.intensity=l.userData.b*f});
   // 依「玩家所在區域」的燈：關燈時環境光、日光、環境反射一起壓低，只剩螢幕、LED 的自發光
-  const zn=(typeof pl!=='undefined'&&pl.z>-.2)?'d':'k',dk=1-LV[zn];
+  const dk=1-LV[zn];
   AMB+=(dk-AMB)*Math.min(1,dt*6);
   hemi.intensity=hemiBase*(1-.92*AMB);
   sun.intensity=sunBase*(1-.9*AMB);
@@ -5630,49 +5786,55 @@ function makeAvatar(col,o,npc){   // npc：用餐客人（{sk,hr,fem}），不�
   const ci=Math.max(0,PCOL.indexOf(col)),skin=npc?SKIN[npc.sk%5]:SKIN[(ci*2+1)%5],st=npc?0:o[3],hair=npc?HAIRC[npc.hr%6]:st>0?HAIR_PAL[o[4]][0]:HAIRC[[1,4,0,5][ci%4]],fem=npc?!!npc.fem:st>0?HAIR_ST[st][1]==='f':ci%2===1;
   const shirt=SHIRT_PAL[o[0]][0],capc=SHIRT_PAL[o[1]][0],pants=PANT_PAL[o[2]][0];
   const g=new THREE.Group();
-  const M=(geo,c,x,y,z,p,ro)=>{const m=new THREE.Mesh(geo,mat(c,{roughness:ro||.65}));m.position.set(x,y,z);m.castShadow=true;(p||g).add(m);return m};
-  const CY=(rt,rb,hh,sg)=>new THREE.CylinderGeometry(rt,rb,hh,sg||14),SP=r=>new THREE.SphereGeometry(r,14,10);
+  const M=(geo,c,x,y,z,p,ro)=>{const m=new THREE.Mesh(geo,mat(c,{roughness:ro||.78,envMapIntensity:.35}));m.position.set(x,y,z);m.castShadow=true;(p||g).add(m);return m};
+  const ball=pgeo('ball',()=>new THREE.SphereGeometry(1,20,14));
   // 腿：大腿→膝蓋（可彎曲）→小腿→運動鞋
+  const shoe=pgeo('shoe',()=>{const s=new THREE.SphereGeometry(1,24,16),p=s.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i);p.setXYZ(i,x*.056*(z<0?.9:1),Math.max(-.45,y)*.05*(z>.2?1-.35*(z-.2):1),z*.122)}s.computeVertexNormals();return s});
   const leg=x=>{
     const p=new THREE.Group();p.position.set(x,.86,0);g.add(p);
-    M(CY(.09,.07,.43),pants,0,-.21,0,p);
+    M(ppLathe('thigh',[[0,-.485],[.04,-.47],[.058,-.43],[.06,-.36],[.071,-.22],[.076,-.1],[.079,-.02],[.078,.05],[.067,.095],[.04,.118],[0,.126]]),pants,0,0,0,p);
     const kn=new THREE.Group();kn.position.set(0,-.43,0);p.add(kn);
-    M(SP(.07),pants,0,0,0,kn);M(CY(.068,.05,.4),pants,0,-.2,0,kn);
+    M(ppLathe('shin',[[0,-.385],[.047,-.38],[.045,-.34],[.052,-.24],[.063,-.11],[.06,-.02],[.048,.03],[0,.046]]),pants,0,0,0,kn);
     const ft=new THREE.Group();ft.position.set(0,-.4,0);kn.add(ft);
-    M(CY(.05,.046,.03),'#f2efe8',0,.005,0,ft);
-    M(SP(.06),'#1d1d22',0,0,.06,ft,.5).scale.set(.95,.62,1.75);
-    M(new THREE.BoxGeometry(.1,.025,.25),'#f4f4f4',0,-.012,.05,ft,.6);
+    M(ppLathe('sock',[[.04,0],[.038,.035],[0,.04]],16),'#2a2b30',0,0,0,ft);
+    M(shoe,'#26272d',0,.004,.045,ft,.5);
+    M(shoe,'#e9e6de',0,-.017,.047,ft,.7).scale.set(1.07,.34,1.04);
     return{p,kn};
   };
-  const lL=leg(-.095),lR=leg(.095);
-  // 軀幹：橢圓剖面（胸寬、前後薄）、骨盆、皮帶
-  M(CY(.17,.165,.2,18),pants,0,.93,0).scale.z=.66;
-  M(CY(.19,.165,.58,20),shirt,0,1.14,0).scale.z=.62;
-  M(CY(.172,.172,.035,18),'#1b1b1f',0,1.0,0,g,.5).scale.z=.67;
-  M(new THREE.BoxGeometry(.04,.03,.01),'#c9ced2',0,1.0,.117,g,.3);
-  // 領口、胸前標誌與名牌
-  const cl=M(new THREE.TorusGeometry(.07,.018,8,18),'#f4f1e6',0,1.43,0);cl.rotation.x=Math.PI/2;
-  const lg=M(new THREE.CylinderGeometry(.02,.02,.004,16),'#ffc72c',.09,1.3,.113,g,.4);lg.rotation.x=Math.PI/2;
-  const plate=M(new THREE.BoxGeometry(.055,.022,.004),'#ffffff',-.09,1.3,.113);
-  // 手臂：肩→短袖→上臂→手肘（可彎曲）→前臂→手掌與拇指
+  const lL=leg(-.081),lR=leg(.081);
+  // 軀幹：一體成形的腰、胸、肩線
+  const fk=fem?'f':'m',tz=.68;
+  M(ppLathe('hip'+fk,[[0,.815],[.06,.82],[.11,.845],[fem?.15:.142,.9],[fem?.149:.146,.96],[fem?.146:.142,1.01]],32),pants,0,0,0).scale.set(1.09,1,.52);
+  M(ppLathe('torso'+fk,TORSO(fem),32),shirt,0,0,0).scale.set(1.08,1,tz);
+  M(ppLathe('belt'+fk,[[fem?.152:.147,.992],[fem?.153:.149,1.008],[fem?.149:.146,1.026]],32),'#1b1b1f',0,0,0,g,.5).scale.set(1.09,1,tz+.025);
+  M(new THREE.BoxGeometry(.042,.026,.012),'#c9ced2',0,1.009,(fem?.153:.149)*(tz+.025),g,.3);
+  // 領口、翻領、鈕扣、胸前標誌與名牌
+  const cl=M(pgeo('collar',()=>new THREE.TorusGeometry(.05,.011,10,28)),shade(shirt,-.18),0,1.473,-.002);cl.rotation.x=Math.PI/2;cl.scale.set(1.04,.92,1);
+  const flap=pgeo('flap',()=>{const s=new THREE.Shape();s.moveTo(0,0);s.lineTo(.052,.012);s.lineTo(.03,-.036);s.closePath();return new THREE.ExtrudeGeometry(s,{depth:.005,bevelEnabled:false})});
+  [-1,1].forEach(q=>{const f=M(flap,shade(shirt,-.18),q*.004,1.466,.052);f.scale.x=q;f.rotation.x=-.75;if(q<0)f.material.side=THREE.DoubleSide});
+  [1.4,1.33].forEach(y=>M(ball,shade(shirt,.45),0,y,(y>1.36?.161:.172)*tz+.002,g,.4).scale.set(.006,.006,.004));
+  const lg=M(new THREE.CylinderGeometry(.021,.021,.006,18),'#ffc72c',.085,1.32,.116,g,.4);lg.rotation.x=Math.PI/2;
+  const plate=M(new THREE.BoxGeometry(.056,.02,.006),'#ffffff',-.085,1.31,.116);
+  // 手臂：肩→短袖→上臂→手肘（可彎曲）→前臂→手掌
   const arm=s=>{
-    const p=new THREE.Group();p.position.set(s*.235,1.4,0);g.add(p);
-    M(SP(.07),shirt,0,0,0,p);M(CY(.062,.057,.2),shirt,0,-.1,0,p);M(CY(.05,.044,.13),skin,0,-.265,0,p);
+    const p=new THREE.Group();p.position.set(s*(fem?.19:.208),1.385,0);g.add(p);
+    M(ppLathe('sleeve',[[.047,-.19],[.051,-.185],[.053,-.12],[.06,-.03],[.053,.015],[.032,.04],[0,.048]]),shirt,s*.004,0,0,p).rotation.z=s*.07;
+    M(ppLathe('cuff',[[.051,-.19],[.052,-.176],[.05,-.172]],20),shade(shirt,-.18),0,0,0,p);
+    M(ppLathe('uarm',[[0,-.362],[.029,-.355],[.036,-.33],[.04,-.26],[.045,-.18],[0,-.15]],18),skin,0,0,0,p,.62);
     const el=new THREE.Group();el.position.set(0,-.33,0);p.add(el);
-    M(SP(.045),skin,0,0,0,el);M(CY(.044,.034,.27),skin,0,-.135,0,el);
-    M(SP(.04),skin,0,-.3,0,el).scale.set(.95,1.35,.6);
-    M(SP(.016),skin,-s*.03,-.275,.02,el);
+    M(ppLathe('farm',[[0,-.285],[.021,-.275],[.024,-.24],[.033,-.16],[.041,-.07],[.037,0],[.028,.026],[0,.036]],18),skin,0,0,0,el,.62);
+    const h=makeHand(skin,s);h.position.set(0,-.27,0);el.add(h);
     return{p,el};
   };
   const aL=arm(-1),aR=arm(1);
   // 頸與頭、鴨舌帽
-  M(CY(.048,.052,.1),skin,0,1.47,0);
-  const hd=makeHead(skin,hair,{fem,style:st});hd.position.set(0,1.64,0);g.add(hd);
+  M(ppLathe('neck',[[.052,1.45],[.043,1.5],[.045,1.57]],18),skin,0,0,0,g,.62);
+  const hd=makeHead(skin,hair,{fem,style:st});hd.position.set(0,1.642,0);hd.scale.setScalar(1.09);g.add(hd);
   const cm=mat(capc,{roughness:.8});
-  const dome=new THREE.Mesh(new THREE.SphereGeometry(.108,24,12,0,Math.PI*2,0,Math.PI/2),cm);dome.scale.set(1,.8,1.08);dome.position.y=.066;dome.castShadow=true;hd.add(dome);
-  const brim=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,.01,24,1,false,-1.25,2.5),cm);brim.scale.set(1.05,1,1.4);brim.position.set(0,.066,.02);brim.rotation.x=.12;brim.castShadow=true;hd.add(brim);
-  const bt=new THREE.Mesh(new THREE.SphereGeometry(.012,8,6),cm);bt.position.y=.152;hd.add(bt);
-  const lp=new THREE.Mesh(new THREE.CircleGeometry(.022,16),mat('#ffc72c',{roughness:.5}));lp.position.set(0,.115,.113);lp.rotation.x=-.45;hd.add(lp);
+  const dome=new THREE.Mesh(new THREE.SphereGeometry(.106,28,14,0,Math.PI*2,0,Math.PI/2),cm);dome.scale.set(1,.86,1.1);dome.position.set(0,.062,-.004);dome.castShadow=true;hd.add(dome);
+  const brim=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,.008,28,1,false,-1.15,2.3),cm);brim.scale.set(1.02,1,1.55);brim.position.set(0,.064,.018);brim.rotation.x=.1;brim.castShadow=true;hd.add(brim);
+  const bt=new THREE.Mesh(new THREE.SphereGeometry(.011,8,6),cm);bt.position.y=.154;hd.add(bt);
+  const lp=new THREE.Mesh(new THREE.CircleGeometry(.021,16),mat('#ffc72c',{roughness:.5}));lp.position.set(0,.108,.108);lp.rotation.x=-.5;hd.add(lp);
   const rg=new THREE.Mesh(new THREE.RingGeometry(.42,.54,22),new THREE.MeshBasicMaterial({color:col,side:THREE.DoubleSide}));rg.rotation.x=-Math.PI/2;rg.position.y=.03;g.add(rg);
   if(npc)[dome,brim,bt,lp,lg,plate,rg].forEach(m=>m.visible=false);
   else if(o[5])[dome,brim,bt,lp].forEach(m=>m.visible=false);
@@ -5845,7 +6007,7 @@ const fpHold=new THREE.Group();fpHold.position.set(0,-.34,-.62);fp.add(fpHold);
       m.scale.y=len;m.position.copy(a.clone().add(b).multiplyScalar(.5));m.quaternion.setFromUnitVectors(Y,d.normalize());fp.add(m);if(col==='#c8281c')fpSleeve.push(m);
     };
     seg(S,M,.062,.056,'#c8281c');seg(M,H,.05,.04,'#e2b48f');
-    const h=new THREE.Mesh(new THREE.SphereGeometry(.052,12,10),new SM({color:'#e2b48f',roughness:.6}));h.position.copy(H);h.scale.set(1,.85,1.3);fp.add(h);
+    const h=makeHand('#e2b48f',side);h.position.copy(H);h.rotation.x=Math.PI/2;h.scale.setScalar(1.3);fp.add(h);
   });
 })();
 let fpKey='';
@@ -6539,7 +6701,7 @@ function promptFor0(s){
   const H=(S.hd&&S.hd[me.id])||[],st=STN[s];
   if(s==='shut'||s==='shut2'){const n=(S.dn||[]).length;return S.rs?'E 打開鐵捲門':n?'店裡還有 '+n+' 位客人，不能關鐵捲門':'E 關閉鐵捲門'}
   if(s==='mop'){const m=S.mop||[];return m[0]===me.id?'E 把拖把放回水桶':m[0]?'拖把被別人拿走了':H.length?'手上要空著才能拿拖把':'E 拿拖把'}
-  if(hasMop()&&s!=='swK'&&s!=='swD')return '手上拿著拖把（X 或「拖」拖地，放回員工廁所水桶）';
+  if(hasMop()&&!SWZ[s])return '手上拿著拖把（X 或「拖」拖地，放回員工廁所水桶）';
   if(/^lk\d$/.test(s))return 'E 打開置物櫃（換裝）';
   if(isRest(s))return SIT===s?'坐著休息中（推搖桿站起來）':'E 坐下休息';
   if(isPC(s))return SIT===s?'E 使用電腦（移動即站起來）':'E 坐下使用電腦';
@@ -6549,7 +6711,8 @@ function promptFor0(s){
   if(s==='wcm'){const w=Math.round(S.wd||0);return w>2?'E 清潔餐區廁所（髒污 '+w+'%）':'餐區廁所很乾淨'}
   if(s==='pos'){if(myRole()!=='dt')return '得來速 POS：得來速職位專用（可到辦公室電腦更改職位）';const n=S.cars.filter(c=>c.s!=='leave'&&c.o&&!c.o.paid).length;return n?'E 使用 POS 機結帳（待結帳 '+n+' 單）':'E 使用 POS 機（目前沒有待結帳的客人）'}
   if(s==='shelf'){const tot=(S.sh||[]).filter(x=>x).length,cap=capOf('shelf',S.up),t=[];if(tot&&H.length<handCap(S.up))t.push('E 取餐');if(H.some(x=>ITEMS[x]))t.push(tot>=cap?'完成區滿了':'F 放回');return (t.join('　')||(tot?'手滿了':'完成區是空的'))+'（'+tot+'/'+cap+'）'}
-  if(s==='swK'||s==='swD'){const on=!S.lt||S.lt[s==='swK'?'k':'d'];return 'E '+(on?'關':'開')+(s==='swK'?'廚房':'餐區')+'電燈'}
+  if(s==='blind')return 'E '+(S.bl===0?'打開':'關上')+'百葉窗';
+  if(SWZ[s]){const on=!S.lt||S.lt[SWZ[s][0]]!==0;return 'E '+(on?'關':'開')+SWZ[s][1]+'電燈'}
   if(s==='sink')return REST.t>=0?'洗手中…':'E 洗手';
   if(s==='toilet')return REST.t>=0?'沖水中…':'E 沖水';
   if(s==='window'){const c=S.cars.filter(c=>c.s!=='leave')[0];return c&&c.o&&Math.abs(c.x-SLOT[0])<.4?(!c.o.paid?'客人還沒結帳，先到 POS 機結帳':H.length?'E 出餐給客人':'窗口有客人，先備餐'):(S.op?'等待客人到窗口':'休息中，窗戶關閉（到辦公室電腦開店）')}
