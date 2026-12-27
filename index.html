@@ -5977,6 +5977,7 @@ function updateAvatars(dt){
     }
     if(a.kickT){const q=(performance.now()-a.kickT)/450;if(q>=1)a.kickT=0;else{const w=Math.sin(q*Math.PI);u.legR.rotation.x=-1.45*w;u.knR.rotation.x=.25*(1-w)}}
     mopPose(id,u,g);
+    repairPose(id,u,g);
     // 手上拿的東西
     const H=(S&&S.hd&&S.hd[id])||[],hk=H.join(',');
     if(hk!==u.hk){
@@ -6301,12 +6302,12 @@ function frame(ts){
     updateWin(dt);updateDoor(dt);updateLights(dt);updateFrz(dt);updateOil();
     renderer.clear();
     if(mode==='play'){
-      const mv=moveLocal(dt);updateAvatars(dt);updateDiners(dt);updateDine(dt);updateCars(dt);updateStations();updateMfry();updateFP();camUpdate(dt,mv);updateThrows(dt);updateThrowBtn();updateRest(dt,ts/1000);updateMachines(dt);updateMop(dt);updateShutter();
+      const mv=moveLocal(dt);updateAvatars(dt);updateDiners(dt);updateDine(dt);updateCars(dt);updateStations();updateMfry();updateFP();camUpdate(dt,mv);updateThrows(dt);updateThrowBtn();updateRest(dt,ts/1000);updateMachines(dt);updateMop(dt);updateRepair(dt);updateShutter();
       if(near&&!isPC(near)&&!isRest(near)&&S&&S.ph==='play'){const isA=near.indexOf('asm')===0||near==='grill';ring.visible=true;ring.position.set(STN[near].x,isA?1.0:.05,STN[near].z);const s=(1+Math.sin(ts/150)*.08)*(isA?(near==='grill'?.9:.62):1);ring.scale.set(s,s,s)}else ring.visible=false;
       renderer.render(scene,cam);
       renderer.clearDepth();renderer.render(fpScene,fpCam);
     }else{
-      ring.visible=false;updateThrows(dt);updateThrowBtn();updateMachines(dt);updateMop(dt);updateShutter();updateDiners(dt);updateCars(dt);updateStations();updateMfry();idleCam(ts/1000);renderer.render(scene,cam);
+      ring.visible=false;updateThrows(dt);updateThrowBtn();updateMachines(dt);updateMop(dt);updateRepair(dt);updateShutter();updateDiners(dt);updateCars(dt);updateStations();updateMfry();idleCam(ts/1000);renderer.render(scene,cam);
     }
   }catch(e){console.error(e)}
   requestAnimationFrame(frame);
@@ -6468,6 +6469,7 @@ function drawBar(b,h){
   g.fillStyle='#555';g.fillRect(22,46,212,13);g.fillStyle=h>50?'#4cd05f':h>20?'#ffc72c':'#ff3b2f';g.fillRect(22,46,212*h/100,13);b.tex.needsUpdate=true;
 }
 /* 第一人稱踢腿 */
+const UPV_R=new THREE.Vector3(0,1,0);
 const fpLeg=new THREE.Group();fpLeg.visible=false;fpScene.add(fpLeg);
 (function(){
   const M=(c,r)=>new SM({color:c,roughness:r});
@@ -6530,6 +6532,90 @@ function updateMachines(dt){
 $('bK').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();doKick()});
 $('bR').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();toggleRepair()});
 $('rep').addEventListener('pointerdown',e=>{e.stopPropagation();const b=e.target.closest('button');if(!b)return;e.preventDefault();if(b.dataset.a==='pay')payRepair();else toggleRepair()});
+
+/* ===== 維修動畫：右手板手、左手螺絲起子（第一人稱＋別人看得到） ===== */
+const RPM={steel:new THREE.MeshStandardMaterial({color:LC('#c9d0d6'),metalness:.75,roughness:.28}),
+  dark:new THREE.MeshStandardMaterial({color:LC('#565b62'),metalness:.7,roughness:.4}),
+  red:new THREE.MeshStandardMaterial({color:LC('#e0352b'),roughness:.45}),
+  yel:new THREE.MeshStandardMaterial({color:LC('#ffc72c'),roughness:.45})};
+function wrenchModel(){   // 原點在握把中央，開口朝 +y
+  const g=new THREE.Group();
+  ME(new THREE.BoxGeometry(.028,.19,.012),RPM.steel,0,.015,0,g);
+  ME(new THREE.BoxGeometry(.034,.085,.02),RPM.red,0,-.015,0,g);
+  ME(new THREE.TorusGeometry(.033,.013,8,24,Math.PI*1.45),RPM.steel,0,.135,0,g).rotation.z=Math.PI*.775;   // C 形開口
+  ME(new THREE.TorusGeometry(.022,.01,8,20),RPM.steel,0,-.1,0,g);
+  return g;
+}
+function driverModel(){   // 原點在握柄中央，刀頭朝 +y
+  const g=new THREE.Group();
+  ME(new THREE.CylinderGeometry(.026,.022,.105,14),RPM.yel,0,0,0,g);
+  ME(new THREE.SphereGeometry(.022,12,8),RPM.dark,0,-.055,0,g);
+  for(let i=0;i<6;i++){const a=i*Math.PI/3;ME(new THREE.BoxGeometry(.008,.082,.008),RPM.dark,Math.cos(a)*.024,0,Math.sin(a)*.024,g)}   // 止滑條（看得出在轉）
+  ME(new THREE.CylinderGeometry(.015,.019,.018,14),RPM.dark,0,.06,0,g);
+  ME(new THREE.CylinderGeometry(.0085,.0085,.13,10),RPM.steel,0,.132,0,g);
+  ME(new THREE.BoxGeometry(.022,.03,.006),RPM.steel,0,.205,0,g);
+  return g;
+}
+const fpRep=new THREE.Group();fpRep.visible=false;fpScene.add(fpRep);
+const REPH=[1,-1].map(side=>{   // 支點放在工具前端（螺帽／螺絲的位置）
+  const pivot=new THREE.Group(),arm=new THREE.Group(),tool=side>0?wrenchModel():driverModel();fpRep.add(pivot);pivot.add(arm);
+  const dir=new THREE.Vector3(-side*.3,.8,-.52).normalize(),len=side>0?.135:.205,H=dir.clone().multiplyScalar(-len);
+  tool.position.copy(H);tool.quaternion.setFromUnitVectors(UPV_R,dir);arm.add(tool);
+  const S0=H.clone().add(new THREE.Vector3(side*.2,-.27,.45)),M=S0.clone().lerp(H,.55);
+  [[S0,M,.058,.052,'#c8281c'],[M,H,.046,.034,'#e2b48f']].forEach(([a,b,r1,r2,col])=>{
+    const d=b.clone().sub(a),c=new THREE.Mesh(new THREE.CylinderGeometry(r2,r1,d.length(),12),new SM({color:col,roughness:.7}));
+    c.position.copy(a).add(b).multiplyScalar(.5);c.quaternion.setFromUnitVectors(UPV_R,d.normalize());arm.add(c);
+  });
+  const h=makeHand('#e2b48f',side);h.position.copy(H);h.rotation.x=Math.PI/2;h.scale.setScalar(1.3);arm.add(h);
+  const bolt=new THREE.Group();pivot.add(bolt);
+  ME(new THREE.CylinderGeometry(.022,.022,.016,side>0?6:16),RPM.dark,0,0,0,bolt).rotation.x=Math.PI/2;
+  if(side<0)ME(new THREE.BoxGeometry(.028,.006,.004),RPM.steel,0,0,.01,bolt);
+  const spark=new THREE.Sprite(new THREE.SpriteMaterial({map:FX_SPARK,transparent:true,depthTest:false,depthWrite:false,blending:THREE.AdditiveBlending}));pivot.add(spark);
+  return{side,pivot,arm,tool,bolt,spark,dir};
+});
+const AVREP={};let repOther=0;
+function repairPose(id,u,g){
+  const st=S&&S.rep&&S.rep[id];let T=AVREP[id];
+  if(!st||!STN[st]){if(T){T.w.visible=T.d.visible=false;AVREP[id]=null;T.w.removeFromParent();T.d.removeFromParent();u.hands.visible=true}return}
+  if(!T){T=AVREP[id]={w:wrenchModel(),d:driverModel()};for(const m of [T.w,T.d]){m.rotation.x=Math.PI;m.scale.setScalar(1.25)}T.w.position.set(0,-.3,.01);T.d.position.set(0,-.3,.01)}
+  if(T.w.parent!==u.elR)u.elR.add(T.w);
+  if(T.d.parent!==u.elL)u.elL.add(T.d);
+  const t=performance.now()/1000,k=Math.sin(t*10.1);
+  g.rotation.y=Math.atan2(STN[st].x-g.position.x,STN[st].z-g.position.z);
+  u.armR.rotation.x=-.95+k*.22;u.elR.rotation.x=-.75-k*.25;u.armR.rotation.z=-.1+Math.cos(t*10.1)*.12;
+  u.armL.rotation.x=-1.05;u.elL.rotation.x=-.6+Math.sin(t*5)*.06;u.armL.rotation.z=.1;
+  T.d.rotation.y=t*9;u.hands.visible=false;
+}
+function updateRepair(dt){
+  const tn=performance.now(),t=tn/1000;
+  // 其他人維修中：機台前冒火花
+  if(mode==='play'&&S&&S.rep&&(repOther-=dt)<=0){repOther=.62;
+    for(const id in S.rep)if(id!==me.id&&DMG.includes(S.rep[id])){const f=frontOf(S.rep[id],.4);sparks(f.x,.95,f.z,4,.7)}}
+  const on=mode==='play'&&!!MYREP&&!EMO;
+  fpRep.visible=on;
+  if(!on)return;
+  fp.visible=false;
+  const m=STN[MYREP.s];
+  if(tn-MYREP.t<450){   // 開始維修時轉頭看向機台（之後可自由拖曳視角）
+    const k=Math.min(1,dt*12);let dy=Math.atan2(pl.x-m.x,pl.z-m.z)-LK.yaw;while(dy>Math.PI)dy-=2*Math.PI;while(dy<-Math.PI)dy+=2*Math.PI;
+    LK.yaw+=dy*k;LK.pitch+=(Math.atan2(1-EYE,Math.max(.5,Math.hypot(m.x-pl.x,m.z-pl.z)))*.8-LK.pitch)*k;
+  }
+  const act=Math.floor((tn-MYREP.t)/2480)%2===0?1:-1;   // 板手、起子輪流施工
+  const q=((tn-(MYREP.snd||MYREP.t))%620)/620;           // 與敲打音效同步
+  const turn=q<.6?ease(q/.6):1-ease((q-.6)/.4),x=Math.min(.17,.05+fpCam.aspect*.12);
+  const inK=ease(clamp01((tn-MYREP.t)/300));
+  for(const h of REPH){
+    const busy=h.side===act,idle=Math.sin(t*3+h.side)*.006;
+    h.pivot.position.set(h.side*x*(busy?.5:1),-.035+idle-(busy?0:.05)-(1-inK)*.35,-.6);
+    h.arm.rotation.set(0,0,0);h.arm.position.set(0,0,0);h.tool.quaternion.setFromUnitVectors(UPV_R,h.dir);
+    if(busy){
+      if(h.side>0){h.arm.rotation.z=.45-turn*.95;h.bolt.rotation.z=h.arm.rotation.z}   // 扳緊、回位
+      else{h.tool.rotateY(t*14);h.arm.position.copy(h.dir).multiplyScalar(.014*turn);h.arm.position.x+=Math.sin(t*28)*.003;h.bolt.rotation.z=-t*14}   // 旋轉鎖螺絲
+    }
+    const f=busy?Math.max(0,1-Math.abs(q-.55)/.14):0;
+    h.spark.visible=f>0;h.spark.scale.setScalar(.04+f*.09);h.spark.material.opacity=f;h.spark.position.set(0,.01,.02);
+  }
+}
 
 /* ===== 拖地：員工廁所的拖把與水桶（一支拖把，誰拿著誰拖；房主權威） ===== */
 const hasMop=()=>!!(S&&S.mop&&S.mop[0]===me.id);
