@@ -3937,6 +3937,31 @@ function counterInside(x0,x1,z0,z1){
   ];
   for(let i=0;i<n;i++){const x=x0+(i+.5)*bw;items[i%5](x,.085);items[(i+2)%5](x,.495)}
 }
+/* 工業風櫃檯共用零件：直條原木格柵、水泥檯面（含兩側落地端板）、清水模牆面、品牌鐵牌 */
+const SLATW=['#b98a55','#a97a47','#c29661'];
+function slatFront(x0,x1,y0,y1,z){
+  const n=Math.max(1,Math.round((x1-x0)/.075)),st=(x1-x0)/n,ms=SLATW.map(c=>new SM({color:c,roughness:.52,envMapIntensity:.45}));
+  for(let i=0;i<n;i++)box(st*.62,y1-y0,.03,ms[(i*7)%3],x0+(i+.5)*st,(y0+y1)/2,z,scene,false);
+}
+function concCounter(cx,w,z0,z1){
+  const d=z1-z0,cz=(z0+z1)/2;
+  rbox(w+.08,.072,d,.012,CONC,cx,.941,cz);                                            // 水泥檯面（頂面 .977）
+  [-1,1].forEach(a=>box(.085,.91,d,CONC,cx+a*(w/2+.0),.455,cz));                        // 落地端板
+  box(w-.09,.018,.02,STEELBK,cx,.897,z1-.045,scene,false);                             // 檯面下黑鐵收邊
+  box(w-.12,.022,.012,new THREE.MeshBasicMaterial({color:'#ffcf8a',toneMapped:false}),cx,.085,z1-.045,scene,false);   // 懸浮底光
+}
+const conMat=(w,h)=>new SM({map:ctex(256,256,(g,W,H)=>{g.fillStyle='#a9a39a';g.fillRect(0,0,W,H);dots(g,W,H,2600,2,['#98928a','#b8b2a8','#8f8981']);g.strokeStyle='#6f6a63';g.lineWidth=2;g.strokeRect(1,1,W-2,H-2);g.fillStyle='#6f6a63';[[20,20],[236,20],[20,236],[236,236]].forEach(a=>{g.beginPath();g.arc(a[0],a[1],4,0,7);g.fill()})},[w/1.2,h/1.2]),roughness:.82,envMapIntensity:.3});
+function burgerIcon(g,cx,cy,s,col){
+  g.save();g.translate(cx,cy);g.scale(s,s);g.strokeStyle=col;g.lineWidth=6;g.lineCap='round';g.lineJoin='round';
+  g.beginPath();g.moveTo(-40,-8);g.bezierCurveTo(-40,-46,40,-46,40,-8);g.closePath();g.stroke();
+  g.beginPath();g.moveTo(-42,5);for(let x=-42;x<40;x+=21)g.quadraticCurveTo(x+10.5,17,x+21,5);g.stroke();
+  g.beginPath();g.moveTo(-40,22);g.lineTo(40,22);g.quadraticCurveTo(40,36,28,36);g.lineTo(-28,36);g.quadraticCurveTo(-40,36,-40,22);g.stroke();g.restore();
+}
+function blackSign(w,h,title,sub,col){
+  return ctex(w,h,(g,W,H)=>{g.fillStyle='#161618';g.fillRect(0,0,W,H);g.strokeStyle='#3a3a3e';g.lineWidth=6;g.strokeRect(3,3,W-6,H-6);
+    burgerIcon(g,H*.6,H*.52,H/120,YEL);g.textBaseline='middle';g.textAlign='left';g.fillStyle=col||'#fff';g.font='900 '+H*(sub?.42:.48)+'px '+FONT;g.fillText(title,H*1.2,H*(sub?.4:.52));
+    if(sub){g.fillStyle=YEL;g.font='800 '+H*.2+'px '+FONT;g.fillText(sub,H*1.22,H*.77)}});
+}
 safe('order',()=>{
   // 全寬隔間牆（廚房／餐區）：前櫃檯取餐口 x -10.0~-7.2，員工出入口：取餐櫃檯右側 x -1.5~-.3 一個門寬的缺口（無門框、無門，像隔間的開口）
   const PZ=-.3,FZ=PZ+.106,KZ=PZ-.106;
@@ -3945,10 +3970,14 @@ safe('order',()=>{
   pw(-.3,.05,0,.95);pw(4.35,4.7,0,.95);pw(-.3,4.7,2.3,2.86);pw(4.7,7.3,0,2.86);   // 前櫃檯後方整段開放：x -.3~4.7，看得到廚房
   // 餐區側
   vplane(6.6,2.4,DTILE(6.6,2.4),-7.0,1.2,FZ,0);vplane(6.6,.46,BLKC,-7.0,2.63,FZ,0);
-  vplane(.35,.95,VENEER(.35,.95),-.125,.475,FZ,0);vplane(2.95,1.0,VENEER(2.95,1.0),5.825,.5,FZ,0);
+  vplane(.35,.95,BLKC,-.125,.475,FZ,0);vplane(2.95,1.0,BLKC,5.825,.5,FZ,0);
+  slatFront(-.29,.04,.06,.95,FZ+.016);slatFront(4.37,7.27,.06,1.0,FZ+.016);
+  box(2.92,.05,.05,STEELBK,5.825,1.025,FZ+.02,scene,false);
+  vplane(2.6,1.81,conMat(2.6,1.81),6.0,1.955,FZ+.004,0);
+  vplane(2.2,.5,conMat(2.2,.5),-2.6,2.61,FZ+.004,0);vplane(5.0,.5,conMat(5.0,.5),2.2,2.61,FZ+.004,0);
   // 前櫃檯後方：不做背牆，只留開口黑框與窗檯
   box(5.06,.06,.24,BLKC,2.2,2.3,PZ);box(.06,1.35,.24,BLKC,-.3,1.625,PZ);box(.06,1.35,.24,BLKC,4.7,1.625,PZ);
-  box(5.0,.035,.26,WHITEQ,2.2,.965,PZ);
+  box(5.0,.035,.26,CONC,2.2,.965,PZ);
   // 廚房側：白磚
   vplane(3.1,2.0,tileMat(3.1,2.0),-8.75,1.0,KZ,Math.PI);
   vplane(3.5,2.0,tileMat(3.5,2.0),-5.45,1.0,KZ,Math.PI);
@@ -3957,52 +3986,54 @@ safe('order',()=>{
   vplane(6.0,2.4,DTILE(6.0,2.4),-10.29,1.2,3.3,Math.PI/2);vplane(6.0,.46,BLKC,-10.29,2.63,3.3,Math.PI/2);
   // ===== 前櫃檯（美化版）：黑色櫃身＋橡木飾板＋白色石英檯面＋紅黃燈帶＋LED 腳燈 =====
   const CXc=2.2;
-  box(4.3,.95,.07,BLKC,CXc,.475,.405);counterInside(CXc-2.15,CXc+2.15,-.4,.37);   // 中空櫃身
-  box(4.3,.5,.02,OAKL,CXc,.62,.445);                       // 櫃身前橡木飾板
-  for(let k=0;k<22;k++)box(.012,.5,.022,'#b8996b',CXc-2.05+k*.19,.62,.448,scene,false);   // 木紋直條
-  rbox(4.4,.05,.76,.05,WHITEQ,CXc,.95,.17);                // 石英檯面
-  box(4.3,.06,.02,REDP,CXc,.9,.452,scene,false);box(4.3,.02,.02,YELP,CXc,.86,.452,scene,false);   // 紅黃飾條
-  box(4.3,.025,.025,new THREE.MeshBasicMaterial({color:'#ffd9a0'}),CXc,.06,.44,scene,false);        // LED 腳燈
-  box(.06,.95,.84,BLKC,CXc-2.18,.475,.025);box(.06,.95,.84,BLKC,CXc+2.18,.475,.025);                  // 兩端立板
-  // 兩台收銀電腦（POS）：螢幕朝廚房側，櫃檯前緣各一台刷卡機
+  box(4.3,.8,.07,BLKC,CXc,.51,.405);counterInside(CXc-2.15,CXc+2.15,-.4,.37);   // 中空櫃身
+  slatFront(CXc-2.13,CXc+2.13,.13,.89,.452);
+  concCounter(CXc,4.35,-.21,.55);
+  box(1.12,.36,.03,STEELBK,CXc,.55,.478);panel(1.06,.3,CXc,.55,.496,0,blackSign(512,144,'漢堡城','ORDER HERE'));
+  // 兩台平板式收銀機（POS）：螢幕朝廚房側，客人側顯示漢堡標誌＋刷卡機
+  const scr=ctex(256,160,(g,W,H)=>{g.fillStyle='#10151c';g.fillRect(0,0,W,H);g.fillStyle=YEL;g.fillRect(0,0,W,24);['#2f7ad0','#d64b3a','#3d9a5c','#8a5cc0','#d08a2f','#3a8f9a'].forEach((c,i)=>{g.fillStyle=c;rrect(g,10+(i%3)*54,34+Math.floor(i/3)*60,48,52,6);g.fill()});g.fillStyle='#e8ecf0';g.fillRect(178,34,68,112)});
+  const back=ctex(128,80,(g,W,H)=>{g.fillStyle='#161618';g.fillRect(0,0,W,H);burgerIcon(g,64,42,.75,YEL)});
   [1.5,2.9].forEach(px=>{
-    box(.36,.03,.26,BLKC,px,.985,.02);box(.05,.14,.05,BLKC,px,1.06,.02);
-    const mon=box(.46,.3,.03,BLACK,px,1.2,.02);mon.rotation.x=.25;
-    box(.4,.24,.02,new THREE.MeshBasicMaterial({color:'#3b6fa8'}),px,1.2,.0,scene,false).rotation.x=.25;
-    box(.12,.03,.17,BLKC,px,.985,.34);
-    box(.1,.09,.12,'#2b2d33',px+.28,1.015,.1);                // 感熱出單機
+    rbox(.24,.018,.2,.008,STEELBK,px,.986,.03);box(.05,.17,.035,CHROME,px,1.075,.045);
+    const g=new THREE.Group();g.position.set(px,1.2,.03);g.rotation.x=.25;scene.add(g);
+    box(.44,.29,.022,STEELBK,0,0,0,g);panel(.41,.26,0,0,-.013,Math.PI,scr,g);panel(.2,.125,0,0,.013,0,back,g);
+    box(.11,.025,.16,STEELBK,px+.02,.99,.38);panel(.08,.05,px+.02,1.0035,.37,0,back).rotation.x=-Math.PI/2;
+    rbox(.11,.09,.13,.015,STEELBK,px+.3,1.022,.08);box(.07,.004,.05,'#f4f2ec',px+.3,1.07,.06,scene,false);   // 出單機
   });
-  // 櫃檯小物：紙袋、取餐叫號顯示、服務鈴、托盤、洗手液
-  box(.3,.38,.2,'#c9a36b',3.55,1.19,.1);box(.28,.34,.2,'#d5b17a',3.82,1.17,.12);
-  const cnum=ctex(256,96,(g,W,H)=>{g.fillStyle='#101012';g.fillRect(0,0,W,H);g.fillStyle='#ff4a3a';g.font='900 54px monospace';g.textAlign='center';g.textBaseline='middle';g.fillText('A018',W/2,H/2+2)});
-  box(.36,.2,.06,BLACK,.55,1.06,.12);panel(.32,.12,.55,1.07,.152,0,cnum);
-  cyl(.045,.05,.03,CHROME,.95,.985,.35,scene,16);sph(.03,CHROME,.95,1.0,.35,scene,.6);
-  box(.3,.03,.22,'#2b2d33',.18,.985,.4);box(.3,.03,.22,'#2b2d33',.18,1.015,.4);
-  cyl(.04,.04,.14,'#e8f0f4',3.1,1.05,.38,scene,12);cyl(.02,.02,.04,'#d62d20',3.1,1.14,.38,scene,10);
-  const csn=ctex(256,150,(g,W,H)=>{g.fillStyle=RED;rrect(g,2,2,W-4,H-4,14);g.fill();g.strokeStyle='#fff';g.lineWidth=5;g.stroke();g.fillStyle='#fff';g.font='900 44px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText('前櫃檯',W/2,H*.34);g.fillText('暫停服務',W/2,H*.7)});
-  box(.3,.02,.12,BLKC,2.2,1.01,.3);DSG.cs=panel(.32,.19,2.2,1.115,.3,0,csn);DSG.cs.rotation.x=-.2;DSG.csOff=csn;
-  DSG.csOn=ctex(256,150,(g,W,H)=>{g.fillStyle='#2e7d4f';rrect(g,2,2,W-4,H-4,14);g.fill();g.strokeStyle='#fff';g.lineWidth=5;g.stroke();g.fillStyle='#fff';g.font='900 44px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText('前櫃檯',W/2,H*.34);g.fillText('營業中',W/2,H*.7)});
+  // 櫃檯小物：牛皮紙袋、叫號顯示、服務鈴、托盤、洗手液
+  [[3.55,.38,.28],[3.83,.32,.25]].forEach(([x,h,w])=>{box(w-.02,h,.17,'#b98d5a',x,.977+h/2,.12);box(w-.04,.04,.1,'#a57b4c',x,.977+h+.012,.12);panel(.16,.1,x,.977+h*.55,.207,0,back)});
+  const cnum=ctex(256,96,(g,W,H)=>{g.fillStyle='#101012';g.fillRect(0,0,W,H);g.fillStyle='#ffc72c';g.font='900 54px monospace';g.textAlign='center';g.textBaseline='middle';g.fillText('A018',W/2,H/2+2)});
+  box(.36,.2,.06,STEELBK,.55,1.078,.12);panel(.32,.12,.55,1.082,.152,0,cnum);
+  cyl(.045,.05,.03,CHROME,.95,.992,.35,scene,16);sph(.03,CHROME,.95,1.007,.35,scene,.6);
+  [0,.03].forEach(y=>box(.3,.022,.22,'#2b2d33',.3,.99+y,.36));
+  cyl(.04,.04,.14,'#2b2d33',3.2,1.047,.38,scene,12);cyl(.012,.012,.05,CHROME,3.2,1.14,.38,scene,8);
+  const stand=(t,c)=>ctex(256,150,(g,W,H)=>{g.fillStyle='#161618';g.fillRect(0,0,W,H);g.strokeStyle=c;g.lineWidth=7;g.strokeRect(6,6,W-12,H-12);g.fillStyle=c;g.font='900 46px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText('前櫃檯',W/2,H*.34);g.fillStyle='#fff';g.fillText(t,W/2,H*.7)});
+  const csn=stand('暫停服務','#ff6a55');
+  box(.3,.02,.12,STEELBK,2.2,.99,.3);DSG.cs=panel(.32,.19,2.2,1.095,.3,0,csn);DSG.cs.rotation.x=-.2;DSG.csOff=csn;
+  DSG.csOn=stand('營業中','#6ee07e');
   // ===== 天花板吊頂＋支架吊掛的電視菜單（參考連鎖速食店的數位菜單板）：顯示品項與金額 =====
   const tvm=(title,sub,rows)=>ctex(1024,576,(g,W,H)=>{
-    const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#1c1c20');bg.addColorStop(1,'#0c0c0e');g.fillStyle=bg;g.fillRect(0,0,W,H);
-    const hg=g.createLinearGradient(0,0,W,0);hg.addColorStop(0,'#b3241a');hg.addColorStop(1,'#e04532');g.fillStyle=hg;g.fillRect(0,0,W,112);
-    g.fillStyle=YEL;g.fillRect(0,112,W,8);emblem(g,66,56,40);
-    g.fillStyle='#fff';g.font='900 64px '+FONT;g.textAlign='left';g.textBaseline='middle';g.fillText(title,128,58);
-    g.fillStyle=YEL;g.font='800 32px '+FONT;g.textAlign='right';g.fillText(sub,W-36,60);
+    g.fillStyle='#141416';g.fillRect(0,0,W,H);
+    burgerIcon(g,70,62,1,YEL);
+    g.fillStyle='#fff';g.font='900 64px '+FONT;g.textAlign='left';g.textBaseline='middle';g.fillText(title,136,62);
+    g.fillStyle='#9a968e';g.font='700 30px '+FONT;g.textAlign='right';g.fillText(sub.toUpperCase(),W-36,66);
+    g.fillStyle=YEL;g.fillRect(32,116,W-64,4);
     const n=rows.length,y0=140,ah=H-y0-62,rh=ah/n;
     rows.forEach((r,i)=>{
-      const y=y0+i*rh;g.fillStyle=i%2?'#ffffff08':'#ffffff12';rrect(g,24,y+4,W-48,rh-8,18);g.fill();
+      const y=y0+i*rh;g.fillStyle='#ffffff14';g.fillRect(32,y+rh-2,W-64,2);
       (ICO[r[2]]||ICO.burger)(g,100,y+rh/2+14,Math.min(1.7,rh/52));
       g.fillStyle='#fff';g.font='900 '+Math.min(50,rh*.46)+'px '+FONT;g.textAlign='left';g.textBaseline='middle';g.fillText(r[0],190,y+rh/2);
       g.fillStyle=YEL;g.font='900 '+Math.min(60,rh*.56)+'px '+FONT;g.textAlign='right';g.fillText(r[1],W-60,y+rh/2+2);
       if(r[3]){g.fillStyle='#ffffff90';g.font='700 24px '+FONT;g.textAlign='left';g.fillText(r[3],190,y+rh/2+rh*.3)}
     });
-    g.fillStyle='#e04532';g.fillRect(0,H-52,W,52);g.fillStyle='#fff';g.font='800 28px '+FONT;g.textAlign='center';g.fillText('歡迎光臨　內用．外帶．得來速',W/2,H-26);
+    g.fillStyle='#8d8981';g.font='800 28px '+FONT;g.textAlign='center';g.fillText('歡迎光臨　內用．外帶．得來速',W/2,H-26);
   });
   const tvs=[tvm('漢堡','Burgers',[['經典漢堡','$72','burger'],['雙層牛肉堡','$110','burger'],['鮮蔬大漢堡','$99','burger']]),
              tvm('點心','Sides',[['黃金薯條','$40','fries'],['麥克雞塊','$50','nug'],['搖搖薯條','$65','fries'],['玉米濃湯','$35','soup']]),
              tvm('飲料甜點','Drinks & Sweets',[['冰涼飲料','$30','cup'],['蛋捲冰淇淋','$25','cone'],['聖代','$55','cone'],['草莓奶昔','$65','cup'],['咖啡','$55','cup']])];
-  box(5.0,.16,.95,REDP,2.2,3.09,.3);box(5.04,.03,.99,YELP,2.2,3.0,.3,scene,false);   // 吊頂（櫃檯上方）
+  box(5.04,.1,.06,STEELBK,2.2,3.06,.78,scene,false);box(5.04,.1,.06,STEELBK,2.2,3.06,-.14,scene,false);   // 黑鋼框
+  [-.32,4.72].forEach(x=>box(.06,.1,.92,STEELBK,x,3.06,.32,scene,false));
+  for(let i=0;i<9;i++)box(4.98,.04,.055,OAKRIM,2.2,3.05,-.06+i*.098,scene,false);                  // 原木格柵天花
   box(4.7,.02,.05,LEDD,2.2,2.995,.7,scene,false);                                     // 吊頂前緣 LED
   [.85,2.2,3.55].forEach((x,i)=>{
     const g=new THREE.Group();g.position.set(x,2.36,.22);g.rotation.x=.13;scene.add(g);
@@ -4040,8 +4071,6 @@ safe('decor',()=>{
     for(let i=0;i<14;i++){const a=i*2.4,r=.15+(i%4)*.09;sph(.2+(i%3)*.05,['#3f8a3a','#4b9a45','#357a32'][i%3],p[0]+Math.cos(a)*r,1.0+i*.07,p[1]+Math.sin(a)*r,scene,.55)}
     blob(p[0],p[1],1.1,1.1);BLK.push({x0:p[0]-.45,x1:p[0]+.45,z0:p[1]-.45,z1:p[1]+.45});
   });
-  // 黃色警示牌
-  box(.45,.7,.04,'#ffd23a',3,.38,1.0,scene,false).rotation.x=-.1;
 });
 
 /* ===== 戶外：點餐看板、招牌、植栽、遠景 ===== */
@@ -4233,18 +4262,25 @@ safe('annex',()=>{
 safe('pickup',()=>{
   // ===== 取餐區：結帳櫃檯旁。隔間牆在這裡開一個取餐口，廚房的人可以從後面遞餐；檯面上不放東西 =====
   const cx=-2.6,cz=.12,w=2.2,d=.6,wz=-.16,PZ=-.3;
-  box(w,.95,.07,BLKC,cx,.475,cz+d/2-.035);counterInside(cx-w/2+.03,cx+w/2-.03,-.4,cz+d/2-.07);
-  [-1,1].forEach(a=>box(.05,.95,.82,BLKC,cx+a*(w/2-.025),.475,.01));
-  rbox(w+.06,.05,d+.1,.04,WHITEQ,cx,.95,cz+.03);
-  box(w,.05,.02,REDP,cx,.72,cz+d/2+.005,scene,false);box(w,.02,.02,YELP,cx,.67,cz+d/2+.005,scene,false);
+  box(w,.8,.07,BLKC,cx,.51,cz+d/2-.035);counterInside(cx-w/2+.04,cx+w/2-.04,-.4,cz+d/2-.07);
+  slatFront(cx-w/2+.06,cx+w/2-.06,.13,.89,cz+d/2+.012);
+  concCounter(cx,w-.02,-.21,cz+d/2+.09);
+  box(.86,.28,.03,STEELBK,cx,.55,cz+d/2+.04);panel(.8,.22,cx,.55,cz+d/2+.058,0,blackSign(512,144,'取餐','PICK UP'));
   // 取餐口：黑色門框、白色石英窗檯
   box(.06,1.35,.24,BLKC,cx-w/2,1.625,PZ);box(.06,1.35,.24,BLKC,cx+w/2,1.625,PZ);box(w+.06,.06,.24,BLKC,cx,2.3,PZ);
-  box(w,.03,.24,WHITEQ,cx,.965,PZ);
+  box(w,.03,.24,CONC,cx,.965,PZ);
   // 牆上招牌（取餐口上方）
-  const sg=ctex(512,128,(g,W,H)=>{g.fillStyle=RED;g.fillRect(0,0,W,H);g.strokeStyle=YEL;g.lineWidth=8;g.strokeRect(8,8,W-16,H-16);g.fillStyle=YEL;g.font='900 76px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText('取餐區',W/2-50,H/2+2);g.fillStyle='#fff';g.font='800 30px '+FONT;g.textAlign='left';g.fillText('PICK UP',W/2+62,H/2-2)});
-  lightbox(1.9,.44,cx,2.58,wz,0,sg);
+  lightbox(1.7,.38,cx,2.56,.22,0,blackSign(1024,236,'取餐區','PICK UP'));
+  // 雨遮＋三盞保溫吊燈
+  box(w+.16,.07,.46,STEELBK,cx,2.32,.04);for(let i=0;i<5;i++)box(w+.1,.022,.06,OAKRIM,cx,2.275,-.13+i*.085,scene,false);
+  const bulb=new THREE.MeshBasicMaterial({color:'#ffb04a',toneMapped:false});
+  [-.62,0,.62].forEach(dx=>{
+    cyl(.007,.007,.2,STEELBK,cx+dx,2.17,.14,scene,6);cyl(.035,.035,.05,CHROME,cx+dx,2.065,.14,scene,12);
+    cyl(.045,.11,.09,STEELBK,cx+dx,2.0,.14,scene,18);cyl(.085,.085,.012,bulb,cx+dx,1.952,.14,scene,18);
+  });
+  const hl=new THREE.PointLight(LC('#ffb866'),.45,2.4,2);hl.position.set(cx,1.8,.2);scene.add(hl);LGT.d.push(hl);
   // 地上等候墊
-  const mt=ctex(256,112,(g,W,H)=>{g.fillStyle='#2b2b2e';g.fillRect(0,0,W,H);g.strokeStyle='#b32419';g.lineWidth=7;g.strokeRect(5,5,W-10,H-10);g.fillStyle='#fff';g.font='900 36px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText('請在此取餐',W/2,H/2+2)});
+  const mt=ctex(256,112,(g,W,H)=>{g.fillStyle='#232325';g.fillRect(0,0,W,H);g.strokeStyle=YEL;g.lineWidth=4;g.strokeRect(8,8,W-16,H-16);g.fillStyle='#fff';g.font='900 36px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText('請在此取餐',W/2,H/2+2)});
   plane2(1.8,.8,new SM({map:mt,roughness:.95}),cx,1.05,.018);
   blob(cx,cz,w+.6,d+1.2);
   BLK.push({x0:cx-w/2-.05,x1:cx+w/2+.05,z0:-.2,z1:cz+d/2+.08});
