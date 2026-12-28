@@ -240,9 +240,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b0f0a;color:#fff;fon
 .eNav em{margin-left:auto;font-style:normal;font-size:10px;font-weight:700;background:var(--er);color:#fff;border-radius:99px;padding:1px 6px;min-width:18px;text-align:center}.eNav em:empty{display:none}
 .eMain{flex:1;min-width:0;overflow:auto;padding:16px 18px 20px}
 .pane{display:none}.pane.on{display:block}
-.cctv{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.cctv figure{position:relative;margin:0;background:#000;border-radius:6px;overflow:hidden;aspect-ratio:4/3}
-.cctv canvas{display:block;width:100%;height:100%}
+.cctv{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:max-content;align-content:start;gap:6px}
+.cctv figure{position:relative;margin:0;background:#000;border-radius:6px;overflow:hidden;min-width:0}
+.cctv canvas{display:block;width:100%;height:auto;aspect-ratio:4/3}
+.cctv figure:last-child:nth-child(odd){grid-column:1/-1;width:calc(50% - 3px);justify-self:center}
 .cctv figcaption{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;gap:4px;padding:3px 6px;font-size:11px;font-weight:700;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000;white-space:nowrap}
 .cctv figcaption em{font-style:normal;color:#ff5a4f}
 .eH{margin:0 0 12px;font-size:17px;font-weight:700;display:flex;align-items:baseline;gap:10px}.eH small{font-size:11px;font-weight:600;color:var(--mu);letter-spacing:.5px}
@@ -6060,17 +6061,18 @@ function updateOrderBoards(){
   drawOrderBoard(ORDB.in,'內用 餐點進度','#c8281c',din,!S.op?'休息中':!S.dine?'內用休息中':'等待客人點餐');
 }
 safe('orderBoards',()=>{ORDB={dt:makeOrderBoard(-1,2.74,-5.43,0),in:makeOrderBoard(-4.75,2.48,-.48,Math.PI)}});
-/* ===== 監視器：得來速窗口外、廚房、桌椅區、大門外；ERP 電腦裡看 4 宮格即時畫面 ===== */
+/* ===== 監視器：得來速窗口外、廚房、桌椅區、大門外；ERP 電腦裡看多宮格即時畫面 ===== */
 const CCTV=[   // 名稱、鏡頭位置、拍攝目標
   {n:'得來速窗口（外）',p:[-3.0,2.95,-7.9],t:[-.6,1.2,-7.3]},
-  {n:'廚房',p:[6.7,2.95,-5.2],t:[.5,.6,-2.2]},
-  {n:'桌椅區',p:[6.7,2.95,5.9],t:[-1.5,.4,2.2]},
-  {n:'大門口（外）',p:[3.7,2.85,7.95],t:[1.7,.7,6.5]}];
+  {n:'廚房東側',p:[6.7,2.95,-5.2],t:[.5,.6,-2.2]},
+  {n:'廚房西・窗口內',p:[-1.6,2.62,-.6],t:[-5,.9,-4.5],f:86},
+  {n:'桌椅區',p:[6.9,2.62,6.15],t:[-1.5,.5,2.2]},
+  {n:'大門口（外）',p:[2,2.85,8.4],t:[2,.8,6.3],f:74}];
 let cctvI=0,cctvT=0;
 safe('cctv',()=>{
   const white=new SM({color:'#e8eaec',roughness:.4}),dark=new SM({color:'#15171a',roughness:.2,metalness:.5});
   CCTV.forEach((c,i)=>{
-    const v=new THREE.PerspectiveCamera(78,4/3,.12,300);v.position.set(...c.p);v.lookAt(...c.t);c.cam=v;
+    const v=new THREE.PerspectiveCamera(c.f||78,4/3,.12,300);v.position.set(...c.p);v.lookAt(...c.t);c.cam=v;
     const g=new THREE.Group();g.position.set(...c.p);g.lookAt(...c.t);scene.add(g);c.model=g;   // +z 朝拍攝方向
     ME(new THREE.BoxGeometry(.16,.13,.28),white,0,0,-.14,g);
     ME(new THREE.CylinderGeometry(.05,.056,.06,18),dark,0,0,.025,g).rotation.x=Math.PI/2;
@@ -6096,6 +6098,8 @@ function updateCctv(){
   renderer.setViewport(0,0,w,h);renderer.setScissor(0,0,w,h);renderer.setScissorTest(true);
   renderer.clear();renderer.render(scene,c.cam);
   c.g.drawImage(renderer.domElement,0,renderer.domElement.height-h*pr,w*pr,h*pr,0,0,320,240);
+  // 畫面右下角時間：秒數有跳動＝即時畫面沒有卡住
+  const tm=new Date().toTimeString().slice(0,8);c.g.font='700 17px monospace';c.g.textAlign='right';c.g.fillStyle='#000a';c.g.fillRect(230,217,86,19);c.g.fillStyle='#fff';c.g.fillText(tm,312,232);
   renderer.setScissorTest(false);renderer.setViewport(0,0,innerWidth,innerHeight);renderer.clear();
   if(a){a.g.visible=av;a.g.position.y=ay}
   hid.forEach(o=>o.visible=true);
