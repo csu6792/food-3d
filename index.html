@@ -1951,7 +1951,7 @@ function landHit(o){
 }
 function dnSay(v,id,text){   // 客人頭上的對話泡泡
   if(String(id)[0]!=='#'||!v.sp)return;
-  v.bub=2.2;v.bt=6;v.sp.material.map=dbTex(text);v.sp.material.needsUpdate=true;v.sp.visible=true;
+  v.bub=2.2;v.bt=6;v.sp.material.map=dbTex(text);v.sp.material.needsUpdate=true;v.sp.visible=true;dnSpeak(v,id,text,true);
 }
 function killTree(o){   // 特效用完就釋放（itemMesh 的材質有共用快取，不在這裡釋放）
   if(o.parent)o.parent.remove(o);
@@ -2159,7 +2159,7 @@ function showEnd(){
   $('bAgain').style.display=isHost?'block':'none';
   msg('emsg',isHost?'':'等待房主重新開始…');
 }
-$('mute').onclick=()=>{muted=!muted;$('mute').textContent='音效 '+(muted?'關':'開')};
+$('mute').onclick=()=>{muted=!muted;if(muted&&window.speechSynthesis)speechSynthesis.cancel();$('mute').textContent='音效 '+(muted?'關':'開')};
 
 /* ===== 本機玩家與輸入 ===== */
 const pl={x:-.9,z:-3.0,a:0,walk:0};
@@ -6133,6 +6133,27 @@ function updateDine(dt){
 }
 /* ===== 用餐客人：用戶端顯示（位置平滑、坐下／走路／洗手姿勢、聊天泡泡） ===== */
 const QSEEN={},dAv={},DBUB=['哈哈哈','好吃！','然後呢？','真的假的','這家不錯','今天好熱','嗯嗯','對啊！','好久不見','再來一份'],dbT={};
+/* ===== 內用客人語音：用手機內建 speechSynthesis（不用下載模型）。只播附近客人、一次一句 ===== */
+const TTS=window.speechSynthesis||null;let ttsVoices=[],ttsLast=0;
+if(TTS){
+  const load=()=>{const all=TTS.getVoices(),tw=all.filter(v=>/zh[-_](TW|Hant)/i.test(v.lang));ttsVoices=tw.length?tw:all.filter(v=>/^zh/i.test(v.lang)&&!/HK/i.test(v.lang))};
+  load();TTS.addEventListener&&TTS.addEventListener('voiceschanged',load);
+  // iPhone 要先在手指操作裡播過一次，之後程式才能自己發聲
+  const unlock=()=>{const u=new SpeechSynthesisUtterance(' ');u.volume=0;TTS.speak(u)};
+  ['touchend','click','keydown'].forEach(e=>addEventListener(e,unlock,{once:true,capture:true}));
+  addEventListener('pagehide',()=>TTS.cancel());document.addEventListener('visibilitychange',()=>{if(document.hidden)TTS.cancel()});
+}
+function dnSpeak(v,id,text,urgent){
+  if(!TTS||muted||mode!=='play')return;
+  const d=Math.hypot(pl.x-v.x,pl.z-v.z),now3=performance.now();
+  if(d>(urgent?9:5.5))return;                                             // 太遠聽不到
+  if(urgent)TTS.cancel();else if(TTS.speaking||TTS.pending||now3-ttsLast<2500)return;
+  ttsLast=now3;
+  const n=+String(id).replace(/\D/g,'')||0,u=new SpeechSynthesisUtterance(text);
+  u.lang='zh-TW';if(ttsVoices.length)u.voice=ttsVoices[n%ttsVoices.length];
+  u.pitch=(v.fem?1.3:.8)+(n%5-2)*.06;u.rate=.98+(n%3)*.08;u.volume=Math.max(.25,1-d/7);
+  TTS.speak(u);
+}
 function dbTex(t){return dbT[t]||(dbT[t]=ctex(256,64,(g,W,H)=>{g.fillStyle='#fffdf4';rrect(g,3,3,W-6,H-6,22);g.fill();g.lineWidth=4;g.strokeStyle='#2a1a12';g.stroke();g.fillStyle='#2a1a12';g.font='900 30px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText(t,W/2,H/2+2)}))}
 function updateDiners(dt){
   const L=(mode==='play'&&S&&S.dn)||[],seen={},now2=performance.now()/1000;
@@ -6142,7 +6163,7 @@ function updateDiners(dt){
     if(!v){
       const g=makeAvatar(PCOL[0],[a[5],0,a[7]],{sk:a[8],hr:a[9],fem:a[10]});g.position.set(a[1],0,a[2]);g.rotation.y=a[3];scene.add(g);
       const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:null,transparent:true,depthTest:false}));sp.scale.set(1.1,.275,1);sp.position.y=2.1;sp.renderOrder=10;sp.visible=false;g.add(sp);
-      v=dAv[id]={g,x:a[1],z:a[2],ang:a[3],sit:0,ph:Math.random()*9,bt:2+Math.random()*6,bub:0,sp};
+      v=dAv[id]={g,x:a[1],z:a[2],ang:a[3],sit:0,ph:Math.random()*9,bt:2+Math.random()*6,bub:0,sp,fem:a[10]};
     }
     v.tx=a[1];v.tz=a[2];v.ta=a[3];v.s=a[4];
   }
@@ -6167,7 +6188,7 @@ function updateDiners(dt){
     g.position.set(v.x,(moving?Math.abs(Math.sin(u.walk))*.05:0)-.34*sa+(DSEAT.some(q=>q.hi&&Math.hypot(q.x-v.x,q.z-v.z)<.3)?.27*sa:0),v.z);g.rotation.y=v.ang;
     v.bt-=dt;
     if(v.bub>0){v.bub-=dt;if(v.bub<=0)v.sp.visible=false}
-    else if(v.bt<=0&&(talk||v.s===3)){v.bt=5+Math.random()*9;v.bub=2.4;v.sp.material.map=dbTex(DBUB[Math.random()*DBUB.length|0]);v.sp.material.needsUpdate=true;v.sp.visible=true}
+    else if(v.bt<=0&&(talk||v.s===3)){v.bt=5+Math.random()*9;v.bub=2.4;const say=DBUB[Math.random()*DBUB.length|0];v.sp.material.map=dbTex(say);v.sp.material.needsUpdate=true;v.sp.visible=true;dnSpeak(v,id,say)}
     else if(v.bt<=0)v.bt=3+Math.random()*5;
   }
 }
