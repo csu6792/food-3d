@@ -2159,7 +2159,7 @@ function showEnd(){
   $('bAgain').style.display=isHost?'block':'none';
   msg('emsg',isHost?'':'等待房主重新開始…');
 }
-$('mute').onclick=()=>{muted=!muted;if(muted&&window.speechSynthesis)speechSynthesis.cancel();$('mute').textContent='音效 '+(muted?'關':'開')};
+$('mute').onclick=()=>{muted=!muted;if(muted&&window.speechSynthesis){speechSynthesis.cancel();ttsCur=null}$('mute').textContent='音效 '+(muted?'關':'開')};
 
 /* ===== 本機玩家與輸入 ===== */
 const pl={x:-.9,z:-3.0,a:0,walk:0};
@@ -6134,25 +6134,42 @@ function updateDine(dt){
 /* ===== 用餐客人：用戶端顯示（位置平滑、坐下／走路／洗手姿勢、聊天泡泡） ===== */
 const QSEEN={},dAv={},DBUB=['哈哈哈','好吃！','然後呢？','真的假的','這家不錯','今天好熱','嗯嗯','對啊！','好久不見','再來一份'],dbT={};
 /* ===== 內用客人語音：用手機內建 speechSynthesis（不用下載模型）。只播附近客人、一次一句 ===== */
-const TTS=window.speechSynthesis||null;let ttsVoices=[],ttsLast=0;
+const TTS=window.speechSynthesis||null;let ttsVoices=[],ttsLast=0,ttsCur=null,ttsFail=0;
+/* 不依賴 TTS.speaking：部分手機念完後仍回報「說話中」，會讓後面全部沒聲音。改成自己記錄目前那一句 */
+function ttsPlay(u){
+  ttsCur={u,t:performance.now(),max:1800+u.text.length*350,started:false};   // 保留 u 的參考，避免被回收後收不到結束事件
+  const me_=ttsCur;
+  u.onstart=()=>{me_.started=true;ttsFail=0};
+  u.onend=u.onerror=()=>{if(ttsCur===me_)ttsCur=null};
+  try{TTS.resume();TTS.speak(u)}catch(e){ttsCur=null}
+}
 if(TTS){
   const load=()=>{const all=TTS.getVoices(),tw=all.filter(v=>/zh[-_](TW|Hant)/i.test(v.lang));ttsVoices=tw.length?tw:all.filter(v=>/^zh/i.test(v.lang)&&!/HK/i.test(v.lang))};
   load();TTS.addEventListener&&TTS.addEventListener('voiceschanged',load);
-  // iPhone 要先在手指操作裡播過一次，之後程式才能自己發聲
-  const unlock=()=>{const u=new SpeechSynthesisUtterance(' ');u.volume=0;TTS.speak(u)};
-  ['touchend','click','keydown'].forEach(e=>addEventListener(e,unlock,{once:true,capture:true}));
-  addEventListener('pagehide',()=>TTS.cancel());document.addEventListener('visibilitychange',()=>{if(document.hidden)TTS.cancel()});
+  // iPhone 要在手指操作裡播過才能發聲；語音引擎失靈（連續沒開始播）時，下一次點螢幕重新喚醒
+  let unlocked=false;
+  const unlock=()=>{if(unlocked&&ttsFail<2)return;unlocked=true;ttsFail=0;try{TTS.cancel();ttsCur=null;const u=new SpeechSynthesisUtterance(' ');u.volume=0;TTS.speak(u)}catch(e){}};
+  ['touchend','click','keydown'].forEach(e=>addEventListener(e,unlock,{capture:true}));
+  const stop=()=>{TTS.cancel();ttsCur=null};
+  addEventListener('pagehide',stop);document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else TTS.resume()});
 }
 function dnSpeak(v,id,text,urgent){
   if(!TTS||muted||mode!=='play')return;
   const d=Math.hypot(pl.x-v.x,pl.z-v.z),now3=performance.now();
-  if(d>(urgent?9:5.5))return;                                             // 太遠聽不到
-  if(urgent)TTS.cancel();else if(TTS.speaking||TTS.pending||now3-ttsLast<2500)return;
+  if(d>12)return;                                                        // 泡泡看得清楚的距離內都聽得到
+  if(!urgent&&now3-ttsLast<2500)return;
+  let wait=0;
+  if(ttsCur){
+    const age=now3-ttsCur.t;
+    if(!urgent&&age<ttsCur.max)return;                                   // 上一句還沒念完
+    if(!ttsCur.started&&age>1500)ttsFail++;
+    TTS.cancel();ttsCur=null;wait=120;                                   // 取消後要隔一下再播，否則 iPhone 會吃掉
+  }else if(TTS.speaking||TTS.pending){TTS.cancel();wait=120}             // 引擎卡住：清掉
   ttsLast=now3;
   const n=+String(id).replace(/\D/g,'')||0,u=new SpeechSynthesisUtterance(text);
   u.lang='zh-TW';if(ttsVoices.length)u.voice=ttsVoices[n%ttsVoices.length];
-  u.pitch=(v.fem?1.3:.8)+(n%5-2)*.06;u.rate=.98+(n%3)*.08;u.volume=Math.max(.25,1-d/7);
-  TTS.speak(u);
+  u.pitch=(v.fem?1.3:.8)+(n%5-2)*.06;u.rate=.98+(n%3)*.08;u.volume=Math.max(.35,1-d/14);
+  if(wait)setTimeout(()=>{if(!muted)ttsPlay(u)},wait);else ttsPlay(u);
 }
 function dbTex(t){return dbT[t]||(dbT[t]=ctex(256,64,(g,W,H)=>{g.fillStyle='#fffdf4';rrect(g,3,3,W-6,H-6,22);g.fill();g.lineWidth=4;g.strokeStyle='#2a1a12';g.stroke();g.fillStyle='#2a1a12';g.font='900 30px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText(t,W/2,H/2+2)}))}
 function updateDiners(dt){
