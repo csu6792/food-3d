@@ -179,7 +179,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b0f0a;color:#fff;fon
 #frzUI .fb button.out{background:#d5d8dd;color:#8a2020}
 #mute{position:absolute;right:max(8px,env(safe-area-inset-right));pointer-events:auto;font:inherit;font-weight:700;font-size:11px;color:#e6ebf3;border-radius:99px;padding:5px 12px;cursor:pointer}
 #mute{bottom:max(8px,env(safe-area-inset-bottom))}
-#ttsB{position:absolute;right:calc(max(8px,env(safe-area-inset-right)) + 82px);bottom:max(8px,env(safe-area-inset-bottom));pointer-events:auto;font:inherit;font-weight:700;font-size:11px;color:#e6ebf3;border-radius:99px;padding:5px 12px;cursor:pointer;background:var(--gl);border:1px solid var(--ln)}
 #emoB{position:absolute;right:max(8px,env(safe-area-inset-right));bottom:max(42px,calc(env(safe-area-inset-bottom) + 34px));pointer-events:auto;font:inherit;font-weight:700;font-size:11px;color:#e6ebf3;border-radius:99px;padding:5px 12px;cursor:pointer;background:var(--gl);border:1px solid var(--ln)}
 .touch #emoB{bottom:auto;top:202px}
 #emoM{display:none;position:absolute;right:max(8px,env(safe-area-inset-right));bottom:max(76px,calc(env(safe-area-inset-bottom) + 68px));pointer-events:auto;flex-direction:column;gap:6px;padding:8px;border-radius:14px;background:var(--gl);border:1px solid var(--ln);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);z-index:5}
@@ -190,7 +189,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b0f0a;color:#fff;fon
 #emoM kbd{margin-right:8px;opacity:.6;font-size:11px}
 .touch #emoM kbd{display:none}
 
-.touch #mute{bottom:auto;top:130px}.touch #ttsB{bottom:auto;top:130px}
+.touch #mute{bottom:auto;top:130px}
 #tip{position:absolute;right:10px;bottom:78px;font-size:11px;color:#c9d2df;text-align:right;line-height:1.9;border-radius:10px;padding:5px 10px}
 #tip kbd{display:inline-block;min-width:20px;padding:0 5px;margin:0 2px;border-radius:5px;background:#ffffff1f;border:1px solid #ffffff30;border-bottom-width:2px;color:#fff;font:inherit;font-weight:800;text-align:center;line-height:1.4}
 .touch #tip{display:none}
@@ -215,7 +214,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b0f0a;color:#fff;fon
   .tk h5{flex-wrap:wrap;font-size:12.5px;padding:4px 6px;column-gap:4px;white-space:nowrap}
   .tk .it{padding:4px}.tk .chip{font-size:12px}
   .tk.wait{font-size:12.5px;padding:10px 2px}
-  .touch #gfx{top:314px}.touch #mute{top:350px}.touch #ttsB{top:350px}.touch #tapw{top:386px}.touch #emoB{top:422px}.touch #emoM{top:458px}
+  .touch #gfx{top:314px}.touch #mute{top:350px}.touch #tapw{top:386px}.touch #emoB{top:422px}.touch #emoM{top:458px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* ===== 辦公室電腦：ERP 店務管理系統 ===== */
@@ -543,7 +542,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b0f0a;color:#fff;fon
   <button class="ab" id="bE"><b>E</b><small>操作</small></button><button class="ab" id="bF"><b>F</b><small>放回</small></button>
   <button class="ab" id="bT" type="button"><b>丟</b><small>Q</small></button>
   <button class="ab" id="bK" type="button"><b>踢</b><small>V</small></button><button class="ab" id="bR" type="button"><b>修</b><small>R</small></button><button class="ab" id="bM" type="button"><b>拖</b><small>X</small></button>
-  <div id="tip" class="glass"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移動　<kbd>Shift</kbd> 跑<br><kbd>E</kbd> 操作／拿取　<kbd>F</kbd> 放回　<kbd>Q</kbd> 丟　<kbd>V</kbd> 踢機台　<kbd>R</kbd> 維修　<kbd>X</kbd> 拖地<br>點一下畫面鎖定滑鼠看四周</div><button id="emoB" type="button">動作</button><div id="emoM"></div><button id="ttsB" type="button">測試語音</button><button id="mute">音效 開</button><div id="frzUI" class="glass"><div class="fh"><b>冷凍冰箱</b><button id="frzX" type="button" aria-label="關門">✕</button></div><div class="fb"><button type="button" data-f="n">雞塊<small></small></button><button type="button" data-f="f">薯條<small></small></button><button type="button" data-f="p">肉排<small></small></button><button type="button" data-f="c">雞排<small></small></button><button type="button" data-f="h">魚排<small></small></button></div></div><button id="tapw">點地走路 關</button><button id="gfx">流暢模式</button>
+  <div id="tip" class="glass"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移動　<kbd>Shift</kbd> 跑<br><kbd>E</kbd> 操作／拿取　<kbd>F</kbd> 放回　<kbd>Q</kbd> 丟　<kbd>V</kbd> 踢機台　<kbd>R</kbd> 維修　<kbd>X</kbd> 拖地<br>點一下畫面鎖定滑鼠看四周</div><button id="emoB" type="button">動作</button><div id="emoM"></div><button id="mute">音效 開</button><div id="frzUI" class="glass"><div class="fh"><b>冷凍冰箱</b><button id="frzX" type="button" aria-label="關門">✕</button></div><div class="fb"><button type="button" data-f="n">雞塊<small></small></button><button type="button" data-f="f">薯條<small></small></button><button type="button" data-f="p">肉排<small></small></button><button type="button" data-f="c">雞排<small></small></button><button type="button" data-f="h">魚排<small></small></button></div></div><button id="tapw">點地走路 關</button><button id="gfx">流暢模式</button>
 </div>
 
 <canvas id="splat"></canvas><div id="splatMsg" role="status"></div>
@@ -1952,7 +1951,7 @@ function landHit(o){
 }
 function dnSay(v,id,text){   // 客人頭上的對話泡泡
   if(String(id)[0]!=='#'||!v.sp)return;
-  v.bub=2.2;v.bt=6;v.sp.material.map=dbTex(text);v.sp.material.needsUpdate=true;v.sp.visible=true;dnSpeak(v,id,text,true);
+  v.bub=2.2;v.bt=6;v.sp.material.map=dbTex(text);v.sp.material.needsUpdate=true;v.sp.visible=true;
 }
 function killTree(o){   // 特效用完就釋放（itemMesh 的材質有共用快取，不在這裡釋放）
   if(o.parent)o.parent.remove(o);
@@ -2160,8 +2159,7 @@ function showEnd(){
   $('bAgain').style.display=isHost?'block':'none';
   msg('emsg',isHost?'':'等待房主重新開始…');
 }
-$('ttsB').onclick=ttsTest;
-$('mute').onclick=()=>{muted=!muted;if(muted&&window.speechSynthesis){speechSynthesis.cancel();ttsCur=null}$('mute').textContent='音效 '+(muted?'關':'開')};
+$('mute').onclick=()=>{muted=!muted;$('mute').textContent='音效 '+(muted?'關':'開')};
 
 /* ===== 本機玩家與輸入 ===== */
 const pl={x:-.9,z:-3.0,a:0,walk:0};
@@ -6135,62 +6133,6 @@ function updateDine(dt){
 }
 /* ===== 用餐客人：用戶端顯示（位置平滑、坐下／走路／洗手姿勢、聊天泡泡） ===== */
 const QSEEN={},dAv={},DBUB=['哈哈哈','好吃！','然後呢？','真的假的','這家不錯','今天好熱','嗯嗯','對啊！','好久不見','再來一份'],dbT={};
-/* ===== 內用客人語音：用手機內建 speechSynthesis（不用下載模型）。只播附近客人、一次一句 ===== */
-const TTS=window.speechSynthesis||null;let ttsVoice=null,ttsPend=null,ttsLast=0,ttsCur=null,ttsFail=0;
-/* 不依賴 TTS.speaking：部分手機念完後仍回報「說話中」，會讓後面全部沒聲音。改成自己記錄目前那一句 */
-function ttsPlay(u){
-  ttsCur={u,t:performance.now(),max:1800+u.text.length*350,started:false};   // 保留 u 的參考，避免被回收後收不到結束事件
-  const me_=ttsCur;
-  u.onstart=()=>{me_.started=true;ttsFail=0};
-  u.onend=u.onerror=()=>{if(ttsCur===me_)ttsCur=null};
-  try{TTS.resume();TTS.speak(u)}catch(e){ttsCur=null}
-}
-if(TTS){
-  const load=()=>{ttsVoice=TTS.getVoices().find(v=>/美佳|Mei-?Jia/i.test(v.name))||null};
-  load();TTS.addEventListener&&TTS.addEventListener('voiceschanged',load);
-  // 程式自動播不出來的台詞，改在下一次手指操作裡補播（iPhone 對手指操作中的播放最寬鬆）
-  let unlocked=false;
-  const onTouch=()=>{
-    const p=ttsPend;ttsPend=null;
-    if(p&&!muted&&performance.now()-p.t<8000){unlocked=true;ttsPlay(p.u);return}
-    if(!unlocked){unlocked=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;TTS.speak(u)}catch(e){}}
-  };
-  ['touchend','click','keydown'].forEach(e=>addEventListener(e,onTouch,{capture:true}));
-  const stop=()=>{TTS.cancel();ttsCur=null};
-  addEventListener('pagehide',stop);document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else TTS.resume()});
-}
-function dnSpeak(v,id,text,urgent){
-  if(!TTS||muted||mode!=='play')return;
-  const d=Math.hypot(pl.x-v.x,pl.z-v.z),now3=performance.now();
-  if(d>12)return;                                                        // 泡泡看得清楚的距離內都聽得到
-  if(!urgent&&now3-ttsLast<2500)return;
-  let wait=0;
-  if(ttsCur){
-    const age=now3-ttsCur.t;
-    if(!urgent&&age<ttsCur.max)return;                                   // 上一句還沒念完
-    if(!ttsCur.started&&age>1500)ttsFail++;
-    TTS.cancel();ttsCur=null;wait=120;                                   // 取消後要隔一下再播，否則 iPhone 會吃掉
-  }else if(TTS.speaking||TTS.pending){TTS.cancel();wait=120}             // 引擎卡住：清掉
-  ttsLast=now3;
-  const n=+String(id).replace(/\D/g,'')||0,u=new SpeechSynthesisUtterance(text);
-  u.lang='zh-TW';if(ttsVoice)u.voice=ttsVoice;
-  u.pitch=(v.fem?1.3:.8)+(n%5-2)*.06;u.rate=.98+(n%3)*.08;u.volume=Math.max(.35,1-d/14);
-  const go=()=>{if(muted)return;ttsPlay(u);const c=ttsCur;setTimeout(()=>{if(c&&!c.started&&ttsCur===c)ttsPend={u:ttsClone(u),t:performance.now()}},1200)};
-  if(wait)setTimeout(go,wait);else go();
-}
-function ttsClone(a){const u=new SpeechSynthesisUtterance(a.text);u.lang=a.lang;if(a.voice)u.voice=a.voice;u.pitch=a.pitch;u.rate=a.rate;u.volume=a.volume;return u}
-/* 語音測試鈕：直接在手指操作裡念一句，並把結果顯示出來 */
-function ttsTest(){
-  if(!TTS){toast('這個瀏覽器不支援語音，請改用 Safari 或 Chrome 開啟','bad');return}
-  if(muted){toast('請先把「音效」打開','bad');return}
-  if(TTS.speaking||TTS.pending)TTS.cancel();ttsCur=null;ttsPend=null;
-  const u=new SpeechSynthesisUtterance('語音測試，歡迎光臨');u.lang='zh-TW';if(ttsVoice)u.voice=ttsVoice;
-  let done=false;const say=(m,k)=>{if(!done){done=true;toast(m,k)}};
-  ttsPlay(u);const st=u.onstart,er=u.onerror;
-  u.onstart=e=>{st&&st(e);say('語音已播出；聽不到請調大音量、關閉靜音模式','ok')};
-  u.onerror=e=>{er&&er(e);say('語音錯誤：'+(e&&e.error||'不明'),'bad')};
-  setTimeout(()=>say('語音沒啟動（說話中 '+(+TTS.speaking)+'／排隊 '+(+TTS.pending)+'／暫停 '+(+TTS.paused)+'／語音數 '+TTS.getVoices().length+'）','bad'),2500);
-}
 function dbTex(t){return dbT[t]||(dbT[t]=ctex(256,64,(g,W,H)=>{g.fillStyle='#fffdf4';rrect(g,3,3,W-6,H-6,22);g.fill();g.lineWidth=4;g.strokeStyle='#2a1a12';g.stroke();g.fillStyle='#2a1a12';g.font='900 30px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText(t,W/2,H/2+2)}))}
 function updateDiners(dt){
   const L=(mode==='play'&&S&&S.dn)||[],seen={},now2=performance.now()/1000;
@@ -6200,7 +6142,7 @@ function updateDiners(dt){
     if(!v){
       const g=makeAvatar(PCOL[0],[a[5],0,a[7]],{sk:a[8],hr:a[9],fem:a[10]});g.position.set(a[1],0,a[2]);g.rotation.y=a[3];scene.add(g);
       const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:null,transparent:true,depthTest:false}));sp.scale.set(1.1,.275,1);sp.position.y=2.1;sp.renderOrder=10;sp.visible=false;g.add(sp);
-      v=dAv[id]={g,x:a[1],z:a[2],ang:a[3],sit:0,ph:Math.random()*9,bt:2+Math.random()*6,bub:0,sp,fem:a[10]};
+      v=dAv[id]={g,x:a[1],z:a[2],ang:a[3],sit:0,ph:Math.random()*9,bt:2+Math.random()*6,bub:0,sp};
     }
     v.tx=a[1];v.tz=a[2];v.ta=a[3];v.s=a[4];
   }
@@ -6225,7 +6167,7 @@ function updateDiners(dt){
     g.position.set(v.x,(moving?Math.abs(Math.sin(u.walk))*.05:0)-.34*sa+(DSEAT.some(q=>q.hi&&Math.hypot(q.x-v.x,q.z-v.z)<.3)?.27*sa:0),v.z);g.rotation.y=v.ang;
     v.bt-=dt;
     if(v.bub>0){v.bub-=dt;if(v.bub<=0)v.sp.visible=false}
-    else if(v.bt<=0&&(talk||v.s===3)){v.bt=5+Math.random()*9;v.bub=2.4;const say=DBUB[Math.random()*DBUB.length|0];v.sp.material.map=dbTex(say);v.sp.material.needsUpdate=true;v.sp.visible=true;dnSpeak(v,id,say)}
+    else if(v.bt<=0&&(talk||v.s===3)){v.bt=5+Math.random()*9;v.bub=2.4;v.sp.material.map=dbTex(DBUB[Math.random()*DBUB.length|0]);v.sp.material.needsUpdate=true;v.sp.visible=true}
     else if(v.bt<=0)v.bt=3+Math.random()*5;
   }
 }
